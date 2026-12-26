@@ -1,0 +1,4 @@
+import{open}from'./h.mjs';const g=await open({w:1170,h:540,touch:true});await g.until(()=>GAME.g.mode==='title');const cd=await g.p.context().newCDPSession(g.p);
+await g.ev(()=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);for(const k in GAME.CUT)v.fl[k]=1;g.goto('3d',{fresh:1})});await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05);await g.run(.5,1);
+await g.ev(()=>{window.LG=[];for(const t of['touchstart','touchend'])document.getElementById('c').addEventListener(t,e=>LG.push([t,e.changedTouches.length,e.changedTouches[0].clientX,GAME.I.p.pause,GAME.I.h.pause]))});
+await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:1138,y:28,id:0}]});console.log(await g.ev(()=>[LG,GAME.I.p,GAME.I.h,GAME.I.taps]));await g.ev(()=>{GAME.g.step(1/60)});console.log(await g.ev(()=>[GAME.g.mode,GAME.SC.on,GAME.I.p]));await g.close()
