@@ -13,7 +13,7 @@
 
 ## 설치
 
-[apk/Wolcheok-3.4.apk](apk/Wolcheok-3.4.apk)를 받아 설치합니다. Android 9 이상이 필요합니다. 이전 버전 위에 그대로 덮어 설치하면 저장이 이어집니다.
+[apk/Wolcheok-3.5.apk](apk/Wolcheok-3.5.apk)를 받아 설치합니다. Android 9 이상이 필요합니다. 이전 버전 위에 그대로 덮어 설치하면 저장이 이어집니다.
 
 ## 조작
 

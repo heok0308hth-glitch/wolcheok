@@ -3,7 +3,7 @@ plugins{id("com.android.application")}
 val kf=rootProject.file("key.properties")
 val ks=Properties().apply{if(kf.exists())load(kf.inputStream())}
 android{namespace="com.ht.wolcheok";compileSdk=35
- defaultConfig{applicationId="com.ht.wolcheok";minSdk=28;targetSdk=35;versionCode=7;versionName="3.4"}
+ defaultConfig{applicationId="com.ht.wolcheok";minSdk=28;targetSdk=35;versionCode=8;versionName="3.5"}
  if(kf.exists())signingConfigs{create("ht"){storeFile=rootProject.file("ht.keystore");storePassword=ks["pw"] as String;keyAlias="ht";keyPassword=ks["pw"] as String}}
  buildTypes{release{isMinifyEnabled=false;signingConfig=signingConfigs.findByName("ht")?:signingConfigs.getByName("debug")}}
  compileOptions{sourceCompatibility=JavaVersion.VERSION_17;targetCompatibility=JavaVersion.VERSION_17}

@@ -109,6 +109,27 @@ WG=dict(fr=(-1,-1.5,-66),fl=(-3.4,-1,-72));W_G=P(rot=-30,lean=8,hr=(4.5,11.4,2),
 W_R=P(py=-.4,lean=16,hr=(6,-3,3),hl=(5,-4,-2),ht=0,cb=34,cf=26,fr=(5.4,8,-14),fl=(1,9.6,-50))
 def wtread(t): # 제자리 헤엄: 손은 물을 누르고 다리는 번갈아 젓는다
     return P(py=.8+1.1*sn(2*t),lean=10+2*sn(t),tw=8*sn(t),hr=(7+1.8*cs(2*t),-2.6+1.7*sn(2*t),5),hl=(-5-1.8*cs(2*t),-2.4+1.7*sn(2*t+.1),-5),fr=(2.6+4*cs(t),2.6+2.4*sn(t),-34+18*sn(t)),fl=(-1.6-4*cs(t),2.8-2.4*sn(t),-40-18*sn(t)),ht=-4+2*sn(2*t-.2),cb=40+8*sn(2*t-.3),cf=26+7*sn(2*t-.4))
+# 헤엄쳐 나아가기: 몸을 눕히고, 두 팔을 번갈아 앞으로 뻗어 물을 끌어당긴다. 다리는 허벅지부터 물결처럼 세 번 찬다
+def wsw(t,r=-58):
+    def arm(u,z): # 0 앞으로 쭉 → .45 가슴 밑으로 당김 → .7 허리 옆에서 빠짐 → 1 앞으로 되돌림
+        u%=1
+        if u<.12: k=u/.12;a,l=(math.radians(-8*k),12.6)
+        elif u<.62: k=(u-.12)/.5;k=k*k*(3-2*k);a=math.radians(-8+158*k);l=12.6-4.4*math.sin(k*math.pi)
+        else: k=(u-.62)/.38;k=k*k*(3-2*k);a=math.radians(150*(1-k));l=8.6+4*k-4.6*math.sin(k*math.pi)
+        return(math.sin(a)*l*.95+1.2,math.cos(a)*l-.4,z)
+    k1=sn(3*t);k2=sn(3*t+.5);roll=cs(t)
+    return P(rot=r+2.2*sn(t+.1),py=1.6+.7*sn(2*t),px=0,lean=7+2.5*sn(3*t-.2),tw=20*roll,hr=arm(t,3.6),hl=arm(t+.5,-3),fr=(-1.4+3.6*k1,-1.6+.7*abs(k1),-62+13*cs(3*t)),fl=(-2.8+3.6*k2,-1.4+.7*abs(k2),-62+13*cs(3*t+.5)),ht=-24+2*sn(2*t),cb=8+7*sn(3*t-.35),cf=-2+6*sn(3*t-.55),cl=17)
+def wcru(r): return P(rot=r*.3,py=-2.6,lean=24,tw=10,hr=(6.4,-3,4),hl=(5,-4.4,-2),fr=(5.2,7.6,-18),fl=(1.2,9.2,-44),ht=-4,cb=40,cf=28,cl=16)      # 무릎을 가슴까지 모은다
+def wsho(r): return P(rot=r,py=1.8,lean=2,tw=-6,hr=(3.4,12.6,2),hl=(2.2,12.8,-1.6),fr=(-1.6,-2.2,-72),fl=(-3.0,-1.8,-76),ht=-20,cb=-2,cf=-6,cl=17.4)     # 온몸을 화살처럼 편다
+def wspl(r): return P(rot=r*.8,py=1.2,lean=6,hr=(10.4,5.4,6),hl=(-8.6,5.6,-6),fr=(3.6,1.6,-34),fl=(-6.4,1.8,-58),ht=-14,cb=16,cf=12,cl=17)     # 팔은 양옆으로 물을 가르고 다리는 벌어진다
+def wpre(r): return P(rot=r*.45,py=.6,lean=6,hr=(8.4,-4.8,5),hl=(-7,-4.6,-5),fr=(4.6,5.6,-26),fl=(-2.4,6.8,-52),ht=-6,cb=34,cf=26,cl=16)      # 물을 허리까지 누르며 무릎이 따라 올라온다
+def wjmp(r): return seq((1,mix(wcru(r),wsho(r),.18)),(4,wsho(r),'o'),(5,{**wsho(r),'cb':3,'cf':0,'py':2.2}),(5,{**wsho(r),'rot':r*.94,'cb':8,'cf':4,'ht':-17}))
+def wapx(r): return seq((1,{**wsho(r),'rot':r*.92,'cb':8,'cf':4,'ht':-17}),(5,wspl(r)),(6,wpre(r)),(4,mix(wpre(r),wtread(0),.75)))
+def wdjp(r): return seq((1,wpre(r)),(3,{**wcru(r),'rot':r*.6},'o'),(4,wsho(r),'o'),(5,{**wsho(r),'cb':4}),(4,{**wsho(r),'cb':9,'ht':-16}))
+def wsta(): # 바닥을 차고 눕는다
+    c=P(rot=0,py=-5.2,px=-2,lean=34,tw=12,hr=(3,-6.4,4),hl=(1,-7,-3),fr=(4.6,0,0),fl=(-6,.4,-36),ht=2,cb=34,cf=20);k=P(rot=-34,py=-.4,px=1,lean=16,tw=4,hr=(9.6,6.4,3),hl=(7.4,7.4,-2),fr=(-6.8,-1.2,-52),fl=(-9.4,-.6,-66),ht=-16,cb=14,cf=6,cl=17);return seq((1,mix(widle(0),c,.6)),(2,c),(4,k,'o'),(4,wsw(0)))
+def wsto(): # 몸을 세우며 두 손으로 물을 밀어 멈춘다
+    a=P(rot=-22,py=1.6,lean=-6,tw=-6,hr=(10.6,2.4,5),hl=(9.4,3.4,-4),fr=(5.4,3.4,4),fl=(1.8,4.2,-16),ht=-8,cb=-6,cf=38,cl=17);b=P(rot=6,py=.8,lean=-9,hr=(9.4,-2.6,5),hl=(7.8,-1.4,-4),fr=(7,1.6,10),fl=(-1,2.4,-16),ht=-2,cb=-4,cf=46,cl=17);return seq((1,mix(wsw(.0),a,.4)),(4,a,'o'),(5,b),(8,widle(0)))
 def tug_old(t): return P(px=-3+1.2*sn(t),py=-4+.5*cs(t),lean=-22-3*sn(t),fr=(8,0,8),fl=(-7,0,0),hr=(6,2+sn(t),3),hl=(5.5,-1+sn(t),2),wa=-28+7*sn(t),eye=1,mouth=2,ht=-6)
 def swing(a,b): # a: 줄 기울기, b: 다리 뒤로 처짐
     return P(cb=12+b*30,cf=8-b*14,rot=a,cy=0,lean=-6,py=0,fr=(2-b*7,1+abs(b)*3,-22-b*18),fl=(-3-b*8,3+abs(b)*3,-38-b*18),hr=(2.6,11.6,2),hl=(1.2,9.6,1.5),wa=2,ht=-8)
@@ -135,7 +156,8 @@ def catch(): # 월척: 대를 하늘로 치켜들고 → 한 바퀴 돌려 → �
 def base(back):
     B={}
     B['idle']=cyc(idle,16);B['run']=cyc(run,16);B['walk']=cyc(walk,16)
-    B['widle']=cyc(widle,20);B['wrun']=cyc(wrun,16);B['wjump']=[mix(W_R,W_G,.35),W_G,{**W_G,'cb':4}];B['wapex']=[mix(W_G,W_P,.5),W_P,W_D];B['wfall']=cyc(wtread,16);B['wdj']=[W_R,{**W_R,'py':-1.4,'fr':(6,9.4,-10),'fl':(4,10.4,-40)},P(rot=-16,lean=8,hr=(5,8,3),hl=(3,9,-2),ht=-10,cb=16,cf=8,fr=(5,1,-30),fl=(-7,2,-56)),W_G,{**W_G,'cb':3},mix(W_G,W_P,.6)]
+    B['widle']=cyc(widle,20);B['wrun']=cyc(wsw,30);B['wst']=wsta();B['wstop']=wsto();B['wwalk']=cyc(wrun,20);B['wfall']=cyc(wtread,20);B['wdown']=cyc(lambda t:wsw(t,-82),30)
+    for n_,r_ in(('',-7),('f',-44)): B['wjump'+n_]=wjmp(r_);B['wapex'+n_]=wapx(r_);B['wdj'+n_]=wdjp(r_)
     CR=P(cb=20,cf=10,py=-5,lean=16,fr=(4,0,0),fl=(-4,0,-20),hr=(-3,-8,3),hl=(-4,-7,-2));B['jump']=[mix(CR,J1,.55),J1,mix(J1,J2,.4)];B['apex']=[J2,mix(J2,J3,.35),mix(J2,J3,.7)];B['fall']=flut(J3,5,7)
     B['land']=seq((1,LD),(1,{**LD,'py':-7.2,'lean':25}),(2,mix(LD,idle(0),.75)),(1,{**idle(0),'py':.3}));B['stop']=seq((1,mix(run(.92),idle(0),.35)),(1,P(py=-2.6,px=-1,lean=-7,tw=-6,cb=2,cf=26,fr=(7,0,10),fl=(-3.5,0,-8),hr=(4,-8,3),hl=(-2,-8.5,-2),ht=4)),(2,mix(P(py=-1.2,lean=3,cb=14,cf=2),idle(0),.6)),(1,idle(0)))
     SK_=P(py=-5,px=-3,lean=-20,tw=-20,cb=-8,cf=44,fr=(10,0,16),fl=(-2,0,-14),hr=(6,-4,4),hl=(-7,-4,-3),ht=-6);B['kick']=kick();B['skid']=[mix(run(.0),SK_,.6),SK_,{**SK_,'cf':52,'py':-5.6},mix(SK_,run(.9),.35)]
@@ -151,7 +173,7 @@ def base(back):
     B['cast']=seq((1,P(py=-3,lean=-10,hr=(-4,4,4),hl=(5,1,0),fr=(5,0,0),fl=(-5,0,0),eye=2)),(1,P(py=-3,lean=14,hr=(11,1,3),hl=(-4,-5,-1),fr=(7,0,0),fl=(-6,0,-20),mouth=2,eye=2),'o'),(2,P(py=-2,lean=10,hr=(10,0,3),hl=(-3,-6,-1),fr=(6,0,0),fl=(-6,0,-10),eye=2)))
     UP=[P(py=-.5,lean=-6,ht=-24,hr=(1,-9.5,2),hl=(2.5,-9.5,-1),fr=(3,0,0),fl=(-3,0,0)),P(py=-.3,lean=-6,ht=-25,hr=(1,-9.2,2),hl=(2.5,-9.2,-1),fr=(3,0,0),fl=(-3,0,0))];B['up']=[{**mix(UP[0],UP[1],.5+.5*sn(i/8)),'cb':10+2*sn(i/8-.2)} for i in range(8)]
     B['bow']=[P(py=-5.5,lean=30,ht=18,hr=(6,-9,2),hl=(6,-9,-1),fr=(5,0,0),fl=(-6,0,-35),eye=1)];B['bow']=seq((1,idle(0)),(7,B['bow'][0]))
-    N={'land':2,'stop':3,'die':4,'drink':4,'cast':4,'dash':4,'jump':3,'apex':3,'hurt':8,'skid':3,'dj':4,'wjump':2,'wapex':2,'wdj':2}
+    N={'land':2,'stop':3,'die':4,'drink':4,'cast':4,'dash':4,'jump':3,'apex':3,'hurt':8,'skid':3,'dj':4}
     return {k:[(q,None,back) for q in (dense(v,N[k]) if k in N else v)] for k,v in B.items()}
 def rodset():
     B={};B['throw']=seq((1,P(py=-2,lean=-8,hr=(-4,7,3),wa=60,hl=(5,0,0),fr=(5,0,0),fl=(-5,0,0),eye=2)),(1,P(py=-2,lean=12,hr=(9,6,3),wa=-48,hl=(4,-2,0),fr=(6,0,0),fl=(-6,0,-15),eye=2),'o'),(2,P(py=-2,lean=8,hr=(8,5,3),wa=-42,hl=(3,-3,0),fr=(5,0,0),fl=(-5,0,-10))))

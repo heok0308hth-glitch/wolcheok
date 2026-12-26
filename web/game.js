@@ -1470,7 +1470,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       tx = p.x + c.dx - VW / 2;
       const B = W.B && W.B.seen && !W.B.dying && c.lock ? W.B : null;
       if (B) {
-        const mid = (p.x + clamp(B.x, p.x - 250, p.x + 250)) / 2 + (I.touch ? 34 : 0);
+        const mid = (p.x + clamp(B.camX && B.st !== "stun" ? B.camX() : B.x, p.x - 250, p.x + 250)) / 2 + (I.touch ? 34 : 0);
         tx = lerp(tx, mid - VW / 2, 0.72);
       }
       const base = p.y - VH * (B && I.touch ? 0.6 : 0.68);
@@ -1666,7 +1666,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       if (!!f2.back === front || f2.yk || f2.bolt) continue;
       const A_ = f2.a || (D.at.fxa[f2.n] ? "fxa" : "misc"), n2 = nf(A_, f2.n), i = f2.lp ? Math.floor(Math.max(0, f2.t / f2.d) * n2 * f2.lp) % n2 : clamp(Math.floor(f2.t / f2.d * n2), 0, n2 - 1);
       if (f2.t < 0) continue;
-      const X6 = f2.x - W.cx, Y6 = f2.y - W.cy;
+      const X6 = f2.x - W.cx + (f2.ox !== void 0 ? W.P.x - f2.ox : 0), Y6 = f2.y - W.cy + (f2.ox !== void 0 ? W.P.y - f2.oy : 0);
       if (f2.a === "bfx") {
         W.sprF("bfx", f2.n, f2.fi ?? i, X6, Y6, f2.f, f2.s, f2.s, f2.fi !== void 0 && f2.t / f2.d > 0.7 ? rgb(0, 1, 0, (1 - f2.t / f2.d) / 0.3) : f2.m, f2.r, f2.c);
         if (f2.l) light2(f2.x, f2.y, f2.lr || 90, f2.l, (1 - f2.t / f2.d) * 1.6);
@@ -1677,7 +1677,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         f2.s *= 0.78;
         f2.c ?? (f2.c = DUST);
       }
-      if (f2.r || f2.s !== 1) sprR(A_, f2.n, i, X6, Y6, f2.r, f2.s * (f2.f && 0 ? -1 : 1), f2.c || WHITE, f2.m || M0);
+      if (f2.f && (f2.r || f2.s !== 1)) W.sprF(A_, f2.n, i, X6, Y6, 1, f2.s, f2.s, f2.m || M0, f2.r || 0, f2.c || WHITE);
+      else if (f2.r || f2.s !== 1) sprR(A_, f2.n, i, X6, Y6, f2.r, f2.s, f2.c || WHITE, f2.m || M0);
       else spr(A_, f2.n, i, X6, Y6, f2.f, f2.c || WHITE, f2.m || M0);
       if (f2.l) {
         const k = 1 - f2.t / f2.d;
@@ -2395,20 +2396,174 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   var DIFF = [{ n: "\uC21C\uD55C\uB9DB", d: "\uC774\uC57C\uAE30\uB97C \uC990\uAE30\uACE0 \uC2F6\uC744 \uB54C", in: 0.6, out: 1.2, tok: 1, par: 0.24 }, { n: "\uB9E4\uC6B4\uB9DB", d: "\uAD8C\uC7A5. \uC678\uC6B0\uBA74 \uC774\uAE34\uB2E4", in: 1, out: 1, tok: 2, par: 0.18 }, { n: "\uBD88\uB9DB", d: "\uC801\uC774 \uD55C\uAEBC\uBC88\uC5D0, \uB354 \uC138\uAC8C \uB364\uBE48\uB2E4", in: 1.45, out: 0.92, tok: 3, par: 0.14 }];
   var RANK = ["", "\uD558\uD488", "\uC911\uD488", "\uC0C1\uD488", "\uD2B9\uC0C1\uD488", "\uD65C\uC5B4"];
 
-  // web/src/player.js
+  // web/src/line.js
   var RUN = 176;
   var GU = 1260;
   var GD = 1900;
+  var FALL = 520;
+  var DEEP = 130;
+  var deck = (x, y0, y1) => {
+    for (let t = Math.ceil((y0 - 1) / TS); t * TS <= y1; t++) for (const o of [-5, 5]) {
+      const c = at(Math.floor((x + o) / TS), t);
+      if ((c === 1 || c === 2) && at(Math.floor((x + o) / TS), t - 1) !== 1) return t * TS;
+    }
+    for (const s of W.sol) if (!s.off && x + 6 > s.x && x - 6 < s.x + s.w && y0 <= s.y + 2 && y1 >= s.y) return s.y;
+    return null;
+  };
+  function fate(x, y, vx2, vy2, ix, lim, path) {
+    const dt = 1 / 30;
+    for (let t = 0, i = 0; t < 2.8; t += dt, i++) {
+      vx2 = damp(vx2, ix * RUN, Math.abs(vx2) > RUN + 10 && sgn(ix) === sgn(vx2) ? 0.8 : 5, dt);
+      vy2 = Math.min(FALL, vy2 + (vy2 < 0 ? GU : GD) * dt);
+      const nx = x + vx2 * dt;
+      if (boxHit(nx - 6, y - 40, nx + 6, y - 3)) vx2 = 0;
+      else x = nx;
+      const ny = y + vy2 * dt;
+      if (vy2 > 0) {
+        const g2 = deck(x, y, ny);
+        if (g2 !== null) return { x, y: g2, t };
+      } else if (boxHit(x - 6, ny - 40, x + 6, ny - 3)) {
+        vy2 = 0;
+        continue;
+      }
+      y = ny;
+      if (path && i % 2 === 0) path.push([x, y, t]);
+      if (y > lim) return null;
+    }
+    return null;
+  }
+  var limit = (p) => Math.min(W.lv.h * TS + 40, p.safe.y + 350);
+  function sense(p) {
+    if (p.gr) p.rid = 0;
+    if (p.gr || W.zone && W.zone.up !== void 0) return { void: 0, drop: 0, trv: 0, path: [] };
+    const lim = limit(p), path = [], a = fate(p.x, p.y, p.vx, p.vy, I_(p), lim, path), b = fate(p.x, p.y, 0, Math.max(0, p.vy), 0, lim), bad = (q) => !q || q.y > p.safe.y + DEEP && q.y > p.y + DEEP;
+    const v = bad(a), d = v || bad(b), ride = !(W.arena || W.B) && p.lastA && p.rid;
+    return { void: +v, drop: +d, trv: +(d || !!ride), path };
+  }
+  var I_ = (p) => 0;
+  var stick = (f2) => {
+    I_ = f2;
+  };
+  var rings = () => W.ents.filter((e) => e.t === "an" || e.t === "man");
+  function ahead(p, e, dir, R2, L = rings()) {
+    const c = p.ahd || (p.ahd = /* @__PURE__ */ new Map()), k = c.get(e);
+    if (k && W.t - k.t < 0.12 && k.d === dir) return k.v;
+    const v = run(p, e, dir, R2, L);
+    c.set(e, { t: W.t, v, d: dir });
+    return v;
+  }
+  function run(p, e, dir, R2, L) {
+    const lim = limit(p), dt = 1 / 40;
+    let x = p.x, y = p.y, vx2 = p.vx, vy2 = p.vy, len = Math.max(40, dist(x, y - 36, e.x, e.y) * 0.94);
+    if (Math.abs(vx2) < 150) vx2 = vx2 * 0.2 + dir * 230 * 0.8;
+    if (vy2 < 0) vy2 *= 0.6;
+    const l0 = Math.min(len, 178);
+    let hop = 0;
+    for (let i = 0; i < 64; i++) {
+      if (len > l0) len = Math.max(l0, len - 420 * dt);
+      vy2 += 960 * dt;
+      const dx0 = x - e.x, dy0 = y - 36 - e.y;
+      vx2 += dir * 430 * dt * (dy0 > 0 ? 1 : 0.2);
+      const sp = Math.hypot(vx2, vy2);
+      if (sp > 560) {
+        vx2 *= 560 / sp;
+        vy2 *= 560 / sp;
+      }
+      let nx = x + vx2 * dt, ny = y + vy2 * dt;
+      let dx = nx - e.x, dy = ny - 36 - e.y, d = Math.hypot(dx, dy) || 1;
+      if (d > len) {
+        dx /= d;
+        dy /= d;
+        nx -= dx * (d - len);
+        ny -= dy * (d - len);
+        const vr2 = vx2 * dx + vy2 * dy;
+        if (vr2 > 0) {
+          vx2 -= vr2 * dx;
+          vy2 -= vr2 * dy;
+        }
+      }
+      if (boxHit(nx - 6, ny - 40, nx + 6, ny - 3)) {
+        if (vy2 > 0 && deck(nx, y, ny + 4) !== null) return 2;
+        vx2 *= -0.35;
+        vy2 *= 0.6;
+        continue;
+      }
+      x = nx;
+      y = ny;
+      if (i % 3 === 0 && (x - e.x) * dir > 8 && vx2 * dir > 50) {
+        let ry = vy2 * 1.08 - 120;
+        if (ry > -150) ry = -190;
+        const path = [], q = fate(x, y, vx2 * 1.1, ry, dir, lim, path);
+        if (q && (q.x - e.x) * dir > 0 && q.y < p.safe.y + DEEP + 60) return 2;
+        if (!hop) for (const [a, b, t] of path) {
+          if (t > 1) break;
+          if (L.some((o) => o !== e && (o.x - e.x) * dir > 24 && o.y < b - 20 && dist(a, b - 30, o.x, o.y) < R2 * 0.95)) {
+            hop = 1;
+            break;
+          }
+        }
+      }
+    }
+    return hop;
+  }
+  function ringFor(p, s, ux, uy, R2, old) {
+    const ox = p.x, oy = p.y - 30, L = rings(), dir = ux || (Math.abs(p.vx) > 60 ? sgn(p.vx) : p.face), fresh = W.t - (p.lastT || -9) < 1.1, ang = Math.atan2(uy || -0.55, ux || (uy ? 0 : dir * 0.8));
+    const C5 = [];
+    for (const e of L) {
+      const d = dist(ox, oy, e.x, e.y);
+      if (d > R2 || d < 10 || !p.see(e.x, e.y)) continue;
+      const f2 = (e.x - ox) * dir, a = Math.abs((Math.atan2(e.y - oy, e.x - ox) - ang + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+      let v = d * 0.35 + a * 70;
+      const back2 = f2 < -24 && !(uy < 0 && !ux), last2 = e === p.lastA && fresh;
+      if (back2) v += 380;
+      if (last2) v += 520;
+      if (e.y > p.y - 8) v += 260;
+      if (old && old.e === e) v -= 32;
+      C5.push({ e, v, poor: back2 || last2 });
+    }
+    C5.sort((a, b2) => a.v - b2.v);
+    for (const c of C5.slice(0, 4)) c.v += [230, 40, 0][ahead(p, c.e, dir, R2, L)];
+    C5.sort((a, b2) => a.v - b2.v);
+    const b = C5[0];
+    if (b && !b.poor) return { e: b.e };
+    let q = null, qt = 9;
+    for (const [x, y, t] of s.path) {
+      if (t > 0.46) break;
+      for (const e of L) if (!(e === p.lastA && fresh) && (e.x - x) * dir > 0 && e.y < y - 10 && dist(x, y - 30, e.x, e.y) < R2 - 4 && t < qt) {
+        q = e;
+        qt = t;
+      }
+      if (q) break;
+    }
+    if (q) return { e: q, soon: 1 };
+    return b && s.void ? { e: b.e } : null;
+  }
+  var adrift = (m2, p) => {
+    for (let t = Math.floor(m2.y / TS); t * TS < Math.min(W.lv.h * TS, p.safe.y + DEEP + 40); t++) {
+      const c = at(Math.floor(m2.x / TS), t);
+      if (c === 1 || c === 2) return 0;
+    }
+    return W.sol.some((s) => !s.off && m2.x > s.x && m2.x < s.x + s.w && s.y >= m2.y - 4 && s.y < p.safe.y + DEEP) ? 0 : 1;
+  };
+
+  // web/src/player.js
+  stick(() => I.x);
+  var RUN2 = 176;
+  var GU2 = 1260;
+  var GD2 = 1900;
   var GC = 1880;
   var JV = 445;
   var DJ = 392;
-  var FALL = 520;
+  var FALL2 = 520;
   var CHG = 0.5;
   var ROLE = { kid: { v: 0.86, j: 0.86 }, mom: { v: 0.6, j: 0.8 }, doll: { v: 0.8, j: 1 }, fish: { v: 0.5, j: 0.6 } };
   var HC = ["#ffffff", "#7cf0e0", "#1c98a8"].map((x) => hex(x));
   var has = (k) => S.v.eq.includes(k);
   var diff = () => DIFF[S.v.diff];
-  var WM = { idle: "widle", run: "wrun", jump: "wjump", apex: "wapex", fall: "wfall", dj: "wdj", stop: "widle", walk: "wrun" };
+  var WM = { idle: "widle", run: "wrun", jump: "wjump", apex: "wapex", fall: "wfall", dj: "wdj", walk: "wwalk", land: "widle" };
+  var WS = 0.3;
+  var WE = 0.62;
+  var FXT = { a1k: 0.026, a2k: 0.02, a3k: 0.15, aak: 0.026, aa2k: 0.018, aa3k: 0.2, auk: 0.022, a1a: 0.262, a2a: 0.28, aaa: 0.17, aua: 0.185 };
   var FLY = { v: 650, g: 800 };
   function heroR(n2, i, x, y, r3, f2 = 1, c = WHITE, m2 = M0) {
     const q = D.at.hero[n2][i | 0], C5 = Math.cos(r3), S_2 = Math.sin(r3), F2 = (u, v) => [x + u * f2 * C5 - v * S_2, y + u * f2 * S_2 + v * C5], x0 = -q[4], y0 = -q[5], x1 = x0 + q[2], y1 = y0 + q[3], a = F2(x0, y0), b = F2(x1, y0), d = F2(x1, y1), e = F2(x0, y1);
@@ -2444,9 +2599,21 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.al = l;
     }
     /** 물속에서는 걷고 뛰는 몸짓이 다르다 */
+    wet() {
+      const n2 = this.an;
+      if (!W.th.water || this.role) return null;
+      const f2 = this.wF ? "f" : "";
+      if (n2 === "run") return this.w0 < WS ? ["wst", this.w0 / WS] : ["wrun", this.wc];
+      if ((n2 === "stop" || n2 === "skid" || n2 === "idle") && this.w1 < WE) return ["wstop", this.w1 / WE];
+      if (n2 === "stop" || n2 === "skid") return ["widle", this.wc * 0.7];
+      if (n2 === "jump" || n2 === "apex" || n2 === "dj") return ["w" + n2 + f2, n2 === "apex" ? clamp((this.vy + 90) / 210, 0, 0.999) : clamp(this.wj / (n2 === "dj" ? 0.5 : 0.44), 0, 0.999)];
+      if (n2 === "fall") return Math.abs(this.vx) > 95 ? ["wdown", this.wc] : ["wfall", this.wc * 0.8];
+      return null;
+    }
     name() {
       let n2 = this.an;
-      const s = { knife: "k", anchor: "a", harpoon: "h" }[this.rig];
+      const s = { knife: "k", anchor: "a", harpoon: "h" }[this.rig], q = this.wet();
+      if (q) return q[0] + "_" + s;
       if (W.th.water && WM[n2]) n2 = WM[n2];
       return D.at.hero[n2] ? n2 : n2 + "_" + s;
     }
@@ -2454,7 +2621,43 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       return !!D.at.hero[n2 + RIG[this.rig].s];
     }
     frame() {
+      const q = this.wet();
+      if (q) {
+        const n2 = nf("hero", this.name()), u = q[1];
+        return /^w(st|stop|jump|apex|dj)/.test(q[0]) ? Math.min(n2 - 1, Math.floor(u * n2)) : Math.floor((u % 1 + 1) % 1 * n2);
+      }
       return frAt("hero", this.name(), this.at, this.ad, this.al);
+    }
+    wetStep(dt) {
+      const r3 = this.an === "run", v = Math.abs(this.vx);
+      this.wc = ((this.wc || 0) + dt / (r3 || this.an === "fall" && v > 95 ? lerp(1.5, 0.98, clamp(v / 190, 0, 1)) : 1.7)) % 1e3;
+      if (r3) {
+        this.w0 = (this.w0 || 0) + dt;
+        this.w1 = 0;
+      } else if (["stop", "skid", "idle"].includes(this.an)) {
+        if (this.w0 < 0.12) this.w1 = 9;
+        this.w1 = (this.w1 ?? 9) + dt;
+        if (this.w1 > 0.1) this.w0 = 0;
+      } else {
+        this.w1 = 9;
+        if (this.an !== "jump") this.w0 = 0;
+      }
+      if (v > 115) this.wF = 1;
+      else if (v < 60) this.wF = 0;
+      if (this.an !== this.wA) {
+        if (this.an === "jump" || this.an === "dj") this.wj = 0;
+        this.wA = this.an;
+      }
+      this.wj = (this.wj || 0) + dt;
+      if (r3 && this.w0 > WS) {
+        const k = Math.floor(this.wc * 2);
+        if (k !== this.wk) {
+          this.wk = k;
+          sfx("splash", 0.1, 1.7);
+          for (let i = 0; i < 4; i++) part(this.x - this.face * rnd(8, 24), this.y - rnd(14, 32), -this.face * rnd(20, 60), -rnd(6, 34), rnd(0.5, 1), hex(i & 1 ? "#d8fff4" : "#a8ecd8"), 2, -20, rnd(1, 3));
+        }
+      }
+      if ((this.an === "jump" || this.an === "dj") && this.wj < 0.22 && Math.random() < dt * 50) part(this.x + rnd(-9, 9), this.y - rnd(0, 10), rnd(-22, 22), rnd(20, 70), rnd(0.4, 0.8), hex("#d8fff4"), 2, -60, rnd(1, 3));
     }
     pt(k) {
       const p = D.pt[this.name()], q = p && p[Math.min(p.length - 1, this.frame())] || [0, -20, 0, -40, -4, -34];
@@ -2470,6 +2673,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       if (sd && this.gr) this.at += Math.min(Math.abs(this.lx === void 0 ? 0 : this.x - this.lx), 6) / sd * this.ad;
       else this.at += dt;
       this.lx = this.x;
+      if (W.th.water) this.wetStep(dt);
       if (this.tn > 0) this.tn -= dt / 0.09;
       this.inv = Math.max(0, this.inv - dt);
       this.dcd -= dt;
@@ -2542,7 +2746,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         if (this.gr || this.st !== "free") this.seek = 0;
         else {
           const t = this.pickT();
-          if (t && !t.sol) this.cast(t);
+          if (t && !t.sol && !t.soon) this.cast(t);
         }
       }
       if (this.role === "mom" && W.th.water) {
@@ -2603,9 +2807,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       W.cb.fell && W.cb.fell();
     }
     move(dt, o = {}) {
-      const g2 = o.g ?? (this.vy < 0 ? I.h.jump ? GU : GC : this.vy < 40 ? GU * 0.85 : GD);
+      const g2 = o.g ?? (this.vy < 0 ? I.h.jump ? GU2 : GC : this.vy < 40 ? GU2 * 0.85 : GD2);
       const v0 = this.vy, wa = W.th.water ? 0.72 : 1;
-      this.vy = Math.min((o.max || FALL) * (W.th.water ? 0.62 : 1), this.vy + g2 * wa * dt);
+      this.vy = Math.min((o.max || FALL2) * (W.th.water ? 0.62 : 1), this.vy + g2 * wa * dt);
       const z3 = W.zone;
       if (z3) {
         if (z3.up !== void 0) {
@@ -2698,7 +2902,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.atk = null;
       if (I.x) {
         this.face = sgn(I.x);
-        this.vx = I.x * Math.max(Math.abs(this.vx), RUN);
+        this.vx = I.x * Math.max(Math.abs(this.vx), RUN2);
       }
       this.anim("dj", 0.42);
       this.zs = 0.2;
@@ -2722,7 +2926,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
     s_free(dt) {
       const ix = I.x;
-      const slip = W.lv.k.ice && this.gr, fast = Math.abs(this.vx) > RUN + 10 && !this.gr;
+      const slip = W.lv.k.ice && this.gr, fast = Math.abs(this.vx) > RUN2 + 10 && !this.gr;
       if (ix && this.wjT <= 0) {
         if (sgn(ix) !== this.face) {
           if (this.gr && Math.abs(this.vx) > 90 && !slip) {
@@ -2734,7 +2938,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
             fx("dust", this.x, this.y - 2, { d: 0.28, vx: this.vx * 0.4 });
           }
         }
-        const t = ix * RUN * (this.chR ? 0.5 : 1) * (ROLE[this.role]?.v || 1);
+        const t = ix * RUN2 * (this.chR ? 0.5 : 1) * (ROLE[this.role]?.v || 1);
         if (this.gr && !slip && Math.abs(this.vx) < 70 && this.wjT <= 0) this.vx = ix * 78;
         const a = slip ? 560 : this.gr ? sgn(this.vx) === ix || Math.abs(this.vx) < 30 ? 1750 : 2500 : fast && sgn(this.vx) === ix ? 160 : 1500;
         this.vx = this.vx < t ? Math.min(t, this.vx + a * dt) : Math.max(t, this.vx - a * dt);
@@ -2790,7 +2994,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
           } else if (this.ld <= 0 || Math.abs(this.vx) > 120) {
             this.anim("run", 0.62, 1);
             const n2 = this.frame(), k = Math.floor(this.at / 0.31);
-            if (k !== this.fs) {
+            if (k !== this.fs && !W.th.water) {
               this.fs = k;
               sfx("step_" + W.th.step, 0.24);
               if (Math.random() < 0.5) fx("dust", this.x - this.face * 4, this.y - 1, { d: 0.26, vx: -this.vx * 0.12, s: 1 });
@@ -2923,7 +3127,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
       if (this.dT > D_ || this.wallHit && !this.dvy) {
         this.st = "free";
-        this.vx = this.wallHit ? 0 : this.dvx * (I.x === this.face ? RUN + 60 : 150);
+        this.vx = this.wallHit ? 0 : this.dvx * (I.x === this.face ? RUN2 + 60 : 150);
         this.vy = this.dvy < 0 ? -190 : this.dvy > 0 ? 120 : 0;
         if (has("inkb")) this.ink = 1;
       }
@@ -2965,7 +3169,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.iT += dt;
       this.vx = damp(this.vx, 0, 9, dt);
       this.vy = Math.min(this.vy, 40);
-      this.move(dt, { g: this.gr ? GD : 260 });
+      this.move(dt, { g: this.gr ? GD2 : 260 });
       if (this.buf > 0 && (this.gr || this.coy > 0) && this.iT > 0.1) {
         this.st = "free";
         this.jump();
@@ -3099,7 +3303,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
       const air = n2 === "aa" || n2 === "aa2", a3 = n2 === "aa3";
       const dur = (n2 === "au" ? s === "a" ? 0.6 : s === "h" ? 0.36 : 0.34 : a3 ? 0.46 : air ? s === "a" ? 0.52 : s === "h" ? 0.36 : 0.28 : r3.dur[k]) * sp, on5 = (a3 ? 0.16 : n2 === "au" || air ? s === "a" ? 0.2 : 0.06 : r3.on[k]) * sp, off2 = (a3 ? 0.3 : n2 === "au" || air ? s === "a" ? 0.32 : 0.15 : r3.off[k]) * sp;
-      this.atk = { n: n2, k, t: 0, dur, on: on5, off: off2, fin: a3 || n2[0] === "a" && !isNaN(+n2[1]) && k === r3.dmg.length - 1, done: 0, T: T5, g0: this.gr };
+      this.atk = { n: n2, k, sp, t: 0, dur, on: on5, off: off2, fin: a3 || n2[0] === "a" && !isNaN(+n2[1]) && k === r3.dmg.length - 1, done: 0, T: T5, g0: this.gr };
       this.st = "atk";
       this.anim(n2 + s, dur);
       if (n2 === "ad" && s !== "h") {
@@ -3126,6 +3330,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.iT = 0;
       this.ict = ct;
       this.iN = 0;
+      this.iC = 0;
       this.set = /* @__PURE__ */ new Set();
       this.chg = 0;
       this.chR = 0;
@@ -3141,11 +3346,15 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
     s_iai(dt) {
       const s = RIG[this.rig].s, a = this.iT += dt, q = this.ict ? 1.5 : 1;
+      if (s === "k" && this.ict && !this.iC && a > 0.03) {
+        this.iC = 1;
+        fx("sl_ck", this.x, this.y - 24, { d: 0.26, s: 1.1, f: this.face < 0 ? 1 : 0, l: [0.4, 1, 0.9], m: EM, ox: this.x, oy: this.y });
+      }
       if (s === "k") {
         const go = a > 0.07 && a < 0.2;
         this.vx = go ? this.face * 820 : damp(this.vx, 0, 16, dt);
         this.vy = 0;
-        this.move(dt, { g: this.gr ? GD : 200 });
+        this.move(dt, { g: this.gr ? GD2 : 200 });
         if (go) {
           this.ghost(0.012);
           hit({ x: this.x - 26, y: this.y - 50, w: 52, h: 50, dmg: this.dmg(30 * q), pos: 26, kx: this.face * 60, ky: -210, tag: "iai", fin: 1, col: RIG.knife.col }, this.set);
@@ -3168,7 +3377,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         if (n2 !== this.iN && n2 <= 3) {
           this.iN = n2;
           hit({ x: this.x - 70, y: this.y - 58, w: 140, h: 58, dmg: this.dmg(24 * q), pos: 22, kx: (n2 === 3 ? 1 : 0.2) * 220 * this.face, ky: n2 === 3 ? -240 : -90, tag: "slam", fin: n2 === 3 ? 1 : 0, hv: 1, col: RIG.anchor.col });
-          fx("sl_fa", this.x, this.y - 24, { d: 0.2, f: n2 & 1, l: [1, 0.6, 0.25], m: EM });
+          fx("sl_ca", this.x, this.y - 24, { d: 0.24, f: this.face < 0 ? 1 : 0, l: [1, 0.6, 0.25], m: EM, ox: this.x, oy: this.y });
           sfx("swingh", 0.6, 1.15);
           W.cam.sy += 1.5;
         }
@@ -3240,9 +3449,12 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         return;
       }
       const active = a.t >= a.on && a.t < a.off;
+      if (!a.fx && a.t >= (s === "h" ? a.on : (FXT[a.n + s] ?? a.on) * (a.sp || 1))) {
+        a.fx = 1;
+        this.slash(a);
+      }
       if (!a.sl && a.t >= a.on) {
         a.sl = 1;
-        this.slash(a);
         if (this.gr && a.fin && s === "k") this.vx = this.face * 330;
         if (this.gr && s === "a") {
           this.vx = this.face * 90;
@@ -3261,10 +3473,10 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       if (this.gr) {
         const f2 = (s === "k" ? 1150 : 700) * dt;
         if (I.x && a.t > a.off) {
-          this.vx = damp(this.vx, I.x * RUN * 0.7, 9, dt);
+          this.vx = damp(this.vx, I.x * RUN2 * 0.7, 9, dt);
         } else this.vx = Math.abs(this.vx) < f2 ? 0 : this.vx - sgn(this.vx) * f2;
-        if (s === "h" && I.x) this.vx = I.x * RUN * 0.45;
-      } else this.vx = damp(this.vx, I.x * RUN * 0.9, 5, dt);
+        if (s === "h" && I.x) this.vx = I.x * RUN2 * 0.45;
+      } else this.vx = damp(this.vx, I.x * RUN2 * 0.9, 5, dt);
       const hv = !this.gr && (a.hit || a.T) && a.t < 0.3;
       if (hv) this.vy = Math.min(this.vy, 30);
       this.move(dt, hv ? { g: 260 } : {});
@@ -3309,20 +3521,12 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         this.shoot(a);
         return;
       }
-      if (a.n === "aa3") {
-        fx("sl_fk", x + f2 * 6, y - 4, { d: 0.26, s: 1.25, f: f2 < 0 ? 1 : 0, l, m: EM });
-        return;
-      }
-      if (a.n === "a3") {
-        fx("th_k", x + f2 * 8, this.y - 24, { d: 0.2, f: f2 < 0 ? 1 : 0, l, m: EM });
-        return;
-      }
-      const n2 = a.n === "au" ? "f" : a.n === "a2" || a.n === "aa2" ? "u" : "d";
-      if (n2 === "f") fx("sl_f" + s, x, y - 6, { d: s === "a" ? 0.26 : 0.2, f: f2 < 0 ? 1 : 0, l, m: EM });
-      else fx("sl_" + n2 + s, x + f2 * (s === "a" ? 2 : 4), y, { d: s === "a" ? 0.28 : 0.22, s: 1.12, f: f2 < 0 ? 1 : 0, l, m: EM });
-      if (s === "a" && this.gr && a.n !== "au") {
-        shake(0.22, this.face * 0.4, 0.6);
-      }
+      const o = { f: f2 < 0 ? 1 : 0, l, m: EM, ox: x, oy: this.y }, A2 = s === "a";
+      if (a.n === "aa3") fx("sl_fk", x + f2 * 6, y - 4, { d: 0.26, s: 1.25, ...o });
+      else if (a.n === "a3") fx("th_k", x + f2 * 8, this.y - 24, { d: 0.2, ...o });
+      else if (a.n === "au") fx("sl_v" + s, x + f2 * 2, y - 4, { d: A2 ? 0.28 : 0.22, s: 1.06, ...o });
+      else fx("sl_" + (a.n === "a2" || a.n === "aa2" ? "u" : "d") + s, x + f2 * (A2 ? 2 : 4), y, { d: A2 ? 0.28 : 0.22, s: 1.12, ...o });
+      if (A2 && this.gr && a.n !== "au") shake(0.22, this.face * 0.4, 0.6);
     }
     aimA() {
       let b = null, bd = 280;
@@ -3355,7 +3559,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       let b = o.b ?? (a.n === "au" ? r3.s === "a" ? 30 : 11 : a.n === "aa3" ? 20 : a.n[0] + a.n[1] === "aa" ? r3.s === "a" ? 28 : 11 : r3.dmg[a.k]), p = o.p ?? (r3.pos[a.k] || 10);
       if (a.fin && has("worm")) b *= 1.45;
       const v = Math.hypot(this.vx, this.vy);
-      if (!this.gr && v > RUN + 60) b *= 1 + Math.min(0.6, (v - RUN) / 500);
+      if (!this.gr && v > RUN2 + 60) b *= 1 + Math.min(0.6, (v - RUN2) / 500);
       if (this.ink > 0) b *= 2;
       if (has("lead")) p *= 1.5;
       const c = hit({ x: o.x, y: o.y, w: o.w, h: o.h, dmg: this.dmg(b), pos: p, kx: (o.kx || 0) * this.face, ky: o.ky || 0, tag: o.tag || "melee", fin: a.fin, hv: r3.s === "a", lau: o.lau, spk: o.spk, col: r3.col }, this.set);
@@ -3397,16 +3601,29 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       for (const oy of [-30, -46, -12]) for (const [tx, ty] of [[0, -2], [0, 10], [-9, 5], [9, 5]]) if (los(this.x, this.y + oy, x + tx, y + ty)) return true;
       return los(this.x + this.face * 14, this.y - 34, x, y + 4) || los(this.x - this.face * 10, this.y - 34, x, y + 4);
     }
-    /** 무엇에 먼저 걸리나.
-     *  1) 스틱으로 가리킨 쪽이 늘 먼저다
-     *  2) 땅: 가까운 적 → 종 → 고리 → 벽 (곁에 적이 없으면 고리 → 종 → 적 → 벽)
-     *  3) 공중: 고리 → 종 → 적 → 벽 (떨어지는 중에는 살 길이 먼저)
+    /** 무엇에 먼저 걸리나. 판단은 line.js에 있다.
+     *  1) 떨어질 자리이거나 고리를 타고 건너는 중: 고리 → (곧 닿을 고리를 기다림) → 적은 디딤으로만
+     *  2) 땅: 스틱 쪽에서 가까운 적 → 종 → 고리 → 벽 (곁에 적이 없으면 고리 먼저, 허공에 떠 있는 적은 고리 뒤)
+     *  3) 떨어져도 되는 공중: 스틱 쪽에서 고리 → 종 → 적 → 벽
      *  4) 앞에 아무것도 없으면 등 뒤의 적이라도 건다
      *  5) 적끼리: 지금 치려는 놈 → 나는 놈 → 가까운 놈
      *  설정의 '줄 우선순위'로 고리나 적을 늘 먼저로 바꿀 수 있다 */
     pickT() {
       const ox = this.x, oy = this.y - 30, R2 = this.reach(), ux = I.x, uy = I.y, aim = !!(ux || uy), old = this.tgt || (W.t - (this.tgK || -9) < 0.14 ? this.tgO : null), air = !this.gr, md = S.o.hk || 0;
       const ang = Math.atan2(uy || (ux ? -0.45 : -0.8), ux || (uy ? 0 : this.face * 0.7));
+      const sn = this.sn = sense(this);
+      if (sn.trv && md !== 2) {
+        const q = ringFor(this, sn, ux, uy, R2, old);
+        if (q) {
+          const t = { x: q.e.x, y: q.e.y, e: q.e };
+          if (q.soon) t.soon = 1;
+          else {
+            this.tgO = t;
+            this.tgK = W.t;
+          }
+          return t;
+        }
+      }
       let near2 = 0;
       for (const m2 of W.mobs) if (!m2.dead && m2.st !== "wait" && !m2.shut && Math.abs(m2.x - ox) < 190 && Math.abs(m2.y - this.y) < 120) {
         near2 = 1;
@@ -3427,11 +3644,12 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         b = { x, y, ...o };
       };
       for (const e of W.ents) if (e.t === "an" || e.t === "man") {
+        if (sn.trv && md !== 2) continue;
         const last2 = e === this.lastA && W.t - (this.lastT || 0) < 0.9;
         add2(e.x, e.y, { e }, (last2 ? 24e3 : 0) + (e.y > this.y - 8 ? 90 : 0) + (air && this.vx && sgn(e.x - ox) !== sgn(this.vx) ? 50 : 0), "e");
       } else if (e.isBell && !e.done && !(e.r > 0)) add2(e.x, e.y, { e, ring: 1 }, 0, "ring");
       if (this.plc <= 0) {
-        for (const m2 of W.mobs) if (!m2.dead && !m2.out && m2.hookable !== false && !(m2.lkT > W.t) && (ux === 0 || sgn(m2.x - ox) === ux || Math.abs(m2.x - ox) < 24)) add2(m2.hx ? m2.hx() : m2.x, m2.hy ? m2.hy() : m2.y - m2.h * 0.5, { m: m2 }, (m2.tH != null && m2.tH < 0.6 ? -70 : 0) + (m2.fly ? -45 : 0), "m");
+        for (const m2 of W.mobs) if (!m2.dead && !m2.out && m2.hookable !== false && !(m2.lkT > W.t) && (ux === 0 || sgn(m2.x - ox) === ux || Math.abs(m2.x - ox) < 24)) add2(m2.hx ? m2.hx() : m2.x, m2.hy ? m2.hy() : m2.y - m2.h * 0.5, { m: m2 }, (m2.tH != null && m2.tH < 0.6 ? -70 : 0) + (m2.fly ? -45 : 0) + (md !== 2 && !air && !(W.arena || W.B) && adrift(m2, this) ? 3e4 : 0), "m");
       }
       if (b) {
         this.tgO = b;
@@ -3461,7 +3679,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         return true;
       }
       const t = this.pickT(), ring2 = t && t.e;
-      if (this.parCd <= 0 && !(ring2 && !this.gr) && W.threat && W.threat(this)) {
+      if (this.parCd <= 0 && !((ring2 || this.sn && this.sn.void) && !this.gr) && W.threat && W.threat(this)) {
         this.unhook();
         this.st = "par";
         this.par = diff().par * (has("glow") ? 1.45 : 1);
@@ -3471,12 +3689,12 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         sfx("reel", 0.4, 1.4);
         return true;
       }
-      if (t && (ring2 || t.m || this.gr || t.sol)) {
+      if (t && !t.soon && (ring2 || t.m || this.gr || t.sol)) {
         this.cast(t);
         return true;
       }
       if (!this.gr) {
-        this.seek = 0.42;
+        this.seek = this.sn && this.sn.trv ? 0.6 : 0.42;
         this.atk = null;
         this.anim("throwa", 0.24);
         sfx("cast", 0.5, 1.1);
@@ -3596,8 +3814,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         h3.x = h3.e.x;
         h3.y = h3.e.y;
       }
-      this.vx = damp(this.vx, I.x * RUN, 6, dt);
-      this.move(dt, { g: this.gr ? GD : 700 });
+      this.vx = damp(this.vx, I.x * RUN2, 6, dt);
+      this.move(dt, { g: this.gr ? GD2 : 700 });
       const d = dist(this.x, this.y - 30, h3.x, h3.y), k = Math.min(1, this.hT / Math.max(d, 1));
       h3.px = lerp(this.x, h3.x, k);
       h3.py = lerp(this.y - 30, h3.y, k);
@@ -3623,6 +3841,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       const h3 = this.hk;
       this.st = "swing";
       this.lastA = h3.e;
+      this.rid = 1;
+      const wg = this.gr;
       this.len = Math.max(40, dist(this.x, this.y - 36, h3.x, h3.y) * 0.94);
       const g2 = ground(h3.x, h3.y + 4, 500);
       if (g2 !== null && h3.y + this.len + 36 > g2 - 10) this.len = Math.max(38, Math.min(this.len, g2 - 10 - 36 - h3.y));
@@ -3634,6 +3854,12 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.adash = has("boot") ? 3 : 2;
       if (Math.abs(this.vx) < 150) this.vx = lerp(this.vx, this.face * 230, 0.8);
       if (this.vy < 0) this.vy *= 0.6;
+      if (wg) {
+        this.vy = -235;
+        this.y -= 1;
+        sfx("reel", 0.5, 1.2);
+        for (let i = 0; i < 3; i++) fx("dust", this.x + rnd(-8, 8), this.y - 1, { d: 0.3, vx: -this.face * rnd(10, 40) });
+      }
     }
     s_swing(dt) {
       const h3 = this.hk;
@@ -3668,19 +3894,24 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       const hx = moveX(this, this.vx * dt, 5), hy = moveY(this, this.vy * dt);
       if (hx) this.vx *= -0.35;
       if (hy > 0) {
-        this.st = "free";
-        this.unhook();
-        this.gr = true;
-        this.vy = 0;
-        this.land(120);
-        return;
+        if (this.hP < 0.5 && h3.y < this.y - 52) {
+          this.vy = -90;
+          this.len = Math.max(this.len0 * 0.86, this.len - 9);
+        } else {
+          this.st = "free";
+          this.unhook();
+          this.gr = true;
+          this.vy = 0;
+          this.land(120);
+          return;
+        }
       }
       if (hy < 0) this.vy = 30;
       dx = this.x - cx;
       dy = this.y - 36 - cy;
       d = Math.hypot(dx, dy) || 1;
       if (d > this.len) {
-        const nx = dx / d, ny = dy / d, p = Math.min(d - this.len, (d - this.len) * 18 * dt + 60 * dt + Math.max(0, this.vx * nx + this.vy * ny) * dt);
+        const nx = dx / d, ny = dy / d, p = Math.min(d - this.len, Math.min((d - this.len) * 18 * dt + 60 * dt, (420 + 1500 * this.hP) * dt) + Math.max(0, this.vx * nx + this.vy * ny) * dt);
         moveX(this, -nx * p);
         moveY(this, -ny * p);
         const vr2 = this.vx * nx + this.vy * ny;
@@ -3749,7 +3980,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       const a = moveX(this, this.vx * dt, 8), b = moveY(this, this.vy * dt, 1);
       this.ghost(0.02);
       if (h3.m) {
-        if (d < (h3.m.w || 12) + 20 || a || this.zT > 0.5) {
+        if (d < (h3.m.w || 12) + 20 || a || this.zT > 0.55) {
           this.kickM(h3.m);
           return;
         }
@@ -3772,10 +4003,21 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.unhook();
       const f2 = sgn(m2.x - this.x);
       this.st = "free";
-      this.vx = -f2 * 120;
-      this.vy = -320;
+      if (this.stp) {
+        const g2 = I.x || f2;
+        this.stp = 0;
+        this.face = g2;
+        this.vx = g2 * 250;
+        this.vy = -430;
+        this.adash = has("boot") ? 3 : 2;
+        this.lastA = null;
+        fx("ring", this.x, this.y - 6, { d: 0.3 });
+      } else {
+        this.vx = -f2 * 120;
+        this.vy = -320;
+        this.adash = Math.max(1, this.adash);
+      }
       this.dj = 1;
-      this.adash = Math.max(1, this.adash);
       this.an = "";
       this.anim("kick", 0.5);
       this.wjT = 0.12;
@@ -3803,14 +4045,15 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
     }
     grabM(m2) {
-      if (m2.onHook && m2.onHook(this) === false) {
+      const stp = this.stp = !this.gr && sense(this).drop;
+      if (m2.onHook && m2.onHook(this) === false && !stp) {
         this.unhook();
         this.st = "free";
         return;
       }
-      this.plc = 1.4;
+      this.plc = stp ? 0.3 : 1.4;
       m2.lkT = W.t + 1.4;
-      if (m2.boss || m2.heavy) {
+      if (m2.boss || m2.heavy || stp) {
         this.st = "zip";
         this.zT = 0;
         this.anim("zip", 0.2);
@@ -3943,7 +4186,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.rk *= 0.5;
       W.stat.hit = (W.stat.hit || 0) + 1;
       if (this.st === "pull" && this.pl) this.pl.pull = null;
-      this.unhook();
+      const keep2 = !o.force && this.hp > 0 && this.hk && !this.gr && (this.st === "swing" || (this.st === "throw" || this.st === "zip") && (this.hk.e || this.stp));
+      if (!keep2) this.unhook();
       this.atk = null;
       if (has("urchin")) {
         hit({ x: this.x - 54, y: this.y - 70, w: 108, h: 90, dmg: this.dmg(24), pos: 18, kx: 0, ky: -120, tag: "burst", col: HC });
@@ -3955,7 +4199,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         return true;
       }
       this.inv = 0.95;
-      if (!o.force) {
+      if (keep2) {
+        this.vx += sgn(this.x - (o.x ?? this.x - this.face)) * 70;
+      } else if (!o.force) {
         this.st = "hurt";
         this.hrt = 0.24;
         this.vx = sgn(this.x - (o.x ?? this.x - this.face) || 1) * (o.kb ?? 200);
@@ -4160,7 +4406,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       part(this.x - this.face * 10, this.y - rnd(6, 40), -this.face * rnd(40, 160), 0, 0.3, HC[1], 3);
       if (this.mT > 0.3 || this.wallHit) {
         this.st = "free";
-        this.vx = this.face * RUN;
+        this.vx = this.face * RUN2;
       }
     }
     drink() {
@@ -4276,7 +4522,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
           this.anim(c.idle || "idle", 1.3, 1);
         } else {
           this.face = sgn(d);
-          this.vx = sgn(d) * (c.run ? RUN : 62);
+          this.vx = sgn(d) * (c.run ? RUN2 : 62);
           this.anim(c.run ? "run" : "walk", c.run ? 0.62 : 0.9, 1);
         }
       } else {
@@ -4723,9 +4969,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         for (let i = 0; i < 6; i++) R(X6 - i, Y6 - 5 + i, i * 2 + 1, 1, c, w);
         R(X6 - 1, Y6 + 1, 3, 6, c, w);
       } else if (b.n === "dash") {
-        const N3 = p.dnM(), q = p.dr / 0.62;
-        for (let i = 0; i < N3; i++) {
-          const w2 = 7, x0 = X6 - (N3 * (w2 + 2) - 2) / 2 + i * (w2 + 2), on5 = i < p.dn;
+        const N4 = p.dnM(), q = p.dr / 0.62;
+        for (let i = 0; i < N4; i++) {
+          const w2 = 7, x0 = X6 - (N4 * (w2 + 2) - 2) / 2 + i * (w2 + 2), on5 = i < p.dn;
           R(x0, Y6 + Math.round(r3 * 0.55), w2, 3, K2.ink, w);
           R(x0, Y6 + Math.round(r3 * 0.55), on5 ? w2 : i === p.dn ? w2 * q : 0, 3, on5 ? K2.sea : K2.dim, w);
         }
@@ -6750,9 +6996,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
     step(dt) {
       this.trl = this.trl.filter((t) => (t.t -= dt) > 0);
-      const run = this.an === "run", a = this.at;
+      const run2 = this.an === "run", a = this.at;
       super.step(dt);
-      if (run && this.an === "run") this.at = a + Math.abs(this.vx) * dt / 66.2 * this.ad;
+      if (run2 && this.an === "run") this.at = a + Math.abs(this.vx) * dt / 66.2 * this.ad;
       if (!this.al && this.at >= this.ad && this.st === "idle") this.anim("idle", 1.9, 1);
     }
     draw() {
@@ -7042,7 +7288,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
   };
   function drop(x, t, o = {}) {
-    W.ents.push({ t: "mark", x, y: ground(x, W.cam.y + 90) || W.P.y, s: 0, d: t, tz() {
+    W.ents.push({ t: "mark", x, y: ground(x, Math.max(W.cam.y + 90, W.P.y - 34)) ?? W.P.y, s: 0, d: t, tz() {
       const w = Math.max(20, o.w || 20);
       W.mk(x - w / 2, this.y - 150, w, 150, this.s / this.d, 1, { up: 1, lit: 0 });
     }, step(dt) {
@@ -7978,7 +8224,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
           this.anim(this.k, 0.5);
           this.vx = this.face * (this.k === "thr" ? 520 : 300);
           sfx(this.k === "thr" ? "stab" : "swing2", 0.8, this.k === "sl2" ? 1.2 : 1);
-          fx(this.k === "thr" ? "th_r" : "sl_" + (this.k === "sl2" ? "u" : "d") + "r", this.x + this.face * (this.k === "thr" ? 10 : 18), this.y - 30, { d: 0.2, s: 1.2, r: 1e-4, f: 0, m: EM, l: [1, 0.4, 0.3], ...this.face < 0 ? { r: 0, s: 1, f: 1 } : {} });
+          fx(this.k === "thr" ? "th_r" : "sl_" + (this.k === "sl2" ? "u" : "d") + "r", this.x + this.face * (this.k === "thr" ? 10 : 18), this.y - 30, { d: 0.2, s: 1.2, f: this.face < 0 ? 1 : 0, m: EM, l: [1, 0.4, 0.3] });
         }
       } else {
         if (!this.b && this.s < 0.15 && this.atk({ x: this.face > 0 ? this.x - 4 : this.x - 86, y: this.y - 66, w: 90, h: 64 }, [13, 13, 15, 17][this.i])) this.b = 1;
@@ -8446,18 +8692,18 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.h1.n = this.h2.n = "point";
       this.h1.i = this.h2.i = 0;
       this.nx -= dt;
-      const N3 = this.ph > 1 ? 14 : 10;
-      if (this.nx < 0 && this.k < N3) {
+      const N4 = this.ph > 1 ? 14 : 10;
+      if (this.nx < 0 && this.k < N4) {
         const w = this.R - this.L;
         let x;
         if (this.mo === 0) x = this.L + w * (this.k * 0.618 % 1);
-        else if (this.mo === 1) x = this.L + w * (this.k / (N3 - 1));
+        else if (this.mo === 1) x = this.L + w * (this.k / (N4 - 1));
         else x = clamp(p.x + rnd(-24, 24), this.L, this.R);
         this.k++;
         this.nx = (this.mo === 2 ? 0.34 : 0.17) / this.spd;
         drop(x, 0.6, { n: "hookd", s: 1.3, dmg: 13, w: 18 });
       }
-      if (this.k >= N3 && this.nx < -1) this.end(0.5);
+      if (this.k >= N4 && this.nx < -1) this.end(0.5);
     }
     p_eye(dt, p) {
       this.home(this.h1, dt);
@@ -9161,9 +9407,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       return frAt("hero", this.nmq, this.at, this.ad, this.al);
     }
     base(dt) {
-      const run = this.an === "run", a = this.at;
+      const run2 = this.an === "run", a = this.at;
       super.base(dt);
-      if (run && this.an === "run") this.at = a + Math.abs(this.vx) * dt / 66.2 * this.ad;
+      if (run2 && this.an === "run") this.at = a + Math.abs(this.vx) * dt / 66.2 * this.ad;
       this.tr = this.tr.filter((t) => (t.t -= dt) > 0);
       if (!this.al && this.at >= this.ad && this.st === "idle") this.anim("idle", 1.9, 1);
     }
@@ -9209,7 +9455,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
           this.at = A2 ? 0.24 : 0.04;
           this.vx = this.face * (A2 ? 190 : k === "a3" ? 420 : 230);
           sfx(A2 ? "swingh" : "swing2", 0.8);
-          fx(k === "a3" ? "th_r" : "sl_" + (this.i === 1 ? "u" : "d") + "r", this.x + this.face * 12, this.y - 26, { d: 0.2, s: A2 ? 1.4 : 1, f: this.face < 0 ? 1 : 0, ...A2 ? { r: 1e-4, f: 0 } : {}, m: EM, l: [1, 0.35, 0.3] });
+          fx(k === "a3" ? "th_r" : "sl_" + (this.i === 1 ? "u" : "d") + "r", this.x + this.face * 12, this.y - 26, { d: 0.2, s: A2 ? 1.4 : 1, f: this.face < 0 ? 1 : 0, m: EM, l: [1, 0.35, 0.3] });
           if (A2) {
             shake(0.4, 0, 1);
             W.cb.later(0.1, () => wave(this.x + this.face * 40, this.y, this.face));
@@ -9438,7 +9684,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
           this.anim("slash", 0.56);
           this.vx = this.face * 300;
           sfx("swing2", 0.9, 0.9);
-          fx(this.i % 2 ? "sl_ur" : "sl_dr", this.x + this.face * 18, this.y - 38, { d: 0.2, s: 1.35, r: 1e-4, m: EM, l: [1, 0.3, 0.3] });
+          fx("sl_dr", this.x + this.face * 18, this.y - 38, { d: 0.2, s: 1.35, f: this.face < 0 ? 1 : 0, m: EM, l: [1, 0.3, 0.3] });
         }
       } else {
         if (!this.b && this.s < 0.16 && this.atk({ x: this.face > 0 ? this.x - 6 : this.x - 86, y: this.y - 74, w: 92, h: 72 }, 14)) this.b = 1;
@@ -9587,6 +9833,37 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }, draw() {
       spr("misc", "pearl", 0, X(this), Y(this));
     } };
+  }
+  function granny(e) {
+    const A2 = W.C ? Object.values(W.C.act) : [], a = A2.find((a2) => /^granny$/.test(a2.s) && a2.al > 0.05 && Math.abs(a2.x - e.x) < 900);
+    if (a) {
+      e.gw = 0;
+      e.gd = null;
+      e.gx = a.x;
+      e.gy = a.y;
+      e.gb = 0;
+      return 0;
+    }
+    if (e.gw >= 1) return 1;
+    const dt = Math.min(0.05, W.rt - (e.gt ?? W.rt));
+    e.gt = W.rt;
+    if (e.gx !== void 0) {
+      const d = e.x - 2 - e.gx, on5 = Math.abs(e.x - W.cx - VW / 2) < VW / 2 + 90;
+      if (!on5 || Math.abs(d) < 3 || Math.abs(e.gy - e.y) > 40) {
+        e.gx = void 0;
+        if (!on5) e.gw = 1;
+      } else {
+        e.gx += sgn(d) * Math.min(Math.abs(d), 54 * dt);
+        e.gb = (e.gb || 0) + 54 * dt;
+        const q = nf("act", "granny_walk"), y = ground(e.gx, e.gy - 30, 200) ?? e.gy;
+        shadow(e.gx, y, 13, 0.9);
+        e.gd = [Math.floor(e.gb / 49 * q) % q, e.gx - W.cx, y - W.cy, d < 0 ? 1 : 0];
+        return 0;
+      }
+    }
+    e.gd = null;
+    e.gw = Math.min(1, e.gw + dt * 4);
+    return e.gw;
   }
   var EN = {
     an(e) {
@@ -10019,20 +10296,25 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       };
       e.step = () => {
         const p = W.P;
-        if (p.x > e.x - 4 && Math.abs(p.y - e.y) < 90 && p.st !== "cut" && !W.arena) {
+        let g2;
+        if (p.x > e.x - 4 && p.st !== "cut" && !W.arena && (Math.abs(p.y - e.y) < 90 || p.y < e.y && (g2 = ground(p.x - 6, p.y, 4e3)) !== null && Math.abs(g2 - e.y) < 40)) {
           e.step = null;
           W.cb.goto(e.to);
         }
       };
     },
     stall(e) {
+      e.gw = 1;
       e.k = "cp";
       e.verb = "\uC26C\uAE30";
       e.draw = () => {
         const x = X(e), y = Y(e);
         shadow(e.x, e.y, 46, 0.8);
-        spr("misc", "stall", 0, x, y);
+        const gr = granny(e);
+        spr("misc", "stall0", 0, x, y);
+        if (gr > 0) spr("misc", "stall", 0, x, y, 0, WHITE, gr < 1 ? AL(gr) : M0);
         spr("misc", Math.floor(W.t / 7) % 3 ? "cats" : "cat", Math.floor(W.t * 3) % 4, x + 54, y);
+        if (e.gd && gr === 0) spr("act", "granny_walk", ...e.gd);
         light2(e.x, e.y - 46, 170, [1, 0.72, 0.36], 1, 34);
         if (Math.random() < 0.12) part(e.x + rnd(-26, 24), e.y - 34, rnd(-4, 4), -rnd(14, 26), 1.6, hex("#fff4e0"), 2, 0, 2);
         if (S.v.cp === e.sid) {
@@ -10355,7 +10637,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         spr("dev", "cnm", Math.floor(W.t * 5 + e.sw) % 8, x, y);
         sprR("dev", "cnb", k, x, y, a);
         if (e.in) {
-          const R2 = RIG[p.rig].s, nm = e.sq > 0 ? "bdck_" : e.t_ < 0.3 ? "binn_" : "bsit_", n2 = nm + R2, N3 = nf("hero", n2), i = e.sq > 0 ? Math.min(N3 - 1, Math.floor((1 - e.sq / 0.1) * N3)) : e.t_ < 0.3 ? Math.min(N3 - 1, Math.floor(e.t_ / 0.3 * N3)) : Math.floor(e.t_ * 12) % N3;
+          const R2 = RIG[p.rig].s, nm = e.sq > 0 ? "bdck_" : e.t_ < 0.3 ? "binn_" : "bsit_", n2 = nm + R2, N4 = nf("hero", n2), i = e.sq > 0 ? Math.min(N4 - 1, Math.floor((1 - e.sq / 0.1) * N4)) : e.t_ < 0.3 ? Math.min(N4 - 1, Math.floor(e.t_ / 0.3 * N4)) : Math.floor(e.t_ * 12) % N4;
           let hx = x - cx * 3, hy = y - sy * 3, r3 = a;
           if (e.t_ < 0.28 && !e.sq) {
             const u = e.t_ / 0.28, m2 = [x + cx * 44, y + sy * 44], s0 = [x + e.fx, y + e.fy + 20];
@@ -11488,8 +11770,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         this.n = 0;
         sfx("horn", 0.4, 0.5);
       }
-      const N3 = this.ph > 1 ? 6 : 4;
-      if (this.n < N3 && this.s > 0.5 + this.n * 0.55) {
+      const N4 = this.ph > 1 ? 6 : 4;
+      if (this.n < N4 && this.s > 0.5 + this.n * 0.55) {
         const x = clamp(p.x + (this.n % 2 ? 1 : -1) * rnd(20, 90), this.L + 20, this.R - 20), y = this.fY;
         this.n++;
         sfx("reel", 0.5, 0.7);
@@ -11518,7 +11800,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
           spr("hero", "idle_k", 0, X6, Y6, p.x < x ? 1 : 0, hex("#b4c4dc"), this.s > 1.1 && Math.floor(this.s * 20) & 1 ? rgb(1, 0.2, 0.2, 1) : M0);
         } });
       }
-      if (this.s > 0.7 + N3 * 0.55 + 1.2) {
+      if (this.s > 0.7 + N4 * 0.55 + 1.2) {
         this.go("idle");
         this.cd = 0.5;
       }
@@ -11832,7 +12114,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   add(B1, ["flash", 3, 0.93], ["tower", 3, 0.8]);
   Object.assign(B1.prototype, {
     p_flash(dt, p) {
-      const N3 = this.ph > 1 ? 4 : 3, T0 = 1.35, bt4 = (i) => T0 + i * (this.ph > 1 ? 0.82 : 0.95) + (i > 1 && this.ph > 1 ? 0.3 : 0);
+      const N4 = this.ph > 1 ? 4 : 3, T0 = 1.35, bt4 = (i) => T0 + i * (this.ph > 1 ? 0.82 : 0.95) + (i > 1 && this.ph > 1 ? 0.3 : 0);
       if (!this.q) {
         this.q = 1;
         this.n = 0;
@@ -11853,8 +12135,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         } });
       }
       const [lx, ly] = this.lamp(), nx = bt4(this.n), u = this.s - (nx - 0.6);
-      this.fk = this.n < N3 ? clamp(u / 0.6, 0, 1) : 0;
-      if (this.n < N3 && u > 0) {
+      this.fk = this.n < N4 ? clamp(u / 0.6, 0, 1) : 0;
+      if (this.n < N4 && u > 0) {
         light2(lx, ly, 120 + u * 190, [1, 0.95, 0.75], 0.6 + u * 3, 40);
         for (let i = 0; i < 2; i++) {
           const a = rnd(TAU), r3 = rnd(30, 80);
@@ -11866,7 +12148,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
           sfx("glint", 0.8, 0.8);
         }
       }
-      if (this.n < N3 && this.s > nx) {
+      if (this.n < N4 && this.s > nx) {
         this.n++;
         W.flash = 0.42;
         sfx("beam", 0.7, 1.5);
@@ -11875,7 +12157,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         shock(lx - W.cx, ly - W.cy, 0.5);
         if (p.face === sgn(this.x - p.x) || p.dOk > 0) this.atk({ x: p.x - 7, y: p.y - 38, w: 14, h: 36 }, 15, { parry: 0, kb: 200 });
       }
-      if (this.n >= N3 && this.s > bt4(N3 - 1) + 0.8) {
+      if (this.n >= N4 && this.s > bt4(N4 - 1) + 0.8) {
         this.gn = -1;
         this.fk = 0;
         this.end(0.4);
@@ -11951,7 +12233,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   add(B2, ["coins", 3, 0.92], ["cups", 2.6, 0.78]);
   Object.assign(B2.prototype, {
     p_coins(dt, p) {
-      const N3 = this.ph > 1 ? 5 : 3;
+      const N4 = this.ph > 1 ? 5 : 3;
       if (!this.q) {
         this.q = 1;
         this.n = 0;
@@ -11960,13 +12242,13 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         sfx("coin", 0.9, 0.7);
         W.cb.toast("\uB3D9\uC804 \uC7A5\uB9C9\uC740 \uB300\uC2DC\uB85C \uAFF0\uB6AB\uC5B4\uB77C", 1.6);
       }
-      if (this.n < N3 && this.s > 0.35 + this.n * (this.ph > 1 ? 0.74 : 0.9)) {
+      if (this.n < N4 && this.s > 0.35 + this.n * (this.ph > 1 ? 0.74 : 0.9)) {
         const d = this.n % 2 ? -this.sd : this.sd;
         this.n++;
         this.anim("sig" + Math.min(4, this.n), 0.4);
         curtain(d > 0 ? this.L - 14 : this.R + 14, this.fY, d, { t: 0.5, v: (300 + this.n * 16) * this.spd, to: d > 0 ? this.R + 20 : this.L - 20, look: "coin", c: ["#ffcf6a", "#fff0b0"], dmg: 14, sfx: "coin" });
       }
-      if (this.s > 0.5 + N3 * 0.9 + 1.3) this.end(0.4);
+      if (this.s > 0.5 + N4 * 0.9 + 1.3) this.end(0.4);
     },
     p_cups(dt, p) {
       if (!this.q) {
@@ -12214,8 +12496,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         W.cb.toast("\uC881\uD600 \uC624\uB294 \uADF8\uBB3C\uC744 \uB6AB\uC5B4\uB77C", 1.6);
         sfx("swingh", 0.8, 0.7);
       }
-      const N3 = this.ph > 1 ? 2 : 1;
-      if (this.n < N3 && this.s > 0.4 + this.n * 1.7) {
+      const N4 = this.ph > 1 ? 2 : 1;
+      if (this.n < N4 && this.s > 0.4 + this.n * 1.7) {
         const m2 = clamp(p.x, this.L + 110, this.R - 110);
         this.n++;
         for (const d of [1, -1]) curtain(m2 - d * 210, this.fY, d, { t: 0.6, v: 150 * this.spd, to: m2 - d * 8, h: 190, w: 8, look: "net", c: ["#e4cda0", "#fff0cc"], dmg: 15, l: [1, 0.9, 0.6], sfx: "reel", end: (x) => {
@@ -12223,7 +12505,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
           sfx("snap", 0.6);
         } });
       }
-      if (this.s > 0.5 + N3 * 1.7 + 0.5) this.go("thrust");
+      if (this.s > 0.5 + N4 * 1.7 + 0.5) this.go("thrust");
     }
   });
   {
@@ -12249,7 +12531,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   add(B5, ["drum", 3, 0.93], ["halo", 3, 0.84]);
   Object.assign(B5.prototype, {
     p_drum(dt, p) {
-      const N3 = this.ph > 1 ? 14 : 10, gap = 0.2 / this.spd;
+      const N4 = this.ph > 1 ? 14 : 10, gap = 0.2 / this.spd;
       if (!this.q) {
         this.q = 1;
         this.n = 0;
@@ -12266,13 +12548,13 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         h3.x = q.x + h3.s * 6;
         h3.y = q.t > 0.12 ? damp(h3.y, this.fY - 120, 14, dt) : q.t > 0 ? lerp(this.fY - 34, this.fY - 120, q.t / 0.12) : this.fY - 34;
       }
-      if (this.n < N3 && this.s > 0.45 + this.n * gap) {
-        const w = this.R - this.L, i = this.n++, half = N3 / 2, k = i < half ? i / (half - 1) : 1 - (i - half) / (half - 1), x = this.dr > 0 ? this.L + 20 + (w - 40) * k : this.R - 20 - (w - 40) * k;
-        col(x, this.fY, 0.46, w / N3 * 0.52, 84, 13, ["#ffffff", "#f4e8d0", "#d8ccc0"]);
+      if (this.n < N4 && this.s > 0.45 + this.n * gap) {
+        const w = this.R - this.L, i = this.n++, half = N4 / 2, k = i < half ? i / (half - 1) : 1 - (i - half) / (half - 1), x = this.dr > 0 ? this.L + 20 + (w - 40) * k : this.R - 20 - (w - 40) * k;
+        col(x, this.fY, 0.46, w / N4 * 0.52, 84, 13, ["#ffffff", "#f4e8d0", "#d8ccc0"]);
         const h3 = i & 1 ? this.h1 : this.h2;
         this.tp.push({ h: h3, x, t: 0.46 });
       }
-      if (this.n >= N3 && this.s > 0.45 + N3 * gap + 0.9) {
+      if (this.n >= N4 && this.s > 0.45 + N4 * gap + 0.9) {
         this.h1.hot = this.h2.hot = 0;
         this.end(0.35);
       }
@@ -12281,7 +12563,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.home(this.h1, dt);
       this.home(this.h2, dt);
       this.lowT = 0.45;
-      const N3 = this.ph > 1 ? 5 : 3;
+      const N4 = this.ph > 1 ? 5 : 3;
       if (!this.q) {
         this.q = 1;
         this.n = 0;
@@ -12291,7 +12573,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
       const ex = this.x, ey = this.by - 150 + this.low * 78;
       light2(ex, ey, 190, [1, 0.98, 0.85], 1 + Math.sin(this.s * 8) * 0.3, 40);
-      if (this.n < N3 && this.s > 0.9 + this.n * (this.ph > 1 ? 0.66 : 0.85)) {
+      if (this.n < N4 && this.s > 0.9 + this.n * (this.ph > 1 ? 0.66 : 0.85)) {
         this.n++;
         const a = Math.atan2(p.y - 22 - ey, p.x - ex) + (this.n & 1 ? 0.42 : -0.42);
         ring(ex, ey, (165 + this.n * 6) * this.spd, a, 0.3, { dmg: 16 });
@@ -12299,7 +12581,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         shake(0.25);
         shock(ex - W.cx, ey - W.cy, 0.3);
       }
-      if (this.s > 1 + N3 * 0.85 + 1.1) {
+      if (this.s > 1 + N4 * 0.85 + 1.1) {
         this.anim("idle", 2, 1);
         this.end(0.35);
       }
@@ -12445,7 +12727,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   };
   add(M33, ["twist", 3.2, 0.92]);
   M33.prototype.p_twist = function(dt, p) {
-    const N3 = this.ph > 1 ? 5 : 3;
+    const N4 = this.ph > 1 ? 5 : 3;
     if (!this.q) {
       this.q = 1;
       this.n = 0;
@@ -12454,13 +12736,13 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       sfx("breath", 0.9, 0.7);
     }
     this.hov(dt, 0.5);
-    if (this.n < N3 && this.s > 0.4 + this.n * 0.8) {
+    if (this.n < N4 && this.s > 0.4 + this.n * 0.8) {
       const d = this.n % 2 ? -this.dr : this.dr;
       this.n++;
       this.anim("shoot", 0.4);
       curtain(d > 0 ? this.L - 12 : this.R + 12, this.fY, d, { t: 0.5, v: (200 + this.n * 22) * this.spd, to: d > 0 ? this.R + 20 : this.L - 20, h: 112, w: 15, c: ["#ffffff", "#d8f0f4", "#a8c8dc"], dmg: 12, l: [0.8, 1, 1], sfx: "breath" });
     }
-    if (this.s > 0.6 + N3 * 0.8 + 1.2) this.end(0.4);
+    if (this.s > 0.6 + N4 * 0.8 + 1.2) this.end(0.4);
   };
   add(M43, ["sew", 3.6, 0.9]);
   M43.prototype.p_sew = function(dt, p) {
@@ -12548,7 +12830,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   };
   add(M53, ["orbit", 3.2, 0.92]);
   M53.prototype.p_orbit = function(dt, p) {
-    const N3 = this.ph > 1 ? 10 : 7, b = this;
+    const N4 = this.ph > 1 ? 10 : 7, b = this;
     if (!this.q) {
       this.q = 1;
       this.k = 0;
@@ -12557,9 +12839,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       sfx("growl", 0.7, 0.7);
       W.cb.pop(this.x, this.y - 96, "\uD558\uB098\uB9CC \uB354");
       const T0 = 1.5;
-      for (let i = 0; i < N3; i++) ent2({ i, step(dt2) {
+      for (let i = 0; i < N4; i++) ent2({ i, step(dt2) {
         this.s += dt2;
-        const a = i / N3 * TAU + this.s * 2.6, r3 = Math.min(112, 20 + this.s * 110);
+        const a = i / N4 * TAU + this.s * 2.6, r3 = Math.min(112, 20 + this.s * 110);
         this.x = b.x + Math.cos(a) * r3;
         this.y = Math.min(b.y - 9, b.y - 52 + Math.sin(a) * r3 * 0.72);
         if (!this.b && foe({ x: this.x - 8, y: this.y - 8, w: 16, h: 16 }, { dmg: 10, x: b.x, parry: 1 })) this.b = 1;
@@ -12583,8 +12865,671 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
     this.vx = damp(this.vx, clamp(p.x - this.x, -70, 70), 2, dt);
     if (this.s > 0.8) this.anim("idle", 1.2, 1);
-    if (this.s > 1.5 + N3 * 0.13 + 0.8) this.end(0.4);
+    if (this.s > 1.5 + N4 * 0.13 + 0.8) this.end(0.4);
   };
+
+  // web/src/train.js
+  var RED3 = hex("#ff5040");
+  var HOT = hex("#ffd0a0");
+  var GOLD3 = hex("#ffd84c");
+  var WH9 = hex("#ffffff");
+  var CY = hex("#7cf4ec");
+  var INK4 = hex("#1a0a16");
+  var TAIL = 450;
+  var ent3 = (o) => W.ents.push({ t: "haz", s: 0, x: 0, y: 0, ...o });
+  var even = (p) => {
+    const o = [[p[0][0], p[0][1]]];
+    let [x, y] = p[0], i = 1;
+    while (i < p.length) {
+      const [a, b] = p[i], d = Math.hypot(a - x, b - y);
+      if (d < 6) {
+        i++;
+        continue;
+      }
+      x += (a - x) / d * 6;
+      y += (b - y) / d * 6;
+      o.push([x, y]);
+    }
+    return o;
+  };
+  var rail = (P, b) => ent3({ step(dt) {
+    this.s += dt;
+    if (b.dying || b.st === "stun" || b.st === "roar" || P.off || P.d > P.len) this.gone = 1;
+  }, draw() {
+    const k = clamp(P.s / P.T, 0, 1), n2 = P.pts.length, m2 = P.show || n2, e = Math.min(m2, Math.ceil(m2 * Math.min(1, k * 2.6))), s0 = Math.max(0, Math.floor(P.d / 6)), last2 = P.s > P.T - 0.22, bl = !last2 || Math.floor(W.rt * 22) & 1, c = k > 0.72 && bl ? HOT : RED3, A2 = (0.34 + 0.5 * k) * (P.d > 0 ? 0.7 : 1);
+    let sg = 0;
+    for (let i = s0; i < e - 2; i += 2) {
+      const [x, y] = P.pts[i], [x1, y1] = P.pts[i + 2], X6 = x - W.cx, Y6 = y - W.cy;
+      if (X6 < -24 || X6 > VW + 24 || Y6 < -24 || Y6 > VH + 24) continue;
+      if (y > b.fY + 4) continue;
+      const l = Math.hypot(x1 - x, y1 - y) || 1, nx = -(y1 - y) / l, ny = (x1 - x) / l, X1 = x1 - W.cx, Y1 = y1 - W.cy;
+      const mx = (X6 + X1) / 2, my = (Y6 + Y1) / 2;
+      line(mx - nx * 17, my - ny * 17, mx + nx * 17, my + ny * 17, RED3, EMA(0.1 + 0.13 * k), 12);
+      if ((i >> 1) % 2 === 0) {
+        line(X6 - nx * 19, Y6 - ny * 19, X6 + nx * 19, Y6 + ny * 19, INK4, AL(0.6), 5);
+        line(X6 - nx * 18, Y6 - ny * 18, X6 + nx * 18, Y6 + ny * 18, c, EMA(A2 * 0.75), 3);
+      }
+      for (const s of [-1, 1]) {
+        line(X6 + nx * 14 * s, Y6 + ny * 14 * s, X1 + nx * 14 * s, Y1 + ny * 14 * s, INK4, AL(0.7), 5);
+        line(X6 + nx * 14 * s, Y6 + ny * 14 * s, X1 + nx * 14 * s, Y1 + ny * 14 * s, c, EMA(Math.min(1, A2 * 1.25)), 2);
+      }
+      if (i % 12 === 0) light2(x, y, 46, [1, 0.35, 0.25], 0.35 + 0.4 * k);
+      const u = (i / 2 - Math.floor(W.rt * 26)) % 14;
+      if (u === 0 || u === -14) line(X6 - nx * 13, Y6 - ny * 13, X6 + nx * 13, Y6 + ny * 13, GOLD3, EMA(1), 3);
+      if (!sg && P.s < P.T && X6 >= 0 && X6 <= VW) {
+        sg = 1;
+        const sx = clamp(X6, 16, VW - 16), sy = clamp(Y6, 34, VH - 40);
+        rect(sx - 8, sy - 11, 16, 22, hex("#1c0c16"), EM);
+        rect(sx - 7, sy - 10, 14, 20, hex("#3a1822"), EM);
+        const f2 = Math.floor(W.rt * 12) & 1;
+        rect(sx - 3, sy - 7, 6, 6, f2 ? RED3 : hex("#5c1c1c"), EM);
+        rect(sx - 3, sy + 1, 6, 6, f2 ? hex("#5c1c1c") : RED3, EM);
+        light2(sx + W.cx, sy + W.cy, 110, [1, 0.4, 0.3], 0.5 + k);
+      }
+    }
+  } });
+  var lane = (b, x, y0, w, T5, o = {}) => ent3({ x, y: b.fY, tz() {
+    if (this.s < T5) W.mk(x - w, y0, w * 2, b.fY - y0, this.s / T5, 1, { up: 1, lit: 0 });
+  }, step(dt) {
+    this.s += dt;
+    if (this.s > T5 || b.dying || b.st === "stun") {
+      this.gone = 1;
+      if (this.s > T5 && o.fire && !b.dying && b.st !== "stun") o.fire();
+    }
+  }, draw() {
+  } });
+  var jet = (b, x, y0, w) => ent3({ x, y: b.fY, step(dt) {
+    this.s += dt;
+    if (!this.o) {
+      this.o = 1;
+      sfx("splash", 0.45, 1.5);
+      shake(0.16, 0, 1);
+    }
+    if (this.s < 0.32 && !this.b && foe({ x: x - w, y: y0, w: w * 2, h: b.fY - y0 }, { dmg: b.dm(13), x, src: b, parry: 0 })) this.b = 1;
+    const h3 = b.fY - y0;
+    for (let i = 0; i < 3; i++) part(x + rnd(-w * 0.6, w * 0.6), y0 + rnd(6), rnd(-14, 14), rnd(300, 520), 0.34, hex(pick(["#f4f4f0", "#d8e4ea", "#ffffff"])), 4, 0, 3);
+    if (this.s < 0.36) part(x + rnd(-w, w), b.fY - 3, rnd(-110, 110), -rnd(10, 50), 0.5, hex("#e4ecf0"), 3, 0, 3);
+    if (this.s > 0.5) this.gone = 1;
+  }, draw() {
+    const q = 1 - clamp((this.s - 0.3) / 0.2, 0, 1), h3 = (b.fY - y0) * Math.min(1, this.s * 14), X6 = x - W.cx, Y6 = y0 - W.cy;
+    for (let i = 0; i < h3; i += 4) {
+      const u = i / h3, z3 = w * (0.5 + 0.55 * u) + Math.sin(i * 0.2 - W.t * 40) * 2;
+      rect(X6 - z3, Y6 + i, z3 * 2, 4, hex("#dfe9ee"), AL((0.62 - 0.2 * u) * q));
+      rect(X6 - z3 * 0.5 + Math.sin(i * 0.13 - W.t * 30) * 3, Y6 + i, z3, 4, WH9, AL(0.75 * q));
+    }
+    light2(x, b.fY - 50, 110, [0.8, 0.95, 1], q);
+  } });
+  Object.assign(B3.prototype, {
+    X: [["cargo", 3, 0.94], ["swit", 3.2, 0.92], ["steam", 2.8, 0.86], ["couple", 3, 0.8], ["doors", 2.6, 0.72]],
+    dm(k) {
+      return k * 0.82 * (1 + (this.ph - 1) * 0.08) * (1.08 + 0.13 * ((+W.lv.id[0] || +W.lv.id[1]) - 1));
+    },
+    camX() {
+      return this.P.x;
+    },
+    think(dt) {
+      if ((this.cd -= dt) < 0) this.go(this.choose([["pass", 3], ["leap", 2.8], ["dive", 2.8], ["coil", 2.6], ["aim", 3], ["weave", 2.6]]));
+    },
+    /** 화면 밖 멀리. 다음 패턴이 부를 때까지 아무것도 남기지 않는다 */
+    park() {
+      this.x = this.L - 1600;
+      this.y = this.fY - 700;
+      this.hist = [];
+      for (let i = 0; i < 150; i++) this.hist.push([this.x - i * 3, this.y]);
+      this.trailp();
+      this.elec = 0;
+      this.bk = 0;
+      this.cut = 0;
+      this.d_ = 0;
+      this.cur = this.pre = null;
+    },
+    end(c = 0.6) {
+      this.park();
+      this.go("idle");
+      this.cd = c / this.spd;
+    },
+    boxes() {
+      const o = [], f2 = this.fY + 8;
+      if (this.y < f2) o.push({ x: this.x - 28, y: this.y - 25, w: 56, h: 50 });
+      for (const s of this.seg) if (s.y < f2) o.push({ x: s.x - 22, y: s.y - 20, w: 44, h: 40 });
+      return o.length ? o : [{ x: this.x - 4, y: this.y - 4, w: 8, h: 8 }];
+    },
+    body(d, all2 = 1) {
+      if (this.hT && W.t - this.hT < 0.6) return;
+      const f2 = this.fY + 6, B = [{ x: this.x - 23, y: this.y - 20, w: 46, h: 40, o: this }];
+      if (all2) {
+        for (const s of this.seg) if (s.y < f2) B.push({ x: s.x - 16, y: s.y - 15, w: 32, h: 30, o: s });
+      }
+      for (const b of B) if (b.o.y < f2 && this.atk(b, d, { parry: b.o === this ? 1 : 0, x: b.o.x })) {
+        this.hT = W.t;
+        break;
+      }
+    },
+    // ── 선로 ──
+    lay(o) {
+      const q = even(o.mk(this.k)), P = { pts: q, len: (q.length - 1) * 6, T: o.T / this.spd, s: 0, d: 0, bk: o.bk, show: o.show && Math.min(q.length, o.show) };
+      rail(P, this);
+      sfx("horn", 0.55, 1 + 0.08 * this.k);
+      return P;
+    },
+    put_(P) {
+      this.cur = P;
+      const [a, b] = P.pts, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
+      this.x = a[0];
+      this.y = a[1];
+      this.ang = Math.atan2(uy, ux);
+      this.hist = [];
+      for (let i = 0; i < 220; i++) this.hist.push([a[0] - ux * i * 3, a[1] - uy * i * 3]);
+      this.trailp();
+      this.bk = P.bk;
+    },
+    at_(P, d) {
+      const n2 = P.pts.length - 1, i = d / 6;
+      if (i >= n2) {
+        const a2 = P.pts[n2 - 1], b2 = P.pts[n2], u = i - n2;
+        return [b2[0] + (b2[0] - a2[0]) * u, b2[1] + (b2[1] - a2[1]) * u];
+      }
+      const k = Math.floor(i), f2 = i - k, a = P.pts[k], b = P.pts[k + 1];
+      return [lerp(a[0], b[0], f2), lerp(a[1], b[1], f2)];
+    },
+    run(dt, o) {
+      if (!this.q) {
+        this.q = 1;
+        this.k = 0;
+        this.pre = null;
+      }
+      if (this.pre) this.pre.s += dt;
+      if (this.q === 1) {
+        const P2 = this.pre || this.lay(o);
+        this.pre = null;
+        this.put_(P2);
+        this.q = 2;
+      }
+      const P = this.cur;
+      P.s += dt;
+      if (this.q === 2) {
+        if (P.s > P.T) {
+          this.q = 3;
+          this.rs = 0;
+          sfx("train", 0.85);
+        } else return;
+      }
+      this.rs += dt;
+      const v = typeof o.v === "function" ? o.v(this.rs, P) : o.v * this.spd, y0 = this.y;
+      P.d += v * dt;
+      const [x, y] = this.at_(P, P.d);
+      if (P.d > 0) this.ang = Math.atan2(y - this.y, x - this.x);
+      this.x = x;
+      this.y = y;
+      this.trailp();
+      if (o.hit !== 0) this.body(o.hit || 16, !o.soft || this.elec);
+      if (o.sh !== 0) shake(o.sh || 0.13);
+      const F2 = this.fY;
+      if (y0 < F2 !== y < F2 && Math.abs(y - y0) < 60) {
+        const dn = y >= F2;
+        shake(0.75, 0, dn ? 1 : -1);
+        sfx(dn ? "slam" : "splash", 0.9);
+        for (let i = 0; i < 8; i++) fx("dust", x + rnd(-34, 34), F2 - 4, { d: 0.42, s: 1.4 });
+        if (dn && o.wv !== void 0 && (o.wv === 1 || this.k >= o.n - 1)) {
+          wave(x, F2, 1, { v: 210 });
+          wave(x, F2, -1, { v: 210 });
+        }
+        if (dn && o.land) o.land(x);
+      }
+      if (P.bk) {
+        for (const s of this.seg) if (Math.abs(s.y - F2) < 16 && Math.random() < 0.35) {
+          part(s.x + rnd(-20, 20), F2 - 3, rnd(-90, 90), -rnd(40, 170), 0.5, hex(pick(["#a8b4c8", "#6c7890", "#dce4ec"])), 0, 480, 3);
+        }
+      }
+      if (o.on) o.on(dt, P);
+      if (P.d > P.len && this.k + 1 < o.n && !this.pre) {
+        this.k++;
+        this.pre = this.lay(o);
+      }
+      if (P.d > P.len + TAIL) {
+        if (this.pre) this.q = 1;
+        else this.end(o.cd ?? 0.4);
+      }
+    },
+    // ── 달리는 패턴 ──
+    p_pass(dt, p) {
+      const n2 = this.ph > 1 ? 2 : 1;
+      this.run(dt, { n: n2, T: 0.85, v: 640, hit: 17, sh: 0.16, mk: (k) => {
+        this.side = k ? -this.side : pick([-1, 1]);
+        const y = k ? this.ly > this.fY - 60 ? this.fY - 92 : this.fY - 24 : clamp(p.y - 22, this.fY - 150, this.fY - 24);
+        this.ly = y;
+        const a = this.side > 0 ? this.L - 130 : this.R + 130;
+        return [[a, y], [this.side > 0 ? this.R + 130 : this.L - 130, y]];
+      } });
+    },
+    p_weave(dt, p) {
+      this.run(dt, { n: this.ph > 1 ? 3 : 2, T: 1, v: 500, hit: 15, mk: (k) => {
+        this.side = k ? -this.side : pick([-1, 1]);
+        const o = [], s = this.side, a = s > 0 ? this.L - 130 : this.R + 130, W_2 = this.R - this.L + 260, f2 = rnd(TAU);
+        for (let i = 0; i <= W_2; i += 10) o.push([a + s * i, this.fY - 92 + Math.sin(i * 0.0125 + f2) * 68]);
+        return o;
+      } });
+    },
+    /** 선로 전환: 달리다가 갈림길에서 다른 줄로 옮겨 탄다 */
+    p_swit(dt, p) {
+      const Ln = [this.fY - 24, this.fY - 90, this.fY - 156];
+      this.run(dt, { n: this.ph > 1 ? 3 : 2, T: 1.05, v: 600, hit: 16, mk: (k) => {
+        this.side = k ? -this.side : pick([-1, 1]);
+        const s = this.side, a = s > 0 ? this.L - 130 : this.R + 130, b = s > 0 ? this.R + 130 : this.L - 130, o = [];
+        let l = Math.floor(rnd(3));
+        const J = [clamp(p.x - s * rnd(70, 130), this.L + 90, this.R - 90)];
+        if (this.ph > 1) J.push(J[0] + s * 230);
+        o.push([a, Ln[l]]);
+        for (const j of J) {
+          const m2 = l === 1 ? pick([0, 2]) : l === 0 ? pick([1, 2]) : pick([0, 1]), q = Ln[l], r3 = Ln[m2], w = 50 + Math.abs(r3 - q) * 0.45;
+          for (let i = 0; i <= 12; i++) {
+            const u = i / 12;
+            o.push([j + s * (u - 0.5) * w, lerp(q, r3, u * u * (3 - 2 * u))]);
+          }
+          this.lamp_(j, (q + r3) / 2);
+          l = m2;
+        }
+        o.push([b, Ln[l]]);
+        return s > 0 ? o.filter((c, i) => !i || c[0] >= o[0][0]) : o;
+      } });
+    },
+    lamp_(x, y) {
+      const b = this, P = () => b.pre || b.cur;
+      ent3({ x, y, step(dt) {
+        this.s += dt;
+        if (this.s > 1.5 || b.dying || b.st !== "swit") this.gone = 1;
+      }, draw() {
+        const f2 = Math.floor(this.s * 14) & 1, X6 = x - W.cx, Y6 = y - W.cy;
+        rect(X6 - 6, Y6 - 6, 12, 12, hex("#1c0c16"), EM);
+        rect(X6 - 4, Y6 - 4, 8, 8, f2 ? GOLD3 : hex("#a86c1c"), EM);
+        light2(x, y, 90, [1, 0.8, 0.3], f2 ? 1.1 : 0.5);
+      } });
+    },
+    /** 직통: 하늘에서 비스듬히, 서 있는 자리로 곧장 */
+    p_aim(dt, p) {
+      this.run(dt, { n: this.ph > 1 ? 4 : 3, T: 0.72, v: 820, hit: 17, bk: 1, wv: 0, cd: 0.5, mk: (k) => {
+        const s = this.side = k ? -this.side : p.x < (this.L + this.R) / 2 ? -1 : 1, tx = clamp(p.x + p.vx * 0.16, this.L + 20, this.R - 20), x0 = tx + s * rnd(230, 300);
+        return [[x0, this.fY - 400], [tx - s * 0, this.fY - 6], [tx - (x0 - tx) * 0.12, this.fY + 42]];
+      } });
+    },
+    p_dive(dt, p) {
+      this.run(dt, { n: this.ph > 1 ? 3 : 2, T: 0.66, v: 880, hit: 17, bk: 1, wv: 1, cd: 0.5, mk: (k) => {
+        const x = clamp(p.x + p.vx * 0.15, this.L + 30, this.R - 30);
+        return [[x, this.fY - 420], [x, this.fY + 42]];
+      } });
+    },
+    /** 바닥을 뚫고 솟아 크게 넘어간다. 밑은 비어 있다 */
+    p_leap(dt, p) {
+      this.run(dt, { n: this.ph > 1 ? 2 : 1, T: 0.95, v: 640, hit: 16, bk: 1, wv: 1, cd: 0.45, land: () => {
+        if (this.ph > 1) this.rocks(3, 70);
+      }, mk: (k) => {
+        const s = this.side = k ? -this.side : p.x > (this.L + this.R) / 2 ? 1 : -1, x0 = clamp(p.x - s * rnd(150, 210), this.L + 30, this.R - 30), x1 = clamp(x0 + s * rnd(330, 390), this.L + 30, this.R - 30), o = [];
+        for (let i = 0; i <= 40; i++) {
+          const u = i / 40;
+          o.push([lerp(x0, x1, u), this.fY + 40 - Math.sin(u * Math.PI) * 215]);
+        }
+        return o;
+      } });
+    },
+    // ── 감돌기: 전기가 번쩍일 때만 몸통이 위험하다 ──
+    p_coil(dt, p) {
+      const rx = 134, ry = 62;
+      if (!this.q) {
+        this.cx = clamp(p.x, this.L + 190, this.R - 190);
+        this.nx = 1.5;
+        this.vn = 0;
+      }
+      const cx = this.cx, cy = this.fY - 128;
+      this.run(dt, {
+        n: 1,
+        T: 0.95,
+        v: 440,
+        hit: 12,
+        soft: 1,
+        sh: 0.04,
+        cd: 0.45,
+        show: Math.ceil((420 + 640) / 6),
+        mk: () => {
+          const s = this.side = pick([-1, 1]), o = [[cx - s * 420, cy - ry]];
+          for (let i = 0; i <= 48 * 3; i++) {
+            const a = -Math.PI / 2 + s * i / 48 * TAU;
+            o.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
+          }
+          o.push([cx + s * (this.R - this.L), cy - ry]);
+          return o;
+        },
+        on: (dt2, P) => {
+          if (P.d < 520 || P.d > P.len - 420) {
+            this.elec = 0;
+            return;
+          }
+          this.nx -= dt2;
+          const w = this.nx < 0.34;
+          if (w && !this.elec) sfx("charge", 0.3, 1.8);
+          this.elec = w || this.vn > 0 ? 1 : 0;
+          this.vn -= dt2;
+          if (this.nx < 0) {
+            this.nx = 1.05 / this.spd;
+            this.vn = 0.14;
+            this.kk = (this.kk || 0) + 1;
+            sfx("zap", 0.7);
+            W.flash = Math.max(W.flash, 0.08);
+            this.seg.forEach((s, i) => {
+              if (i > 8 || i % 2 === this.kk % 2 || s.y > cy + 34) return;
+              const a = Math.atan2((s.y - cy) * 2, s.x - cx);
+              fx("hit", s.x, s.y, { d: 0.2, s: 1, c: CY, m: rgb(1, 1, 0, 1) });
+              shot({ x: s.x + Math.cos(a) * 18, y: s.y + Math.sin(a) * 18, vx: Math.cos(a) * 135, vy: Math.sin(a) * 135, g: this.ph > 1 ? 70 : 40, dmg: this.dm(12), src: this, a: "misc", n: "orb", l: [0.5, 1, 0.95], r: 6, life: 4 });
+            });
+            if (this.ph > 1) {
+              const s = this.seg[4], a = Math.atan2(p.y - 22 - s.y, p.x - s.x);
+              shot({ x: s.x, y: s.y, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170, dmg: this.dm(12), src: this, a: "misc", n: "orb", l: [1, 0.9, 0.4], r: 6, life: 3, s: 1.2 });
+            }
+          }
+        }
+      });
+    },
+    // ── 화물: 지나가는 객차 문에서 떨어진다 ──
+    p_cargo(dt, p) {
+      const y = this.fY - 172;
+      this.run(dt, { n: this.ph > 1 ? 2 : 1, T: 0.8, v: () => 310, hit: 14, sh: 0.07, mk: (k) => {
+        this.nx = 0.35;
+        this.side = k ? -this.side : pick([-1, 1]);
+        const s = this.side;
+        return [[s > 0 ? this.L - 60 : this.R + 60, y], [s > 0 ? this.R + 60 : this.L - 60, y]];
+      }, on: (dt2) => {
+        this.nx -= dt2;
+        if (this.nx > 0) return;
+        const s = this.side, ld = 0.5, T5 = clamp(p.x + p.vx * 0.3 + rnd(-70, 70), this.L + 16, this.R - 16);
+        let j = -1, b = 1e9;
+        for (let i = 1; i < 9; i++) {
+          const x2 = this.seg[i].x + s * 310 * ld, d = Math.abs(x2 - T5);
+          if (x2 > this.L + 10 && x2 < this.R - 10 && d < b && i !== this.lj) {
+            b = d;
+            j = i;
+          }
+        }
+        if (j < 0 || b > 150) return;
+        this.lj = j;
+        this.nx = (this.ph > 1 ? 0.3 : 0.4) / this.spd;
+        const x = this.seg[j].x + s * 310 * ld, y0 = y + 16, ft2 = (-60 + Math.sqrt(3600 + 4 * 450 * (this.fY - 14 - y0))) / 900;
+        this.seg[j].op = W.t + ld + 0.25;
+        lane(this, x, y0, 17, ld + ft2);
+        sfx("gate", 0.3, 1.7);
+        W.cb.later(ld, () => {
+          if (this.st !== "cargo" || this.dying) return;
+          fx("dust", x, y0, { d: 0.25 });
+          sfx("swing1", 0.4, 0.7);
+          shot({ x, y: y0, vx: 0, vy: 60, g: 900, r: 14, a: "gim", n: "crate", s: 0.62, spin: 1.4, dmg: this.dm(16), src: this, parry: 0, end: (q) => {
+            sfx("boom", 0.4, 1.2);
+            shake(0.3, 0, 1);
+            for (let i = 0; i < 10; i++) part(q.x, q.y, rnd(-150, 150), -rnd(40, 220), 0.7, hex(pick(["#a87c54", "#6c4c34", "#dcb888"])), 0, 500, 3);
+            if (this.ph > 1) {
+              wave(q.x, this.fY, 1, { v: 190, life: 0.4, h: 14 });
+              wave(q.x, this.fY, -1, { v: 190, life: 0.4, h: 14 });
+            }
+          } });
+        });
+      } });
+    },
+    p_doors(dt, p) {
+      const y = this.fY - 176;
+      this.run(dt, { n: 1, T: 0.85, v: (s) => s < 3.2 ? 250 : 520, hit: 14, sh: 0.05, mk: () => {
+        this.side = pick([-1, 1]);
+        this.nx = 1;
+        this.kd = 0;
+        W.cb.toast("\uBB38\uC774 \uC5F4\uB9BD\uB2C8\uB2E4", 1.4);
+        sfx("bell", 0.8, 1.3);
+        const s = this.side;
+        return [[s > 0 ? this.L - 60 : this.R + 60, y], [s > 0 ? this.R + 60 : this.L - 60, y]];
+      }, on: (dt2) => {
+        if (this.rs > 3.8) return;
+        this.nx -= dt2;
+        const L = (i) => i % 2 === this.kd % 2, on5 = (s) => s.x > this.L && s.x < this.R;
+        if (this.nx < 0.24 && this.gk !== this.kd) {
+          this.gk = this.kd;
+          this.seg.forEach((s, i) => {
+            if (i < 9 && L(i) && on5(s)) {
+              s.op = W.t + 0.4;
+              fx("hit", s.x, s.y + 18, { d: 0.22, s: 0.9, c: GOLD3, m: rgb(1, 1, 0, 1) });
+            }
+          });
+          sfx("glint", 0.35, 1.2);
+        }
+        if (this.nx < 0) {
+          this.nx = (this.ph > 1 ? 0.56 : 0.72) / this.spd;
+          this.seg.forEach((s, i) => {
+            if (i < 9 && L(i) && on5(s)) shot({ x: s.x, y: s.y + 18, vx: 0, vy: 150, g: 420, r: 7, a: "misc", n: "orb", s: 1.2, dmg: this.dm(12), src: this, parry: 1, l: [1, 0.8, 0.4], end: (q) => fx("splash", q.x, q.y, { d: 0.3 }) });
+          });
+          this.kd++;
+          sfx("gate", 0.35, 1.5);
+        }
+      } });
+    },
+    // ── 멈춰 서는 패턴: 역에 선다. 서 있는 몸에는 닿아도 아프지 않다 ──
+    stn(dt, y, then) {
+      const p = this.P;
+      if (!this.q) {
+        const s = this.side = pick([-1, 1]), cx = clamp(p.x, this.L + 185, this.R - 185);
+        this.k = 0;
+        this.stX = cx + s * 205;
+        const P2 = this.lay({ T: 0.85, mk: () => [[s > 0 ? this.L - 130 : this.R + 130, y], [this.stX, y]] });
+        this.put_(P2);
+        this.q = 2;
+        return;
+      }
+      const P = this.cur;
+      if (this.q === 2) {
+        P.s += dt;
+        if (P.s > P.T) {
+          this.q = 3;
+          sfx("train", 0.7, 0.8);
+        }
+        return;
+      }
+      if (this.q === 3) {
+        const r3 = P.len - P.d;
+        P.d += clamp(r3 * 3.4, 34, 560) * dt;
+        const [x, y1] = this.at_(P, Math.min(P.d, P.len));
+        this.x = x;
+        this.y = y1;
+        this.ang = this.side > 0 ? 0 : Math.PI;
+        this.trailp();
+        if (r3 > 70) this.body(14);
+        else if (Math.random() < 0.6) {
+          for (const s of this.seg) if (Math.random() < 0.2) part(s.x, s.y + 17, this.side * rnd(60, 200), -rnd(0, 60), 0.3, hex("#ffd070"), 4, 200, 2);
+        }
+        if (P.d >= P.len - 1) {
+          this.q = 4;
+          this.s = 0;
+          P.off = 1;
+          sfx("gate", 0.8, 0.7);
+          shake(0.3, this.side, 0);
+        }
+        return;
+      }
+      if (this.q === 9) {
+        this.oV = Math.min(700, (this.oV || 0) + 900 * dt);
+        this.x += this.side * this.oV * dt;
+        this.trailp();
+        if (this.oV > 320) this.body(14);
+        const o = this.seg[9].x;
+        if (this.side > 0 ? o > this.R + 70 : o < this.L - 70) {
+          this.oV = 0;
+          this.end(0.4);
+        }
+        return;
+      }
+      then();
+    },
+    p_steam(dt, p) {
+      const N4 = this.ph > 1 ? 4 : 3, g2 = this.ph > 1 ? 0.86 : 1;
+      this.stn(dt, this.fY - 126, () => {
+        if (this.q === 4) {
+          this.q = 5;
+          this.k = 0;
+          this.kd = Math.floor(rnd(2));
+        }
+        if (this.k < N4 && this.s > 0.2 + this.k * g2) {
+          this.k++;
+          this.kd++;
+          for (let i = 0; i < 9; i++) if (i % 2 === this.kd % 2) {
+            const s = this.seg[i], y0 = s.y + 16;
+            s.op = W.t + 0.95;
+            lane(this, s.x, y0, 13, 0.62, { fire: () => jet(this, s.x, y0, 13) });
+          }
+          sfx("charge", 0.35, 1.5);
+        }
+        if (this.s > 0.2 + N4 * g2 + 0.5) this.q = 9;
+      });
+    },
+    /** 객차 분리: 칸이 하나씩 떨어져 바닥에 박힌다. 박혀 있는 동안이 때릴 틈이다 */
+    p_couple(dt, p) {
+      const N4 = this.ph > 1 ? 6 : 4, Y6 = this.fY - 150;
+      this.stn(dt, Y6, () => {
+        const S3 = this.seg;
+        if (this.q === 4) {
+          this.q = 5;
+          this.k = 0;
+          this.cut = 1;
+          for (const s of S3) {
+            s.c = 0;
+            s.hy = s.y;
+            s.vy = 0;
+          }
+        }
+        if (this.q === 5) {
+          if (this.k < N4 && this.s > 0.25 + this.k * 0.46 / this.spd) {
+            this.k++;
+            let j = -1, b = 1e9;
+            for (let i = 1; i < 9; i++) if (!S3[i].c) {
+              const d = Math.abs(S3[i].x - p.x - p.vx * 0.25);
+              if (d < b) {
+                b = d;
+                j = i;
+              }
+            }
+            const s = S3[j];
+            s.c = 1;
+            s.ct = 0;
+            const T5 = 0.5 / this.spd;
+            s.cT = T5;
+            lane(this, s.x, s.y + 14, 20, T5 + Math.sqrt(2 * (this.fY - 17 - Y6) / 1500));
+            sfx("gate", 0.5, 1.3);
+          }
+          let dn = 0;
+          for (const s of S3) if (s.c === 1) {
+            s.ct += dt;
+            if (s.ct > s.cT) {
+              s.vy += 1500 * dt;
+              s.y += s.vy * dt;
+              if (!s.b && foe({ x: s.x - 20, y: s.y - 16, w: 40, h: 33 }, { dmg: this.dm(17), x: s.x, src: this, parry: 0 })) s.b = 1;
+              if (s.y >= this.fY - 17) {
+                s.y = this.fY - 17;
+                s.c = 2;
+                s.b = 0;
+                shake(0.5, 0, 1);
+                sfx("slam", 0.75, 1.15);
+                for (let i = 0; i < 5; i++) fx("dust", s.x + rnd(-24, 24), this.fY - 3, { d: 0.4, s: 1.3 });
+              }
+            } else s.y = s.hy + Math.sin(s.ct * 70) * 1.6;
+          } else if (s.c === 2) dn++;
+          if (dn >= N4) {
+            this.q = 6;
+            this.s = 0;
+            W.cb.toast("\uAC1D\uCC28\uAC00 \uB5A8\uC5B4\uC84C\uB2E4! \uC9C0\uAE08 \uCCD0\uB77C", 1.5);
+          }
+        } else if (this.q === 6) {
+          for (const s of S3) if (s.c && Math.random() < 0.05) part(s.x + rnd(-16, 16), s.y - 14, rnd(-40, 40), -rnd(40, 120), 0.4, hex(pick(["#7cf4ec", "#f8f07c"])), 4, 260, 2);
+          if (this.s > (this.ph > 1 ? 1.9 : 2.3)) {
+            this.q = 7;
+            this.s = 0;
+            for (const s of S3) s.y0 = s.y;
+            sfx("reel", 0.8, 0.7);
+          }
+        } else if (this.q === 7) {
+          const k = Math.min(1, this.s / 0.55), e = k * k * (3 - 2 * k);
+          for (const s of S3) if (s.c) s.y = lerp(s.y0, s.hy, e);
+          if (k >= 1) {
+            for (const s of S3) s.c = 0;
+            this.cut = 0;
+            this.q = 9;
+            sfx("horn", 0.7);
+          }
+        }
+      });
+    },
+    onBreak() {
+      if (this.cut) {
+        this.hist = [[this.x, this.y], ...this.seg.map((s) => [s.x, s.y])];
+        this.cut = 0;
+      }
+      for (const s of this.seg) s.c = 0;
+      this.elec = 0;
+      this.bk = 0;
+      this.oV = 0;
+      if (this.cur) this.cur.off = 1;
+      if (this.pre) this.pre.off = 1;
+      this.x = clamp(this.x, this.L + 90, this.R - 90);
+      this.sx = this.x;
+      this.y = Math.min(this.y, this.fY - 60);
+    },
+    p_roar(dt) {
+      this.elec = 0;
+      this.bk = 0;
+      this.oV = 0;
+      for (const s of this.seg) s.c = 0;
+      this.mv(Math.cos(this.s * 3) * 200, -430, dt);
+      if (this.s > 0.3) shake(0.3);
+      if (this.s > 1.4) {
+        this.shut = 0;
+        this.park();
+        this.go("coil");
+      }
+    },
+    p_flee(dt) {
+      this.shut = 1;
+      this.elec = 0;
+      this.bk = 0;
+      this.mv((this.x > (this.L + this.R) / 2 ? 1 : -1) * 300, -460, dt);
+      if (this.s > 1.45) {
+        this.shut = 0;
+        this.end(0.3);
+      }
+    },
+    drawBack() {
+      if (this.bk && this.st !== "stun") this.pic();
+    },
+    draw() {
+      if (!(this.bk && this.st !== "stun")) this.pic();
+    },
+    pic() {
+      const m2 = this.fl > 0 ? rgb(1, 0, 0, 1) : M0, hv = [4, 5, 6, 7].includes(this.q) && (this.st === "steam" || this.st === "couple") ? (i) => Math.sin(W.t * 3 + i * 0.6) * 1.6 : () => 0;
+      for (let i = 9; i >= 0; i--) {
+        const s = this.seg[i];
+        if (s.x < W.cx - 90 || s.x > W.cx + VW + 90 || s.y < W.cy - 90 || s.y > W.cy + VH + 60) continue;
+        const z3 = this.elec && Math.floor(W.t * 24 + i) & 1;
+        this.rot(i === 9 ? "tail" : "body", s.c === 2 ? s : { x: s.x, y: s.y + hv(i), a: s.a }, z3 ? rgb(0.5, 0, 0, 1) : m2);
+        if (this.elec || i % 3 === 0) light2(s.x, s.y, 60, [0.5, 1, 0.95], this.elec ? 0.95 : 0.35);
+        if (this.elec && Math.random() < 0.3) {
+          const a = rnd(TAU);
+          part(s.x + Math.cos(a) * 18, s.y + Math.sin(a) * 16, Math.cos(a) * 60, Math.sin(a) * 60, 0.18, hex(pick(["#ffffff", "#7cf4ec", "#f8f07c"])), 4, 0, 2);
+        }
+        if (s.op > W.t) {
+          const X6 = s.x - W.cx, Y6 = s.y + hv(i) + 16 - W.cy;
+          rect(X6 - 9, Y6 - 1, 18, 3, GOLD3, EM);
+          rect(X6 - 6, Y6 + 2, 12, 1, HOT, EMA(0.8));
+          light2(s.x, s.y + 20, 70, [1, 0.8, 0.35], 0.9);
+        }
+      }
+      const fast = ["pass", "dive", "leap", "aim", "weave", "swit"].includes(this.st) && this.q === 3;
+      this.jw = clamp((this.jw || 0) + (fast ? 0.14 : -0.1), 0, 1);
+      if (this.y < W.cy + VH + 70 && this.y > W.cy - 90) {
+        this.rot(this.jw > 0.7 ? "bite" : this.jw > 0.3 ? "mid" : "head", { x: this.x, y: this.y + hv(-1), a: this.ang }, m2);
+        if (this.y < this.fY + 10) light2(this.x + Math.cos(this.ang) * 60, this.y + Math.sin(this.ang) * 60, 150, [1, 0.95, 0.75], 1.3, 40);
+      }
+    }
+  });
+  delete B3.prototype.p_double;
 
   // web/src/cine.js
   var C4 = {
@@ -12628,6 +13573,20 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         a.fv = 0;
       }
       a.to = void 0;
+      if (o.s === "granny" && !a.fromS && !o.free && (o.n || "idle") === "idle") {
+        const q = W.ents.find((e) => e.t === "stall" && Math.abs(e.x - a.x) < 150 && Math.abs(e.y - a.y) < 40);
+        if (q) {
+          a.fromS = 1;
+          const to = a.x, f2 = a.f;
+          a.x = q.x;
+          a.to = to;
+          a.v = 78;
+          a.mn = a.n = "walk";
+          a.nx = "idle";
+          a.nf = f2;
+          a.f = sgn(to - a.x) || f2;
+        }
+      }
       return a;
     },
     go(o) {
@@ -12771,13 +13730,13 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         const wx = this.ox + [-420, -250, -70, 120, 300, 470, 650][c] + (this.sx || 0), px2 = 0.72 + 0.05 * (c % 3), X6 = wx - W.cx * px2 - (1 - px2) * (this.ox - VW / 2) + Math.sin(this.t * 0.4 + c * 2) * 10, w0 = (24 + c * 37 % 5 * 9) * Math.min(1, k * 1.3);
         if (X6 < -90 || X6 > VW + 90) continue;
         const top2 = lerp(y0, -30, clamp(k * 1.6 - 0.1 * (c % 4), 0, 1));
-        const N3 = 11;
+        const N4 = 11;
         for (let y = y0; y > top2; y -= 3) {
-          const u = (y0 - y) / Math.max(1, y0 + 30), fr = Math.sin(y * 0.21 + this.t * 9 + c * 2) * 1.6 + Math.sin(y * 0.083 - this.t * 6 + c) * 2.6, w = w0 * (0.5 + 1.5 * Math.abs(u - 0.42) ** 1.7 + (u < 0.16 ? (0.16 - u) ** 1.4 * 16 : 0)) + fr, xx = X6 + Math.sin(y * 0.013 + c + this.t * 0.7) * 13, sw = w * 2 / N3;
-          for (let j = 0; j < N3; j++) {
-            const q = (j + 0.5) / N3 * 2 - 1, z3 = Math.sqrt(1 - q * q), f2 = y + this.t * (210 + 60 * z3), v = z3 * 1.5 + Math.sin(f2 * 0.045 + j * 1.9 + c) * 0.75 + Math.sin(f2 * 0.13 - j * 2.7 + c * 3) * 0.6 + (q < -0.3 ? 0.7 : q > 0.5 ? -0.7 : 0);
+          const u = (y0 - y) / Math.max(1, y0 + 30), fr = Math.sin(y * 0.21 + this.t * 9 + c * 2) * 1.6 + Math.sin(y * 0.083 - this.t * 6 + c) * 2.6, w = w0 * (0.5 + 1.5 * Math.abs(u - 0.42) ** 1.7 + (u < 0.16 ? (0.16 - u) ** 1.4 * 16 : 0)) + fr, xx = X6 + Math.sin(y * 0.013 + c + this.t * 0.7) * 13, sw = w * 2 / N4;
+          for (let j = 0; j < N4; j++) {
+            const q = (j + 0.5) / N4 * 2 - 1, z3 = Math.sqrt(1 - q * q), f2 = y + this.t * (210 + 60 * z3), v = z3 * 1.5 + Math.sin(f2 * 0.045 + j * 1.9 + c) * 0.75 + Math.sin(f2 * 0.13 - j * 2.7 + c * 3) * 0.6 + (q < -0.3 ? 0.7 : q > 0.5 ? -0.7 : 0);
             const k2 = v > 2.35 ? 5 : v > 1.75 ? 4 : v > 1.05 ? 3 : v > 0.35 ? 2 : 1;
-            rect(Math.round(xx - w + j * sw), y, Math.ceil(sw) + 1, 3, cols[k2], AL(j === 0 || j === N3 - 1 ? 0.72 : 0.96));
+            rect(Math.round(xx - w + j * sw), y, Math.ceil(sw) + 1, 3, cols[k2], AL(j === 0 || j === N4 - 1 ? 0.72 : 0.96));
           }
           if ((y + (this.t * 200 | 0)) % 23 < 3) {
             rect(xx - w - 3 - y * 7 % 5, y, 2, 2, cols[5], AL(0.8));
@@ -12792,6 +13751,184 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
     }
   };
+  W.C = C4;
+
+  // web/src/rope.js
+  var N3 = { "4a": 1, "4e": 1, "4i": 1, "4b": 1, "4k": 1, "4f": 1, "4j": 1, "4d": 1, "4g": 2, "4c": 2, "4l": 3, "4h": 3 };
+  var FL = ["#d8503c", "#f0c048", "#4c9cb8", "#f4ecd8", "#6cb068"].map((c) => hex(c));
+  var COL = [null, "#b8a480", "#8ca0a8"];
+  function trace(x0, y0, x1, y1) {
+    const w = W.lv.w, h3 = W.lv.h, S3 = (x, y) => at(x, y) === 1, n2 = w * h3, hg = new Uint8Array(n2);
+    for (let x = 0; x < w; x++) {
+      let k = 14;
+      for (let y = h3 - 1; y >= 0; y--) {
+        const c = at(x, y);
+        k = c === 1 || c === 2 ? 0 : Math.min(14, k + 1);
+        hg[y * w + x] = k;
+      }
+    }
+    const ok = (x, y) => x > 0 && y > 2 && x < w - 1 && y < h3 - 1 && !S3(x, y) && !S3(x, y - 1) && !S3(x - 1, y) && !S3(x + 1, y), pen = (i) => {
+      const k = hg[i];
+      return k < 2 ? 5 : k === 2 ? 1.6 : k < 6 ? 0 : k < 10 ? 0.5 : 1.3;
+    };
+    const near2 = (x, y) => {
+      for (let r3 = 0; r3 < 9; r3++) for (let a = -r3; a <= r3; a++) for (const [p, q] of [[x + a, y - r3], [x + r3, y + a], [x - r3, y + a], [x + a, y + r3]]) if (ok(p, q)) return q * w + p;
+      return -1;
+    };
+    const s = near2(x0, y0), e = near2(x1, y1);
+    if (s < 0 || e < 0) return null;
+    const g2 = new Float32Array(n2).fill(1e9), fr = new Int32Array(n2).fill(-1), H3 = [], K3 = [];
+    const push = (i, k) => {
+      let c = H3.length;
+      H3.push(i);
+      K3.push(k);
+      while (c) {
+        const p = c - 1 >> 1;
+        if (K3[p] <= k) break;
+        H3[c] = H3[p];
+        K3[c] = K3[p];
+        c = p;
+      }
+      H3[c] = i;
+      K3[c] = k;
+    }, pop = () => {
+      const r3 = H3[0], i = H3.pop(), k = K3.pop(), m2 = H3.length;
+      if (m2) {
+        let c = 0;
+        for (; ; ) {
+          let q = 2 * c + 1;
+          if (q >= m2) break;
+          if (q + 1 < m2 && K3[q + 1] < K3[q]) q++;
+          if (K3[q] >= k) break;
+          H3[c] = H3[q];
+          K3[c] = K3[q];
+          c = q;
+        }
+        H3[c] = i;
+        K3[c] = k;
+      }
+      return r3;
+    };
+    const ex = e % w, ey = e / w | 0;
+    g2[s] = 0;
+    push(s, 0);
+    const dn = new Uint8Array(n2);
+    while (H3.length) {
+      const i = pop();
+      if (dn[i]) continue;
+      dn[i] = 1;
+      if (i === e) break;
+      const x = i % w, y = i / w | 0;
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
+        if (!a && !b) continue;
+        const X6 = x + a, Y6 = y + b;
+        if (!ok(X6, Y6) || a && b && (!ok(X6, y) || !ok(x, Y6))) continue;
+        const j = Y6 * w + X6, v = g2[i] + Math.hypot(a, b) * (1 + pen(j));
+        if (v < g2[j]) {
+          g2[j] = v;
+          fr[j] = i;
+          push(j, v + Math.hypot(ex - X6, ey - Y6));
+        }
+      }
+    }
+    if (!dn[e]) return null;
+    const o = [];
+    for (let i = e; i >= 0; i = fr[i]) o.push([(i % w + 0.5) * TS, ((i / w | 0) + 0.5) * TS]);
+    return o.reverse();
+  }
+  var clear = (a, b) => {
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n2 = Math.ceil(d / 7);
+    for (let i = 0; i <= n2; i++) {
+      const t = i / n2, x = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t), s = Math.sin(t * Math.PI) * d * 0.09;
+      for (const q of [-6, s + 7]) if (at(Math.floor(x / TS), Math.floor((y + q) / TS)) === 1) return false;
+    }
+    return true;
+  };
+  function rope(id) {
+    const n2 = N3[id];
+    if (!n2) return null;
+    const E = W.lv.E, s = (id === "4a" ? E.find((e) => e.t === "house") : null) || E.find((e) => e.t === "start"), x = E.filter((e) => e.t === "exit").sort((a, b) => Math.abs(b.x - s.x) - Math.abs(a.x - s.x))[0];
+    if (!s || !x) return null;
+    const P = trace(s.x / TS | 0, (s.y / TS | 0) - 3, x.x / TS | 0, (x.y / TS | 0) - 3);
+    if (!P) return null;
+    const K3 = [id === "4a" ? [s.x + 34, s.y - 30] : P[0]];
+    let i = 0;
+    while (i < P.length - 1) {
+      let j = i + 1;
+      for (let k = i + 2; k < P.length && k - i <= 15; k++) if (clear(K3[K3.length - 1], P[k])) j = k;
+      i = j;
+      K3.push([...P[i]]);
+    }
+    if (id !== "4a") K3.unshift([K3[0][0] - 260, K3[0][1] - 10]);
+    const l = K3[K3.length - 1];
+    K3.push([l[0] + (l[0] > s.x ? 260 : -260), l[1] - 6]);
+    const L = [0];
+    for (let i2 = 1; i2 < K3.length; i2++) L.push(L[i2 - 1] + Math.hypot(K3[i2][0] - K3[i2 - 1][0], K3[i2][1] - K3[i2 - 1][1]));
+    const flag = id === "4e" || id === "4d";
+    const Y6 = (i2, o) => K3[i2][1] + Math.sin(W.t * 1.25 + i2 * 1.7) * 2.6 + o;
+    const pt = (i2, t, o) => {
+      const d = L[i2 + 1] - L[i2];
+      return [lerp(K3[i2][0], K3[i2 + 1][0], t), lerp(Y6(i2, o), Y6(i2 + 1, o), t) + Math.sin(t * Math.PI) * d * (0.055 + 0.02 * Math.sin(W.t * 0.9 + i2)) + Math.sin(t * 9 - W.t * 2.1 + i2) * 1.1];
+    };
+    return { t: "rope", x: K3[0][0], y: K3[0][1], K: K3, step() {
+    }, draw() {
+      const a = W.cx - 40, b = W.cx + VW + 40, ink = hex("#2c1c18");
+      for (let c = n2 - 1; c >= 0; c--) {
+        const o = c * 9 * (c & 1 ? 1 : -1) * 0.8, lt = c ? hex(COL[c]) : hex("#f4e2b4"), dk = c ? hex("#5c5448") : hex("#b8804c");
+        for (let i2 = 0; i2 < K3.length - 1; i2++) {
+          const x0 = Math.min(K3[i2][0], K3[i2 + 1][0]), x1 = Math.max(K3[i2][0], K3[i2 + 1][0]);
+          if (x1 < a || x0 > b || Math.max(K3[i2][1], K3[i2 + 1][1]) < W.cy - 60 || Math.min(K3[i2][1], K3[i2 + 1][1]) > W.cy + VH + 60) continue;
+          const d = L[i2 + 1] - L[i2], m2 = Math.max(3, Math.ceil(d / 4));
+          let [px2, py2] = pt(i2, 0, o);
+          px2 -= W.cx;
+          py2 -= W.cy;
+          for (let q = 1; q <= m2; q++) {
+            let [X6, Z] = pt(i2, q / m2, o);
+            X6 -= W.cx;
+            Z -= W.cy;
+            if (X6 > -8 && X6 < VW + 8) {
+              line(px2, py2 + 1, X6, Z + 1, ink, M0, c ? 2 : 4);
+              line(px2, py2, X6, Z, ((L[i2] + d * q / m2) / 4 | 0) & 1 ? lt : dk, rgb(0, 0.3, 0, 1), c ? 1 : 2);
+            }
+            if (!c && flag && q % 6 === 3) {
+              const f2 = FL[(i2 * 7 + q / 6 | 0) % 5], sw = Math.sin(W.t * 2.4 + q * 0.5 + i2) * 2;
+              for (let r3 = 0; r3 < 9; r3++) rect(Math.round(X6 - (4.5 - r3 * 0.5) + sw * r3 / 9), Math.round(Z + 2 + r3), Math.max(1, Math.round(9 - r3)), 1, f2);
+            }
+            px2 = X6;
+            py2 = Z;
+          }
+        }
+      }
+      for (let i2 = id === "4a" ? 0 : 1; i2 < K3.length - 1; i2++) {
+        const X6 = K3[i2][0] - W.cx, Z = Y6(i2, 0) - W.cy;
+        if (X6 < -30 || X6 > VW + 30 || Z < -40 || Z > VH + 40) continue;
+        if (i2 || id !== "4a") {
+          line(X6, Z - 13, X6, Z, hex("#c09058"), M0, 2);
+          spr("misc", "taewak", 0, Math.round(X6), Math.round(Z - 20 + Math.sin(W.t * 1.25 + i2 * 1.7 + 0.4)));
+        }
+        for (const [u, v, w_, h3] of [[-4, -3, 8, 6], [-6, -1, 3, 3], [3, -1, 3, 3]]) {
+          rect(X6 + u - 1, Z + v - 1, w_ + 2, h3 + 2, ink);
+          rect(X6 + u, Z + v, w_, h3, hex("#f4e2b4"));
+        }
+        rect(X6 - 2, Z - 3, 1, 6, hex("#b8804c"));
+        rect(X6 + 1, Z - 3, 1, 6, hex("#b8804c"));
+        light2(K3[i2][0], Y6(i2, 0) - 14, 46, [1, 0.8, 0.5], 0.35);
+      }
+      const T5 = L[L.length - 1];
+      for (let u = W.t * 120 % 260; u < T5; u += 260) {
+        let i2 = 0;
+        while (i2 < L.length - 2 && L[i2 + 1] < u) i2++;
+        if (Math.abs(K3[i2][0] - W.cx - VW / 2) > VW) continue;
+        for (let q = 0; q < 7; q++) {
+          const v = u - q * 5;
+          if (v < L[i2]) break;
+          const [X6, Z] = pt(i2, (v - L[i2]) / (L[i2 + 1] - L[i2]), 0);
+          rect(Math.round(X6 - W.cx) - 1, Math.round(Z - W.cy) - 1, 3, 2, hex("#fff8d8"), EMA(1 - q / 7));
+          if (!q) light2(X6, Z, 52, [1, 0.9, 0.6], 0.9);
+        }
+      }
+    } };
+  }
 
   // web/src/film.js
   var el = null;
@@ -12997,7 +14134,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         FILM.skip && FILM.skip();
         return;
       }
-      const g2 = this.g, FL2 = ["i1set", "toyard", "grown", "nextlv", "endset", "home", "tideout", "holdrise", "year1", "year2", "year3", "year4", "gotfish", "afterrest", "fishgame", "momgo"];
+      const g2 = this.g, FL3 = ["i1set", "toyard", "grown", "nextlv", "endset", "home", "tideout", "holdrise", "year1", "year2", "year3", "year4", "gotfish", "afterrest", "fishgame", "momgo"];
       this.say = null;
       this.cap = null;
       this.cg = null;
@@ -13015,7 +14152,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         if (c.note) g2.memo(c.note);
         if (c.goal !== void 0) g2.goal(c.goal);
         if (c.pose !== void 0 && !c.pose) W.P.pose = null;
-        if (c.fn && FL2.includes(c.fn) && g2.fn[c.fn]) {
+        if (c.fn && FL3.includes(c.fn) && g2.fn[c.fn]) {
           g2.fn[c.fn](c);
           if (!this.q || ["toyard", "grown", "nextlv", "endset", "home"].includes(c.fn)) return;
         }
@@ -13429,7 +14566,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   var F = [
     [B1, { at: 0.3, q: ["tower", "dark"], fl: 0.06, s: "\uB4F1\uB300\uAC00 \uB9C8\uC9C0\uB9C9 \uBD88\uC744 \uC0BC\uD0A8\uB2E4" }],
     [B2, { at: 0.3, q: ["coins", "count"], fl: 0.06, s: "\uB0A8\uC740 \uBB3C\uAC74, \uC804\uBD80 \uB5A8\uC774!" }],
-    [B3, { at: 0.3, q: ["weave", "dive"], fl: 0.06, s: "\uC774\uBC88 \uC5ED\uC740 \uC885\uC810\uC785\uB2C8\uB2E4" }],
+    [B3, { at: 0.3, q: ["swit", "aim"], fl: 0.06, s: "\uC774\uBC88 \uC5ED\uC740 \uC885\uC810\uC785\uB2C8\uB2E4" }],
     [B4, { at: 0.3, q: ["line", "sink"], fl: 0.06, s: "\uC228\uC774 \uB05D\uAE4C\uC9C0 \uCC28\uC624\uB978\uB2E4" }],
     [B5, { at: 0.32, q: ["drum", "halo"], fl: 0.215, s: "\uD558\uB098\uB9CC, \uB531 \uD558\uB098\uB9CC \uB354" }],
     [M1, { at: 0.24, q: ["cross", "leap"], fl: 0.05, s: "\uD615\uC81C\uAC00 \uB208\uC744 \uB9DE\uCD98\uB2E4" }],
@@ -13581,7 +14718,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     m5: [["#7c1020", "#ff6458", "#c8d0dc"], [1, 0.35, 0.35]]
   };
   for (const k in T4) T4[k][0] = T4[k][0].map((c) => hex(c));
-  var FL = rgb(1, 1, 0, 1);
+  var FL2 = rgb(1, 1, 0, 1);
   var tick = -1;
   var big = [];
   var piece = (o, x, y, vx2, vy2, s = 1) => W.fx.push({ a: "bfx", n: o + "_pc", fi: Math.floor(Math.random() * 6), x, y, t: 0, d: rnd(0.35, 0.75), f: 0, r: rnd(TAU), s: s * rnd(0.8, 1.3), vx: vx2, vy: vy2, g: o === "b4" || o === "b5" ? -40 : o === "m3" ? 60 : 420, vr: rnd(-9, 9), m: EM });
@@ -13605,7 +14742,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
     } else if (/^hit/.test(n2)) {
       m2 = "hit";
-      if (o.c !== void 0) return void W.fx.push({ n: p + m2, a: "bfx", x, y, t: 0, d: 0.3, f: 0, r: 0, s: s * 0.9, c: o.c, m: FL, l: o.l, lr: o.lr }) || true;
+      if (o.c !== void 0) return void W.fx.push({ n: p + m2, a: "bfx", x, y, t: 0, d: 0.3, f: 0, r: 0, s: s * 0.9, c: o.c, m: FL2, l: o.l, lr: o.lr }) || true;
     } else if (n2 === "boom") {
       m2 = "boom";
       s *= 0.62;
@@ -13703,7 +14840,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       const r3 = ARC[okey(this) + "/" + this.st];
       if (r3 && (!this.aT || W.t - this.aT > 0.3)) {
         this.aT = W.t;
-        const s = r3[0] === "d" && this.i % 2 ? "u" : r3[0];
+        const mc = okey(this) === "m4" && this.st === "combo";
+        if (mc && this.i === 2) return a.call(this, b, k, o);
+        const s = mc && this.i === 1 ? "u" : r3[0];
         fx("sl_" + s + "r", this.x + this.face * r3[1], this.y + r3[2], { d: 0.26, s: r3[3], l: T4[okey(this)][1], lr: 120 });
       }
       return a.call(this, b, k, o);
@@ -13716,7 +14855,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   // web/src/tell.js
   var Q2 = ["#ffc83c", "#ff4a3c"].map((c) => hex(c));
   var H2 = ["#fff2b8", "#ffc8b8"].map((c) => hex(c));
-  var INK4 = hex("#140a18");
+  var INK5 = hex("#140a18");
   var PAP = hex("#fff8ea");
   var key2 = (m2) => (m2.boss ? m2.a : m2.t) + "/" + m2.st + "/" + m2.an + (!m2.boss && typeof m2.k === "string" ? "/" + m2.k : "");
   var strip = (x, y, w, h3, c, a) => {
@@ -13753,16 +14892,16 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
       return;
     }
-    const f2 = o.f || 0, R2 = Math.min(h3 >> 1, w >> 1, 20), lane = w > VW * 0.8;
+    const f2 = o.f || 0, R2 = Math.min(h3 >> 1, w >> 1, 20), lane2 = w > VW * 0.8;
     const cut = (d) => d >= R2 ? 0 : Math.round(R2 - Math.sqrt(Math.max(0, R2 * R2 - (R2 - d) * (R2 - d))));
     for (let i = 0; i < w; i += 3) {
-      const bw = Math.min(3, w - i), u = f2 > 0 ? i / w : f2 < 0 ? 1 - i / w : Math.abs(i / w - 0.5) * 2, e = lane ? R2 : f2 > 0 ? w - i - 1 : f2 < 0 ? i : Math.min(i, w - i - 1), q = cut(e), t = f2 ? u : u, dn = t <= k ? 1 : 0.45;
-      const a = ((lane ? 0.13 : 0.04 + 0.2 * u) + 0.08 * k) * dn * in_;
+      const bw = Math.min(3, w - i), u = f2 > 0 ? i / w : f2 < 0 ? 1 - i / w : Math.abs(i / w - 0.5) * 2, e = lane2 ? R2 : f2 > 0 ? w - i - 1 : f2 < 0 ? i : Math.min(i, w - i - 1), q = cut(e), t = f2 ? u : u, dn = t <= k ? 1 : 0.45;
+      const a = ((lane2 ? 0.13 : 0.04 + 0.2 * u) + 0.08 * k) * dn * in_;
       const H_ = h3 - q * 2;
       if (H_ <= 0) continue;
       if (X6 + i > VW || X6 + i < -3) continue;
       strip(X6 + i, Y6 + q, bw, H_, c, a);
-      const l = (lane ? 0.75 : 0.12 + 0.8 * u) * in_;
+      const l = (lane2 ? 0.75 : 0.12 + 0.8 * u) * in_;
       strip(X6 + i, Y6 + q, bw, 1, hot2 > 0.5 ? PAP : c, l);
       strip(X6 + i, Y6 + h3 - 1 - q, bw, 1, hot2 > 0.5 ? PAP : c, l);
       if (red && q < h3 / 2 - 5 && (i / 3 | 0) % 3 === (W.rt * 14 | 0) % 3) strip(X6 + i, Y6 + q + 3, bw, 1, c, l * 0.6), strip(X6 + i, Y6 + h3 - 4 - q, bw, 1, c, l * 0.6);
@@ -13804,7 +14943,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       arc(X0, Y0, r3, 1, PAP, 1 - u * 0.7, 2);
       arc(X0, Y0, R2 - 2, 1, c, 0.9 * (1 - u * 0.4), 1);
     } else {
-      arc(X0, Y0, R2, 1, INK4, 0.7 * in_, 3);
+      arc(X0, Y0, R2, 1, INK5, 0.7 * in_, 3);
       arc(X0, Y0, R2, 1, c, 0.28 * in_, 1);
       arc(X0, Y0, R2, 1 - k, k > 0.7 ? PAP : c, in_, 2);
     }
@@ -13819,7 +14958,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       px2(-1, -12, 3, c);
       for (let i = 0; i < 12; i++) {
         const w = B[i];
-        px2(-w - 1, i - 7, w * 2 + 3, INK4);
+        px2(-w - 1, i - 7, w * 2 + 3, INK5);
       }
       for (let i = 0; i < 12; i++) {
         const w = B[i], cl = i < 6 ? c : i < 8 ? PAP : i < 11 ? hex("#d8602c") : hex("#8c3420");
@@ -13833,9 +14972,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       for (let i = -7; i < 4; i++) L.push([-2, i, 2]);
       L.push([-2, 4, 3], [-1, 5, 4], [0, 6, 6], [2, 7, 4], [5, 5, 3], [6, 4, 3], [7, 3, 2], [7, 2, 2], [7, 1, 2], [7, 0, 2], [6, -1, 3], [5, 0, 2], [4, 1, 2]);
       for (const [a, b, w] of [...S_2, ...L]) {
-        px2(a - 1, b, w + 2, INK4);
-        px2(a, b - 1, w, INK4);
-        px2(a, b + 1, w, INK4);
+        px2(a - 1, b, w + 2, INK5);
+        px2(a, b - 1, w, INK5);
+        px2(a, b + 1, w, INK5);
       }
       for (const [a, b, w] of S_2) px2(a, b, w, hi2);
       for (const [a, b, w] of L) {
@@ -14020,7 +15159,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         const p = W.P, x0 = m2.x - W.cx, y0 = (m2.a === "m3" ? m2.y - 14 : m2.hy ? m2.hy() : m2.y - m2.h / 2) - W.cy, x1 = p.x - W.cx, y1 = p.y - 22 - W.cy, d = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / d, uy = (y1 - y0) / d, n2 = Math.min(d, 260);
         for (let i = 20; i < n2; i += 12) {
           const a = i + W.rt * 80 % 12, X6 = Math.round(x0 + ux * a), Y6 = Math.round(y0 + uy * a), s = a / n2 < k ? 1 : 0.45, z3 = a / n2 < k ? 4 : 3;
-          rect(X6 - (z3 >> 1) - 1, Y6 - (z3 >> 1) - 1, z3 + 2, z3 + 2, INK4, EMA(0.7 * s));
+          rect(X6 - (z3 >> 1) - 1, Y6 - (z3 >> 1) - 1, z3 + 2, z3 + 2, INK5, EMA(0.7 * s));
           rect(X6 - (z3 >> 1), Y6 - (z3 >> 1), z3, z3, hotc(k, c), EMA(s));
         }
       }
@@ -15128,6 +16267,10 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         if (!e.gone) W.ents.push(e);
       }
     });
+    {
+      const q = rope(id);
+      if (q) W.ents.unshift(q);
+    }
     if (l.k.boss) {
       const w = l.w * TS;
       W.cam.lock = { x0: 16, x1: w - 16 };

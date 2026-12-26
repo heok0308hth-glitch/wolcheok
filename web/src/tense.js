@@ -2,7 +2,7 @@
 import*as G from'./gl.js';import{clamp,lerp,rnd,damp,hex,S,A,sfx}from'./core.js';import{W,fx,shake,shock,slow,part}from'./world.js';import{Boss,B1,B2,B3,B4,B5}from'./boss.js';import{MIDS}from'./mid.js';import{SC}from'./scene.js';
 const[M1,M2,M3,M4,M5]=MIDS;
 // at: 이 체력 아래에서 한 번 / q: 이어서 쓰는 패턴 / fl: 그동안 더 깎이지 않는 바닥
-const F=[[B1,{at:.3,q:['tower','dark'],fl:.06,s:'등대가 마지막 불을 삼킨다'}],[B2,{at:.3,q:['coins','count'],fl:.06,s:'남은 물건, 전부 떨이!'}],[B3,{at:.3,q:['weave','dive'],fl:.06,s:'이번 역은 종점입니다'}],[B4,{at:.3,q:['line','sink'],fl:.06,s:'숨이 끝까지 차오른다'}],[B5,{at:.32,q:['drum','halo'],fl:.215,s:'하나만, 딱 하나만 더'}],
+const F=[[B1,{at:.3,q:['tower','dark'],fl:.06,s:'등대가 마지막 불을 삼킨다'}],[B2,{at:.3,q:['coins','count'],fl:.06,s:'남은 물건, 전부 떨이!'}],[B3,{at:.3,q:['swit','aim'],fl:.06,s:'이번 역은 종점입니다'}],[B4,{at:.3,q:['line','sink'],fl:.06,s:'숨이 끝까지 차오른다'}],[B5,{at:.32,q:['drum','halo'],fl:.215,s:'하나만, 딱 하나만 더'}],
 [M1,{at:.24,q:['cross','leap'],fl:.05,s:'형제가 눈을 맞춘다'}],[M2,{at:.24,q:['slide','frost'],fl:.05,s:'문이 닫힌다'}],[M3,{at:.24,q:['twist','dive'],fl:.05,s:'바람이 한곳으로 모인다'}],[M4,{at:.24,q:['sew','echo'],fl:.05,s:'이번엔 안 져'}],[M5,{at:.24,q:['orbit','spin'],fl:.05,s:'손들이 전부 뻗는다'}]];
 Object.defineProperty(Boss.prototype,'spd',{get(){const k=clamp(1-this.hp/this.hpM,0,1);return((this.ph>1?1.14:1)+k*.07+(this.FQ?.05:0))*(S.v.diff===0?.86:S.v.diff===2?1.1:1)}});
 const off=b=>{if(b.FQ){b.FQ=null;b.arm=0;W.dim=0}};

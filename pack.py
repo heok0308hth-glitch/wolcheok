@@ -1,7 +1,7 @@
 # 시트·맵·이야기 자료를 한 벌로 묶는다
 import json,glob,os,shutil,re
 A='/home/claude/w/art/out/';W='/home/claude/w/web/assets/';at={}
-for k in 'hero mob mob2 mob3 b1 b2 tent b3 b4 b5 hand m1a m1b m2 m3 m5'.split():
+for k in 'hero mob mob2 mob3 b1 b2 tent b3 b4 b5 hand m1a m1b m2 m3 m5 m6 m7 m8'.split():
     at[k]=json.load(open(A+k+'.json'));shutil.copy(A+k+'.png',W+k+'.png');shutil.copy(A+k+'_n.png',W+k+'_n.png')
 for k in('misc','npc','act','gim','fxa','bfx','wfx','dev'): at[k]=json.load(open(W+k+'.json'))
 lv={}

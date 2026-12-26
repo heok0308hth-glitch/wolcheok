@@ -51,7 +51,7 @@ s=Sc();s.grp();s.sph('salt',(0,0,0),4);put('pearl',R_(s,12,12,6,6,0,0))
 def gfish(t): 
     s=Sc();s.grp();s.ell('gold',(0,0,0),(9,5,3.4),pat=4,pp=(2.4,2.2,1.4));s.ply('gold',[(-7,0),(-15,6+sn(t)),(-12.5,0),(-15,-6+sn(t))],.8,r=.3);s.ply('gold',[(-4,4),(2,8.4),(4,4)],.6,r=.2);s.grp();s.sph('void',(6,1.2,2.8),1.1);return s
 for i in range(4): put('fish',R_(gfish(i/4),40,24,20,12,22+sn(i/4)*14,0))
-put('stall',R_(pojang(),160,100,80,88,14,5))
+put('stall',R_(pojang(),160,100,80,88,14,5));put('stall0',R_(pojang(0),160,100,80,88,14,5))
 for i in range(4): put('cat',R_(cat(i/4),50,40,25,32,30,5))
 put('cats',R_(cat(0,1),50,40,25,32,30,5))
 def laundry():

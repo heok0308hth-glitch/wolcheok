@@ -54,7 +54,7 @@ def arc(R,th,a0,a1,col,sq,sd):
         out.append((o,S//2))
     return out
 for c,R,th in(('k',48,25),('a',64,36),('r',54,27),('h',46,20)):
-    for n,a0,a1,sq in(('d',122,-72,.84),('u',-82,112,.84),('o',176,-196,.46),('f',168,2,1.0)):
+    for n,a0,a1,sq in(('d',122,-72,.84),('u',-82,112,.84),('o',176,-196,.46),('f',168,2,1.0),('v',-52,150,1.0),('c',-6,366,.46)):
         for o,k in arc(R,th,a0,a1,c,sq,sum(map(ord,n+c))): A.add(f'sl_{n}{c}',o,nm(o),k,k)
 def lance(L,W,col,sd):
     H=W*2+13;w=L+34;y,x=np.mgrid[0:H,0:w].astype(np.float32);y=y-H//2;u=(x-6)/L;br=noise(sd,5,22);c=CL[col];out=[]

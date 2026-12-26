@@ -23,7 +23,7 @@ def stall(kind=0,sd=0):
     for i in range(10): x=-30+i*6.6;s.grp();s.ell(['tuna','silv','crab','cor2'][r.randint(4)],(x,24.5,4+r.rand()*6),(4.8,1.9,2.2),M=Rz(r.uniform(-20,20))@Ry(r.uniform(-30,30)))
     for i in range(4): x=-27+i*18;s.grp();s.cap('ink',(x,52,14),(x,46,14),.5);s.grp();s.sph('glow',(x,43.6,14),2.8)
     return s
-def pojang():
+def pojang(gr=1):
     """포장마차: 쉬는 곳"""
     s=Sc()
     for x in(-40,40): s.grp();s.cyl('wood',(x,30,-14),1.5,30,.3);s.cyl('wood',(x,27,16),1.5,27,.3)
@@ -31,6 +31,7 @@ def pojang():
     s.grp();s.push(T(0,60,1)@Rx(14));s.ply('verm',[(-48,4),(48,4),(50,-3)]+[(50-i*5.2,-3-(3.4 if i%2 else 0)) for i in range(1,19)]+[(-50,-3)],22,r=.6,pat=2,m2='awr',pp=(20,0,.0));s.pop()
     for i,(x,h) in enumerate(((-26,6),(-12,4.6),(6,6.4),(24,5))): s.grp();s.cyl('steel' if i%2 else 'gold',(x,18+h,14),6-(i%2),h,.8);s.grp();s.ell('muf',(x,18+h*2,14),(4.6,1.2,4.6))
     for x in(-30,0,30): s.grp();s.cap('ink',(x,58,18),(x,50,18),.5);s.grp();s.sph('glow',(x,47,18),3.4)
+    if not gr: return s
     # 할머니: 머릿수건 그늘에 얼굴을 숨긴다
     s.grp();s.cap('awb',(-2,20,0),(-2,33,0),8,6.4);s.grp();s.sph('void',(0,40,1),5.2);s.grp();s.ell('mcl',(-1.6,41.4,0),(6,6.2,6.4),pat=3,m2='cor1',pp=(2.4,.42));s.cap('mcl',(-3,36,2),(-8,33,3),2,.8);s.grp();s.cap('awb',(3,31,6),(8,24,12),2.4,2);s.cap('skin2',(8,24,12),(10,23,14),1.7);return s
 def cat(t=0,sl=0):
