@@ -1,0 +1,3 @@
+import{open}from'./h.mjs';const[w,h,n]=[+process.argv[2]||1920,+process.argv[3]||1080,process.argv[4]||'pc'];const g=await open({w,h});await g.until(()=>GAME.g.mode==='title');await g.run(1,1);await g.p.screenshot({path:`out/${n}_t.png`});
+await g.ev(()=>{const{g,U}=GAME;g.tMode='opt'});await g.run(.3,1);await g.p.screenshot({path:`out/${n}_o.png`});
+await g.ev(()=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);for(const k in GAME.CUT)v.fl[k]=1;g.goto('1a',{fresh:1})});await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05);await g.run(2,1);await g.p.screenshot({path:`out/${n}_p.png`});console.log(await g.ev(()=>{const r=GAME.G.cv.getBoundingClientRect();return[GAME.G.VW,GAME.G.cv.width,GAME.G.cv.height,r.width,r.height]}));await g.close()

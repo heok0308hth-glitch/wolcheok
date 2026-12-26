@@ -2,7 +2,7 @@
 //  · 찌: 때리기 직전 머리 위에 뜬다. 찌가 쑥 잠기는 순간이 맞는 순간이다. 둘레의 고리가 남은 시간이다
 //  · 금빛 = 낚싯줄로 받아칠 수 있다 / 붉은 빗금 = 못 받아친다, 대시로 피하라
 //  · 칸: 실제로 맞는 자리. 시간이 다 되면 꽉 찬다
-import*as G from'./gl.js';import{clamp,lerp,sgn,dist,TAU,hex,EMA,S,D,sfx,text,spr}from'./core.js';import{W,light,ground}from'./world.js';import{Boss,B3}from'./boss.js';import{Mob}from'./mobs.js';import{SC}from'./scene.js';import{TF}from'./boss4.js';import TAB from'./telltab.js';
+import*as G from'./gl.js';import{clamp,lerp,sgn,dist,TAU,hex,EMA,S,D,sfx,text,spr}from'./core.js';import{W,light,ground}from'./world.js';import{Boss,B3}from'./boss.js';import{Mob}from'./mobs.js';import{SC}from'./scene.js';import{TF}from'./boss4.js';import TAB from'./telltab.js';import{twInfo}from'./haz.js';
 const Q=['#ffc83c','#ff4a3c'].map(c=>hex(c)),H=['#fff2b8','#ffc8b8'].map(c=>hex(c)),INK=hex('#140a18'),PAP=hex('#fff8ea');
 const key=m=>(m.boss?m.a:m.t)+'/'+m.st+'/'+m.an+(!m.boss&&typeof m.k==='string'?'/'+m.k:'');
 /** 맞는 자리. 상자가 아니라 공격이 쓸고 지나갈 물결로 그린다.
@@ -58,7 +58,7 @@ const V={
  'jelly/tell':TT(.62,m=>({red:1,z:[[m.x-46,m.y-52,92,96]]})),'eelg/rum':TT(.55,m=>({red:1,z:[[m.x-13,m.y-58,26,58]],up:1}))};
 const boxOf=(m,q)=>{const w=q[2]-q[0];let x=m.face>0?m.x+q[0]:m.x-q[2],r=x+w;if(m.boss){x=Math.max(x,m.L-14);r=Math.min(r,m.R+14)}return[x,m.y+q[1],r-x,q[3]-q[1]]};
 /** 지금 무엇을 예고하고 있나. 없으면 null */
-export const info=m=>{if(m.dead||m.dying||m.st==='stun'||m.st==='wait'||m.a==='b3'||m.st==='hold')return null;const v=V[(m.boss?m.a.replace(/^m1./,'m1'):m.t)+'/'+m.st];if(v){const r=v(m);return r&&r.t>-.03?r:null}
+export const info=m=>{if(m.dead||m.dying||m.st==='stun'||m.st==='wait'||m.a==='b3'||m.st==='hold')return null;if(m.tw)return twInfo(m);const v=V[(m.boss?m.a.replace(/^m1./,'m1'):m.t)+'/'+m.st];if(v){const r=v(m);return r&&r.t>-.03?r:null}
  if(m.tH==null||m.tH<-.03||!m.tT||!m.tk_)return null;const q=TAB[m.tk_];if(q&&q[4]===3)return null;return{t:m.tH,T:m.tT,red:q&&q[5],z:q&&q[4]===0?[boxOf(m,q)]:null,aim:q&&q[4]===1,f:m.face}};
 export const isRed=m=>{const i=info(m);return!!(i&&i.red)};
 /** 예고가 시작되고 끝나는 때를 잰다 */

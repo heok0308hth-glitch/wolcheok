@@ -38,7 +38,7 @@ export class Player{constructor(x,y){Object.assign(this,{x,y,w:6,h:40,vx:0,vy:0,
   if(this.st==='tug'||this.st==='bound'){this.vx=this.vy=0;this.cloth(dt);return}
   const wz=W.zone;this.look=0;
   if(this.db>0&&this.dcd<=0&&(this.st==='swing'||this.dn>0&&(this.gr||this.adash>0))&&!(this.st==='hurt'&&this.hrt>.1&&!this.lateOk())){this.db=0;if(this.lateOk())this.late();this.dash()}
-  if(this.hb>0&&this.hook())this.hb=0;
+  if(this.hb>0&&this.hook())this.hb=0;if(this.st==='tug'){this.cloth(dt);return}
   if(this.sb&&this.st!=='hurt'){const k=this.sb[0];if(!S.v.sk[k]&&!W.need||this.cd[k]<=0){this.sb=null;this.skill(k)}}if(I.p.heal)this.drink();
   if(this.st==='atk'&&!this.atk||this.st==='pull'&&!this.pl||(this.st==='zip'||this.st==='throw'||this.st==='swing')&&!this.hk)this.st='free';const f=this['s_'+this.st];f?f.call(this,dt):this.s_free(dt);this.cloth(dt);this.tch(dt);if(this.y>W.lv.h*TS+60)this.fell();else if(this.safe&&!this.role&&!this.gr&&this.y>this.safe.y+350&&!['cut','bound','bfly','tug'].includes(this.st)&&!(W.zone&&W.zone.up!==undefined)&&(this.vT=(this.vT||0)+dt)>.12){/* 받쳐 줄 땅이 없는 곳까지 빠졌으면 바로 끌어올린다 */this.vT=0;if([0,-60,60].every(d=>d&&solid(this.x+d,this.y-6)||ground(this.x+d,this.y,4000)===null))this.fell()}}
  tch(dt){// 밟은 곳, 가시, 안전한 자리

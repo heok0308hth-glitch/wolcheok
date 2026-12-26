@@ -1,0 +1,4 @@
+import{open}from'./h.mjs';const g=await open({w:585,h:270});await g.until(()=>GAME.g.mode==='title');
+for(const l of process.argv[2].split(',')){await g.ev(l=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);for(const k in GAME.CUT)v.fl[k]=1;g.goto(l,{fresh:1})},l);await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05);
+console.log(l,JSON.stringify(await g.ev(()=>{const{W,solid}=GAME,o=[];for(const e of W.lv.E.filter(e=>e.t==='arena')){let a=e.x,b=e.x+e.w;const ok=x=>{if(!solid(x,e.y+6))return 0;for(let y=4;y<150;y+=8)if(solid(x,e.y-y))return 0;return 1};let c=e.x+e.w/2;const row=[];for(let x=e.x-200;x<e.x+e.w+240;x+=16)row.push(ok(x)?'_':solid(x,e.y+6)?'#':'.');let s=0,best=[0,0],cur=null;row.forEach((q,i)=>{if(q==='_'){cur??=i;if(i-cur+1>best[0])best=[i-cur+1,e.x-200+cur*16]}else cur=null});o.push([e.x,e.y,e.w,row.join(''),best[0]*16,best[1]])}return o}),null).replace(/\],/g,'],\n  '))}
+await g.close()

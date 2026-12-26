@@ -1,0 +1,3 @@
+import{open}from'./h.mjs';const g=await open({w:585,h:270});await g.until(()=>GAME.g.mode==='title');
+await g.ev(()=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);for(const k in GAME.CUT)v.fl[k]=1;g.goto('b4',{fresh:1})});await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05);await g.until(()=>GAME.W.B&&GAME.W.B.st==='idle');
+console.log(await g.ev(()=>{const{W,g,I}=GAME,b=W.B,p=W.P;p.hp=p.hpM=1e6;p.x=b.x+(70);p.st='free';b.go('volley');const o=[];for(let i=0;i<150;i++){const e=b.vb;if(e&&e.d>0&&Math.hypot(e.x-p.x,e.y-p.y+24)<64){p.face=e.x<p.x?-1:1;if(p.st!=='atk')I.p.atk=1}g.step(1/60);if(i%4===0&&i>30)o.push([b.st,b.q,e&&[e.x|0,e.y|0,e.d,e.gone,e.v|0],p.x|0,p.y|0,p.st,p.an,p.atk&&p.atk.t,p.hp].join(','))}return o.join('\n')}),g.err.slice(0,2));await g.close()
