@@ -1,0 +1,3 @@
+import{open}from'./h.mjs';import fs from'fs';const g=await open({touch:true});await g.until(()=>GAME.g.mode==='title');await g.ev(fs.readFileSync('/home/claude/w/test/bot.js','utf8'));
+await g.ev(()=>{const{g,S,newSave}=GAME;S.v=newSave(1);g.goto('1a')});await g.until(()=>GAME.g.mode==='play');await g.ev(()=>BOT.god=1);for(let i=0;i<12;i++){await g.run(6);console.log(JSON.stringify(await g.ev(()=>{const p=GAME.W.P,{g,I,W,SC}=GAME;return{m:g.mode,x:p.x,st:p.st,bx:I.bot,ix:I.x,hs:W.hs,sc:SC.on&&SC.q[SC.i],t:SC.t,pick:!!g.pick,slow:W.slow,sT:W.slowT,ar:!!W.arena,let:!!g.letter,near:!!W.near,fade:g.fade,ate:g.ate}})))}
+await g.shot('/home/claude/w/out/d.png');console.log(g.err);await g.close()

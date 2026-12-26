@@ -1,0 +1,56 @@
+import*as G from'./gl.js';
+export const clamp=(a,l,h)=>a<l?l:a>h?h:a,lerp=(a,b,t)=>a+(b-a)*t,sgn=x=>x<0?-1:1,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)],damp=(a,b,k,dt)=>b+(a-b)*Math.exp(-k*dt),dist=(a,b,c,d)=>Math.hypot(a-c,b-d),TAU=6.2831853;
+export const hex=(h,a=1)=>{const v=parseInt(h.slice(1),16);return G.rgb((v>>16)/255,(v>>8&255)/255,(v&255)/255,a)};
+export const EMA=a=>G.rgb(0,1,0,a),AL=a=>G.rgb(0,0,0,a);
+// ── 저장 ──
+export const S={v:null,o:{sfx:.8,bgm:.6,shake:1,vib:1,btn:1,num:1,op:.75,fps:0,q:2,pre:'손맛',pos:null,flick:1,hk:0}};
+export function saveOpt(){try{localStorage.setItem('wc_opt',JSON.stringify(S.o))}catch(e){}}
+export function save(){try{localStorage.setItem('wc_sv2',JSON.stringify(S.v))}catch(e){}}
+export function loadSave(){try{Object.assign(S.o,JSON.parse(localStorage.getItem('wc_opt')||'{}'));if(!S.o.sw){S.o.sw=1;const q=S.o.pos;if(q&&(q.jump||q.dash)){const k=S.o.btn||1,j=q.jump||[98*k,100*k,27],d=q.dash||[112*k,40*k,28];q.jump=d;q.dash=j}if(S.o.pre==='익숙')S.o.pre='반대'}S.v=JSON.parse(localStorage.getItem('wc_sv2')||'null');/* 맵을 새로 지은 뒤의 옛 저장: 구역 처음에서 이어 한다 */if(S.v&&S.v.mv!==3){S.v.mv=3;S.v.cp=null;for(const k in S.v.fl)if(/ar\d+$/.test(k)||k.startsWith('g_'))delete S.v.fl[k]}}catch(e){S.v=null}}
+export const vib=ms=>{if(S.o.vib)try{window.HT?HT.vib(ms):navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+// ── 소리 ──
+export const A={c:null,b:{},cur:null,last:{},init(){if(A.c)return;const C=window.AudioContext||window.webkitAudioContext;A.c=new C({latencyHint:'interactive'});A.m=A.c.createDynamicsCompressor();A.m.threshold.value=-10;A.m.ratio.value=5;A.m.connect(A.c.destination);A.s=A.c.createGain();A.s.connect(A.m);A.g=A.c.createGain();A.g.connect(A.m);A.lp=A.c.createBiquadFilter();A.lp.type='lowpass';A.lp.frequency.value=20000;A.lp.connect(A.g);A.vol()},vol(){if(A.c){A.s.gain.value=S.o.sfx;A.g.gain.value=S.o.bgm*.8}},
+ async load(n,u){try{const r=await fetch(u);A.b[n]=await A.dec(await r.arrayBuffer())}catch(e){}},dec(b){A.off??=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,2,44100);return A.off.decodeAudioData(b)},
+ play(n,v=1,p=1,pan=0){const b=A.b['s_'+n];if(!A.c||!b||!S.o.sfx)return;const t=A.c.currentTime;if(t-(A.last[n]||0)<.028)return;A.last[n]=t;const s=A.c.createBufferSource();s.buffer=b;s.playbackRate.value=p*(1+rnd(-.05,.05));const g=A.c.createGain();g.gain.value=v;if(pan&&A.c.createStereoPanner){const q=A.c.createStereoPanner();q.pan.value=clamp(pan,-.8,.8);s.connect(g).connect(q).connect(A.s)}else s.connect(g).connect(A.s);s.start()},
+ bgm(n,f=1.2){if(A.want===n&&A.cur)return;A.want=n;if(!A.c)return;const t=A.c.currentTime;if(A.cur){const o=A.cur;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+f);o.s.stop(t+f+.1);A.cur=null}if(!n)return;const b=A.b['m_'+n];if(!b){A.load('m_'+n,'assets/bgm_'+n+'.ogg').then(()=>{if(A.want===n&&!A.cur&&A.b['m_'+n]){A.want=null;A.bgm(n,f)}});return}const s=A.c.createBufferSource();s.buffer=b;s.loop=true;const g=A.c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+f*.6);s.connect(g).connect(A.lp);s.start();A.cur={s,g,n}},
+ /** 긴장할수록 곡이 조금 빨라진다 */
+ rate(r){const c=A.cur;if(c&&A.c&&c.r!==r){c.r=r;c.s.playbackRate.setTargetAtTime(r,A.c.currentTime,.5)}},
+ muffle(on){if(A.c)A.lp.frequency.setTargetAtTime(on?520:20000,A.c.currentTime,.08)}};
+export const sfx=(n,v,p,x)=>A.play(n,v,p,x);
+// ── 글자: 한 번 쓴 글자는 아틀라스에 남긴다 ──
+const FT={s:['12px G11',12],b:['12px G11b',12],m:['10px G9',10],t:['8px G7',8],l:['15px G14',15],x:['24px G11b',24]};let gc,gx,gX=0,gY=0,gH=0,GL=new Map();const GS=1024;
+export function initText(){gc=document.createElement('canvas');gc.width=gc.height=32;gx=gc.getContext('2d',{willReadFrequently:true});G.blank('font',GS,GS)}
+function glyph(ch,f){const k=f+ch;let g=GL.get(k);if(g)return g;const[ft,h]=FT[f];gx.font=ft;const w=Math.max(1,Math.ceil(gx.measureText(ch).width)),W=Math.min(32,w+2),H=Math.min(32,h+4);gx.clearRect(0,0,32,32);gx.fillStyle='#fff';gx.textBaseline='alphabetic';gx.fillText(ch,0,h);const d=gx.getImageData(0,0,W,H);for(let i=3;i<d.data.length;i+=4){d.data[i]=d.data[i]>110?255:0;d.data[i-1]=d.data[i-2]=d.data[i-3]=255}if(gX+W>GS){gX=0;gY+=gH;gH=0}if(gY+H>GS){GL.clear();gX=gY=gH=0}G.upSub(G.tex.font,gX,gY,d);g={x:gX,y:gY,w:W,h:H,a:w};gX+=W;gH=Math.max(gH,H);GL.set(k,g);return g}
+export function tw(s,f='s'){let w=0;for(const c of s)w+=glyph(c,f).a;return w}
+export function text(s,x,y,c=G.WHITE,f='s',al=0,o=null,a=1){s=String(s);if(al)x-=al===1?tw(s,f)/2:tw(s,f);x=Math.round(x);y=Math.round(y);const m=AL(a);for(const ch of s){const g=glyph(ch,f);if(ch!==' '){if(o!==null){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])G.blit('font',x+dx,y+dy,g.w,g.h,g.x,g.y,g.w,g.h,0,o,m)}G.blit('font',x,y,g.w,g.h,g.x,g.y,g.w,g.h,0,c,m)}x+=g.a}return x}
+export function wrap(s,w,f='s'){const o=[];for(const p of s.split('\n')){let l='';for(const t of p.split(/(?<= )/)){if(tw(l+t,f)>w&&l){o.push(l.trimEnd());l=''}l+=t;while(tw(l,f)>w){let i=l.length-1;while(tw(l.slice(0,i),f)>w)i--;o.push(l.slice(0,i));l=l.slice(i)}}o.push(l)}return o}
+// ── 시트 ──
+export const D={at:{},pt:{},lv:{}};
+export function spr(a,n,i,x,y,fl=0,c=G.WHITE,m=G.M0){const f=D.at[a][n];if(!f)return;const q=f[clamp(i|0,0,f.length-1)],X=Math.round(x)-(fl?q[2]-q[4]:q[4]),Y=Math.round(y)-q[5];if(X>G.VW||Y>G.VH||X+q[2]<0||Y+q[3]<0)return;const mm=fl?(m|0xff0000)>>>0:m;G.blit(a,X,Y,q[2],q[3],q[0],q[1],q[2],q[3],fl,c,mm)}
+export function sprR(a,n,i,x,y,r,s=1,c=G.WHITE,m=G.M0){const q=D.at[a][n][i|0],C=Math.cos(r)*s,S_=Math.sin(r)*s,x0=-q[4],y0=-q[5],x1=x0+q[2],y1=y0+q[3],f=(u,v)=>[x+u*C-v*S_,y+u*S_+v*C],a0=f(x0,y0),b=f(x1,y0),d=f(x1,y1),e=f(x0,y1);G.quad4(a,a0[0],a0[1],b[0],b[1],d[0],d[1],e[0],e[1],q[0],q[1],q[0]+q[2],q[1]+q[3],c,m)}
+export const nf=(a,n)=>D.at[a][n]?.length||1;
+// 앞부분은 한 번만, 뒤는 되풀이하는 동작 (되풀이가 시작되는 장 번호)
+const LP={mob_gull_dive:3,mob_seah_charge:3,b1_stun:3,b1_roar:5,b2_sig1:6,b2_sig2:6,b2_sig3:6,b2_sig4:6,b4_guard:3,b4_stun:3,b4_kneel:3,b5_wide:4};
+export function frAt(a,n,at,ad,loop){const c=nf(a,n),L=LP[a+'_'+n];if(L&&loop){const f=ad/(c-L),q=Math.min(f,.036);const i=Math.floor(at/q);return i<L?i:L+Math.floor((at-L*q)/f)%(c-L)}const i=Math.floor(at/ad*c);return loop?((i%c)+c)%c:Math.min(c-1,Math.max(0,i))}
+// 돌아설 때 카메라 쪽으로 도는 중간 자세: [장 번호, 뒤집기]
+export const turnF=(k,face)=>k>.75?[0,-face]:k>.5?[1,-face]:k>.25?[1,face]:[0,face];
+// ── 입력: 손가락, 자판, 패드 ──
+export const I={x:0,y:0,h:{},p:{},r:{},t:{},touch:false,st:null,btn:[],taps:[],any:false};const K={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D',KeyJ:'atk',KeyZ:'atk',KeyK:'jump',Space:'jump',KeyX:'jump',KeyL:'dash',KeyC:'dash',ShiftLeft:'dash',KeyI:'hook',KeyV:'hook',KeyU:'s1',KeyQ:'s1',KeyO:'s2',KeyE:'s2',KeyH:'heal',KeyR:'heal',Escape:'pause',Enter:'ok',KeyF:'use'};const kd={},pd={},src={};
+function set(b,s,on){(src[b]??={})[s]=on;const v=Object.values(src[b]).some(Boolean);if(v&&!I.h[b]){I.p[b]=1;I.any=true}if(!v&&I.h[b])I.r[b]=1;I.h[b]=v}
+/** 단추 자리: [오른쪽 끝에서, 아래 끝에서, 반지름]. 공격 옆이 대시라 엄지를 밀면 바로 이어진다 */
+export const POS={손맛:{atk:[46,48,31],jump:[112,40,28],dash:[98,100,27],hook:[40,117,23],s1:[158,84,18],s2:[150,126,17],heal:[172,34,14]},
+반대:{atk:[46,48,31],dash:[112,40,28],jump:[98,100,27],hook:[40,117,23],s1:[158,84,18],s2:[150,126,17],heal:[172,34,14]},
+넓게:{atk:[48,52,33],jump:[124,44,31],dash:[106,112,30],hook:[38,130,24],s1:[176,96,19],s2:[166,144,18],heal:[192,36,15]}};
+export function layout(){const w=G.VW,h=G.VH,k=S.o.btn,P={...(POS[S.o.pre]||POS.손맛),...(S.o.pos||{})};I.btn=Object.entries(P).map(([n,[x,y,s]])=>({n,x:w-x*(S.o.pos?.[n]?1:k),y:h-y*(S.o.pos?.[n]?1:k),r:s*k}));I.btn.push({n:'pause',x:w-16,y:14,r:11})}
+export const toV=(e)=>{const r=G.cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*G.VW,(e.clientY-r.top)/r.height*G.VH]};
+export function initInput(play){addEventListener('keydown',e=>{if(e.repeat)return;const b=K[e.code];if(b){kd[b]=1;set(b,'k',true);e.preventDefault()}I.touch=false;A.init();A.c&&A.c.resume()});addEventListener('keyup',e=>{const b=K[e.code];if(b){kd[b]=0;set(b,'k',false)}});
+ const c=G.cv,o={passive:false};const near=(x,y,only)=>{let b=null,d=1e9;for(const q of I.btn){const e=Math.hypot(x-q.x,y-q.y)/q.r;if(e<d&&e<1.5&&(!only||only.includes(q.n))){d=e;b=q}}return b};
+ c.addEventListener('touchstart',e=>{e.preventDefault();I.touch=true;A.init();A.c&&A.c.resume();for(const t of e.changedTouches){const[x,y]=toV(t);if(!play()){I.taps.push([x,y]);I.t[t.identifier]={x0:x,y0:y,x,y,ui:1};continue}const b=near(x,y);if(b){I.t[t.identifier]={b:b.n};set(b.n,'t'+t.identifier,true)}else if(x<G.VW*.5){I.t[t.identifier]={st:1,x0:x,y0:y,t0:performance.now(),mv:0};I.st={id:t.identifier,cx:clamp(x,34,G.VW*.4),cy:clamp(y,60,G.VH-34),x,y}}else I.taps.push([x,y])}},o);
+ c.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){const q=I.t[t.identifier];if(!q)continue;const[x,y]=toV(t);if(q.st&&I.st){if(Math.hypot(x-q.x0,y-q.y0)>9)q.mv=1;I.st.x=x;I.st.y=y;const dx=x-I.st.cx,dy=y-I.st.cy,l=Math.hypot(dx,dy);if(l>30){I.st.cx=x-dx/l*30;I.st.cy=y-dy/l*30}}else if(q.b){const b=near(x,y,['atk','jump','dash','hook']);if(b&&b.n!==q.b&&['atk','jump','dash','hook'].includes(q.b)&&Math.hypot(x-b.x,y-b.y)<b.r){set(q.b,'t'+t.identifier,false);q.b=b.n;set(b.n,'t'+t.identifier,true)}}else if(q.ui){I.drag=(I.drag||0)+(y-q.y);q.x=x;q.y=y}}},o);
+ const end=e=>{e.preventDefault();for(const t of e.changedTouches){const q=I.t[t.identifier];if(!q)continue;if(q.b)set(q.b,'t'+t.identifier,false);if(q.st){I.st=null;if(!q.mv&&performance.now()-q.t0<280)I.taps.push([q.x0,q.y0])}delete I.t[t.identifier]}};c.addEventListener('touchend',end,o);c.addEventListener('touchcancel',end,o);
+ c.addEventListener('mousedown',e=>{if(I.touch)return;A.init();A.c&&A.c.resume();I.taps.push(toV(e))});addEventListener('blur',()=>{for(const b in src)for(const s in src[b])set(b,s,false);I.st=null;I.t={}})}
+export function pollInput(){let x=(kd.R?1:0)-(kd.L?1:0),y=(kd.D?1:0)-(kd.U?1:0);if(I.st){const dx=I.st.x-I.st.cx,dy=I.st.y-I.st.cy,l=Math.hypot(dx,dy);if(l>6){const a=Math.atan2(dy,dx);const cx=Math.cos(a),cy=Math.sin(a);x=Math.abs(cx)>(I.x?.3:.38)?Math.sign(cx):0;y=Math.abs(cy)>(I.y?.56:.7)&&l>11?Math.sign(cy):0;I.ax=cx;I.ay=cy}}
+ const g=navigator.getGamepads&&[...navigator.getGamepads()].find(q=>q);if(g){if(Math.abs(g.axes[0])>.35)x=Math.sign(g.axes[0]);if(Math.abs(g.axes[1])>.5)y=Math.sign(g.axes[1]);[[0,'jump'],[2,'atk'],[1,'dash'],[3,'heal'],[5,'hook'],[7,'hook'],[4,'s1'],[6,'s2'],[9,'pause']].forEach(([i,b])=>{const v=!!g.buttons[i]?.pressed;if(v!==!!pd[i]){pd[i]=v;set(b,'g'+i,v)}});if(g.buttons[14]?.pressed)x=-1;if(g.buttons[15]?.pressed)x=1;if(g.buttons[12]?.pressed)y=-1;if(g.buttons[13]?.pressed)y=1}
+ if(I.bot){x=I.bot.x||0;y=I.bot.y||0}else if(S.o.flick&&x&&!I.x){const t=performance.now();if(I.fk===x&&t-I.fkT<270){I.p.dash=1;I.any=true;I.fk=0}else{I.fk=x;I.fkT=t}}I.x=x;I.y=y}
+export const botPress=(b,on)=>set(b,'bot',on);
+export function endInput(){for(const k in I.p)I.p[k]=0;for(const k in I.r)I.r[k]=0;I.taps.length=0;I.drag=0;I.any=false}

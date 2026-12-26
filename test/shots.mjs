@@ -1,0 +1,5 @@
+import{open}from'./h.mjs';const g=await open({w:1170,h:540});await g.until(()=>GAME.g.mode==='title');const go=async(id,x)=>{await g.ev(l=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);v.fl.t_tell=1;v.skO=['mack','puffer'];v.sk=['mack','puffer'];for(const k in GAME.CUT)v.fl[k]=1;g.goto(l,{fresh:1})},id);await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05)};
+await g.run(2,1);await g.shot('out/g0.png');let n=1;
+for(const[l,k,t,dx]of[['b1','slam',.38,80],['b2','sink',.75,70],['b4','thrust',.42,95],['b5','clap',.7,60]]){await go(l);await g.until(()=>GAME.W.B&&GAME.W.B.st==='idle');await g.ev(()=>{GAME.W.B.nT=9});await g.run(1.2,1);await g.ev(([k,dx])=>{const b=GAME.W.B,p=GAME.W.P;p.hp=p.hpM;b.fz=1;if(b.a!=='b5'){b.x=(b.L+b.R)/2+50;b.y=b.fY}p.x=b.x-dx;p.y=b.fY;p.face=1;b.go(k);b.vx=0},[k,dx]);await g.run(t,1);await g.shot(`out/g${n++}.png`)}
+for(const[l,x]of[['1l',900],['3l',1300]]){await go(l);await g.ev(x=>{GAME.W.P.x=x},x);await g.run(3,1);await g.shot(`out/g${n++}.png`)}
+await g.close()

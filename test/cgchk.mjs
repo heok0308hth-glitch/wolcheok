@@ -1,0 +1,1 @@
+import{open}from'/home/claude/w/test/h.mjs';const g=await open();console.log(await g.ev(()=>{const u=new Set(Object.values(GAME.D.lv).flatMap(l=>l.E.map(e=>e.id)));return Object.entries(GAME.CUT).filter(([k,v])=>JSON.stringify(v).includes('"cg"')).map(([k])=>k+(u.has(k)?'!배치':''))}));await g.close()

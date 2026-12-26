@@ -1,0 +1,13 @@
+// 전투 동작을 실제 입력으로 재생해 프레임을 모은다: node cmb.mjs rig
+import{open}from'./h.mjs';import{execSync}from'child_process';const rig=process.argv[2]||'knife',which=(process.argv[3]||'combo,air,charge,throw,counter,skill').split(',');const g=await open({w:1170,h:540});await g.until(()=>GAME.g.mode==='title');await g.ev(rig=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);v.rig=rig;v.skO=['mack','puffer','eel'];v.sk=['puffer','eel'];for(const k in GAME.CUT)v.fl[k]=1;g.goto('1a',{fresh:1})},rig);await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05);let n=0;
+const set=o=>g.ev(o=>{const{W,Mob,I}=GAME,p=W.P;I.bot={x:0,y:0};W.mobs=[];if(!window.FX){const l=W.lv,at=(x,y)=>l.g[y*l.w+x];o:for(let x=16;x<l.w-16;x++)for(let y=9;y<l.h;y++){let k=1;for(let i=-13;i<=13&&k;i++){if(at(x+i,y)!==1)k=0;for(let j=1;j<9&&k;j++)if(at(x+i,y-j))k=0}if(k){window.FX=[x*16,y*16];break o}}}p.x=FX[0];p.y=FX[1];W.ents=W.ents.filter(e=>e.t!=='trig'&&e.t!=='npc');GAME.U.bub=null;GAME.g.title=0;p.st='free';p.en=100;p.vx=0;p.face=1;p.inv=0;p.hp=p.hpM;p.link=0;for(const[t,dx,c]of o){const m=new Mob(t,p.x+dx,p.y,{coat:c});m.hp=m.hpM=400;m.cd=99;W.mobs.push(m)}},o);
+const P=(b,v)=>g.ev(([b,v])=>GAME.press(b,v),[b,v]);const dir=(x,y)=>g.ev(([x,y])=>{GAME.I.bot={x,y}},[x,y]);const step=async(f,shot=0)=>{for(let i=0;i<f;i++){await g.run(1/60);if(shot&&i%shot===0){await g.shot(`/home/claude/w/out/s${n++}.png`)}}};const tap=async b=>{await P(b,true);await step(2);await P(b,false)};
+const st=()=>g.ev(()=>{const m=GAME.W.mobs[0],p=GAME.W.P;return[p.st,p.an,m?[m.st,Math.round(400-m.hp),Math.round(p.y-m.y)]:0,p.en|0]});
+for(const w of which){n=n;await step(20);if(w==='combo'){await set([['goby',60]]);await tap('atk');await step(12,6);await tap('atk');await step(12,6);await tap('atk');await step(24,6)}
+if(w==='air'){await set([['goby',40]]);await dir(0,-1);await tap('atk');await step(8);await dir(0,0);await tap('jump');await step(10,5);for(let i=0;i<3;i++){await tap('atk');await step(14,5);console.log('  공중',i+1,await st())}await step(20,6)}
+if(w==='charge'){await set([['goby',70],['crab',110]]);await P('atk',true);await step(50,16);await P('atk',false);await step(26,5)}
+if(w==='throw'){await set([['goby',120],['gal',-90]]);await tap('hook');await dir(-1,0);await step(36,5);console.log('  메치기 맞은 적',await g.ev(()=>GAME.W.mobs.map(m=>Math.round(400-m.hp))))}
+if(w==='counter'){await set([['goby',70]]);await g.ev(()=>{GAME.W.P.ctr=1});await tap('atk');await step(24,5)}
+if(w==='skill'){await set([['goby',70,'shell'],['goby',100,'water']]);await g.ev(()=>{GAME.W.P.link=.7});await step(2,1);await tap('s1');await step(60,10)}
+console.log(w,await st())}
+console.log(n,g.err.filter(e=>!/404/.test(e)).slice(0,4));await g.close()

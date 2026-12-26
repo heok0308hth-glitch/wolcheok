@@ -1,0 +1,23 @@
+{
+  "name": "w",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/black-han-sans": "^5.3.1",
+    "@fontsource/east-sea-dokdo": "^5.3.1",
+    "@fontsource/yeon-sung": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "galmuri": "^2.40.3",
+    "playwright-core": "^1.66.1"
+  }
+}

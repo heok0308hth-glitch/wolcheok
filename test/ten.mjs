@@ -1,0 +1,3 @@
+import{open}from'./h.mjs';const g=await open({w:1170,h:540});await g.until(()=>GAME.g.mode==='title');await g.ev(()=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);for(const k in GAME.CUT)v.fl[k]=1;v.skO=['mack'];v.sk=['mack',null];g.goto('b4',{fresh:1})});await g.until(()=>GAME.g.mode==='play'&&GAME.W.B&&GAME.W.B.st==='idle');
+await g.run(.8,1);await g.shot('/home/claude/w/out/t0.png');await g.ev(()=>{const b=GAME.W.B,p=GAME.W.P;p.hp=p.hpM=999;b.nT=9;b.ph=2;b.hp=b.hpM*.29;b.go('idle');b.cd=3});await g.run(1,1);await g.shot('/home/claude/w/out/t1.png');await g.run(2.6,1);await g.shot('/home/claude/w/out/t2.png');
+await g.ev(()=>{GAME.g.mode='pause'});await g.ev(()=>{GAME.g.opt&&0});await g.close()
