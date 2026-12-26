@@ -1,0 +1,16 @@
+// 이어 치기: 실제 누름으로 일곱 기술이 나오는지, 맞는지, 끝나는지. node test/lnk.mjs [장비] [사진]
+import{open}from'./h.mjs';import fs from'fs';const g=await open({w:585,h:270});await g.until(()=>GAME.g.mode==='title');const rig=process.argv[2]||'knife',ph=process.argv[3];const d='/home/claude/w/out/tr_lk/';if(ph){fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(d,{recursive:true})}let n=0;
+const tap=async(b,f=2)=>{await g.ev(b=>GAME.press(b,true),b);await step(f);await g.ev(b=>GAME.press(b,false),b)};const step=async f=>{for(let i=0;i<f;i++)await g.ev(()=>{GAME.g.step(1/60);window.__endI&&__endI();const s=GAME.W.P.tk&&GAME.W.P.st==='tech'?GAME.W.P.tk.k:0;if(s&&!TS.includes(s))TS.push(s)})};
+const dir=(x,y)=>g.ev(([x,y])=>{GAME.I.bot={x,y}},[x,y]);
+const set=async(mx,o={})=>{await g.ev(([mx,o,rig])=>{const{W,Mob,S,g}=GAME,p=W.P;window.TS=[];GAME.I.bot={x:0,y:0};S.v.rig=rig;W.mobs=[];W.proj.length=0;W.num=[];p.lkA=-9;p.st='free';p.atk=null;p.inv=0;p.hp=p.hpM;p.en=0;p.combo=0;p.dn=2;p.adash=2;p.dcd=0;p.th=[];p.dlT=p.ykT=p.plT=p.wjA=p.gbT=0;p.plc=0;p.parCd=0;p.x=X0;p.y=Y0-(o.air||0);p.vx=p.vy=0;p.gr=!o.air;p.face=1;const m=new Mob('hooker',p.x+mx,o.air&&o.my!==undefined?Y0-o.my:Y0);m.hp=m.hpM=900;m.cd=9;m.think=()=>{};W.mobs.push(m);window.M=m},[mx,o,rig]);await step(1)};
+const film=async(k,f,every=3)=>{const h0=await g.ev(()=>M.hp);const st=[];for(let i=0;i<f;i++){await step(1);if(ph&&i%every===0){const c=await g.ev(()=>{GAME.g.draw(1/60);const{W,G}=GAME,z=585/G.VW;return[(W.P.x-W.cam.x)*z,(W.P.y-W.cam.y)*z]});await g.p.screenshot({path:d+(n++)+'.png',clip:{x:Math.max(0,Math.min(585-240,c[0]-110)),y:Math.max(0,Math.min(270-160,c[1]-120)),width:240,height:160}})}}const r=await g.ev(()=>[TS.join('+'),Math.round(M.hp),GAME.W.P.st,GAME.W.P.gr]);console.log(rig,k,'나온 기술',r[0],'피해',h0-r[1],'끝난 뒤',r[2],r[3]?'땅':'공중')};
+await g.ev(()=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);for(const k in GAME.CUT)v.fl[k]=1;g.goto('1c',{fresh:1})});await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05);await g.ev(()=>{const{W}=GAME;W.ents=W.ents.filter(e=>!['mid','arena','trig'].includes(e.t));window.X0=5900;window.Y0=336});
+const F=36;
+await set(90);await dir(1,0);await tap('dash');await step(4);await dir(1,-1);await tap('atk');await dir(0,0);await film('솟구치기',F);
+await set(50);await dir(1,0);await tap('dash');await dir(0,0);await step(12);await tap('atk');await step(10);await tap('atk');await film('되베기',F);
+await set(40);await tap('atk');await step(rig==='anchor'?58:14);if(rig!=='anchor'){await tap('atk');await step(32)}await tap('atk');await film('잔물결',50);
+await set(150);await tap('hook');for(let i=0;i<60&&!await g.ev(()=>GAME.W.P.plT>GAME.W.t);i++)await step(1);await step(3);await tap('atk');await film('도마치기',F);
+await set(34,{air:90,my:70});await dir(0,1);await tap('hook');await dir(0,0);await film('메치기',60,4);
+await set(36,{air:120});await dir(0,1);await tap('atk');await dir(0,0);for(let i=0;i<60&&!await g.ev(()=>GAME.W.P.dlT>GAME.W.t);i++)await step(1);await step(6);await tap('atk');await film('물레 베기',F);
+await set(60,{air:60,my:70});await g.ev(()=>{GAME.W.P.wallJump(-1);GAME.W.P.vy=-60});await step(3);await tap('atk');await film('송곳',F);
+console.log(g.err.filter(e=>!/404/.test(e)).slice(0,4));await g.close();

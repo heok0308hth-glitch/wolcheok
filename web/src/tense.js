@@ -1,11 +1,12 @@
 // 긴장: 몰릴수록 보스의 숨이 짧아지고, 마지막에는 어둠 속에서 남은 것을 전부 쏟아 낸다. 버티면 크게 무너진다
-import*as G from'./gl.js';import{clamp,lerp,rnd,damp,hex,S,A,sfx}from'./core.js';import{W,fx,shake,shock,slow,part}from'./world.js';import{Boss,B1,B2,B3,B4,B5}from'./boss.js';import{MIDS}from'./mid.js';import{M6,M7,M8}from'./trio.js';import{SC}from'./scene.js';
+import*as G from'./gl.js';import{clamp,lerp,rnd,damp,hex,S,A,sfx}from'./core.js';import{W,fx,shake,shock,slow,part}from'./world.js';import{Boss,B1,B2,B3,B4,B5}from'./boss.js';import{MIDS}from'./mid.js';import{M6,M7,M8}from'./trio.js';import{NS}from'./dozenx.js';import{SC}from'./scene.js';
 const[M1,M2,M3,M4,M5]=MIDS;
 // at: 이 체력 아래에서 한 번 / q: 이어서 쓰는 패턴 / fl: 그동안 더 깎이지 않는 바닥
 const F=[[B1,{at:.3,q:['tower','dark'],fl:.06,s:'등대가 마지막 불을 삼킨다'}],[B2,{at:.3,q:['coins','count'],fl:.06,s:'남은 물건, 전부 떨이!'}],[B3,{at:.3,q:['swit','aim'],fl:.06,s:'이번 역은 종점입니다'}],[B4,{at:.3,q:['line','sink'],fl:.06,s:'숨이 끝까지 차오른다'}],[B5,{at:.32,q:['drum','halo'],fl:.215,s:'하나만, 딱 하나만 더'}],
 [M1,{at:.24,q:['cross','leap'],fl:.05,s:'형제가 눈을 맞춘다'}],[M2,{at:.24,q:['slide','frost'],fl:.05,s:'문이 닫힌다'}],[M3,{at:.24,q:['twist','dive'],fl:.05,s:'바람이 한곳으로 모인다'}],[M4,{at:.24,q:['sew','echo'],fl:.05,s:'이번엔 안 져'}],[M5,{at:.24,q:['orbit','spin'],fl:.05,s:'손들이 전부 뻗는다'}],
 [M6,{at:.24,q:['weave','drop'],fl:.05,s:'그물코가 하나도 남지 않는다'}],[M7,{at:.24,q:['signal','dive'],fl:.05,s:'표 검사는 이번이 마지막입니다'}],[M8,{at:.24,q:['phase','tri'],fl:.05,s:'달이 반으로 쪼개진다'}]];
 Object.defineProperty(Boss.prototype,'spd',{get(){const k=clamp(1-this.hp/this.hpM,0,1);return((this.ph>1?1.14:1)+k*.07+(this.FQ?.05:0))*(S.v.diff===0?.86:S.v.diff===2?1.1:1)}});
+const FS=['닻줄이 끝까지 풀린다','허수아비가 숨을 멈춘다','수압이 한꺼번에 오른다','객석의 불이 꺼진다','천둥이 바로 위까지 왔다','별이 한꺼번에 쏟아진다','마지막 종이 울린다','광어가 샅바를 고쳐 맨다','물레가 미친 듯이 돈다','그림자가 너보다 커졌다','밀린 편지가 쏟아진다','못이 하나 빠졌다'];NS.forEach((C,i)=>F.push([C,{at:.24,q:C.fury,fl:.05,s:FS[i]}]));
 const off=b=>{if(b.FQ){b.FQ=null;b.arm=0;W.dim=0}};
 for(const[C,f]of F){const p=C.prototype;p.F=f;const step=p.step,brk=p.breakP,ph=p.phase,lose=p.lose,chk=p.chk,add=p.addPs;
  p.addPs=function(v,big){return add.call(this,this.FQ&&!big?v*.3:v,big)};

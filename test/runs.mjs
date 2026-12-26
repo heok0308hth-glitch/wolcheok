@@ -1,0 +1,4 @@
+import{open}from'./h.mjs';const g=await open({w:585,h:270});await g.until(()=>GAME.g.mode==='title');
+for(const l of process.argv[2].split(',')){await g.ev(l=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);for(const k in GAME.CUT)v.fl[k]=1;g.goto(l,{fresh:1})},l);await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05);
+console.log(l,JSON.stringify(await g.ev(()=>{const{W,solid}=GAME,o=[],w=W.lv.w*16,h=W.lv.h*16;for(let y=64;y<h-8;y+=16){let s=-1;for(let x=8;x<=w;x+=16){const ok=x<w&&solid(x,y+6)&&![8,24,40,56,72,88,104,120].some(d=>solid(x,y-d));if(ok){if(s<0)s=x}else{if(s>=0&&x-s>=560){const E=W.lv.E.filter(e=>e.x>s&&e.x<x&&Math.abs(e.y-y)<130&&['npc','stall','trig','rest','catch','act3','bell','valve','cannon'].includes(e.t)).map(e=>e.t+':'+(e.id||'')+'@'+e.x);o.push([s-8,x-s,y,E.join(' ')])}s=-1}}}return o.sort((a,b)=>a[0]-b[0])})))}
+await g.close()

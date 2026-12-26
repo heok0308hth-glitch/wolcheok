@@ -22,7 +22,7 @@ export function zone(x,y,w,h,k,red,o={}){const X=Math.round(x-W.cx),Y=Math.round
  const ln=(pos,d)=>{const e=d>0?w-pos-1:pos,q=cut(e),X_=X+Math.round(pos);strip(X_,Y+q,2,h-q*2,E,(.55+.45*k)*pul*in_);for(let i=1;i<6;i++){const p2=pos-d*i*3;if(p2>0&&p2<w)strip(X+Math.round(p2),Y+cut(d>0?w-p2-1:p2),3,h-cut(d>0?w-p2-1:p2)*2,c,(.24-.04*i)*in_)}};
  if(o.inw){ln((w/2-2)*k,1);ln(w-2-(w/2-2)*k,-1)}else if(f>0)ln((w-2)*k,1);else if(f<0)ln((w-2)*(1-k),-1);else{ln(w/2+(w/2-2)*k,1);ln(w/2-(w/2-2)*k,-1)}
  // 그 보스의 조각이 공격 방향으로 흘러간다
- if(o.fo&&D.at.bfx)for(let i=0;i<4;i++){const u=(W.rt*(.55+.5*k)+i/4)%1,yy=.22+.56*((i*.37+.15)%1),px=f<0?1-u:u;spr('bfx',o.fo+'_pc',(i+(W.rt*6|0))%6,X+w*px,Y+h*yy,0,c,EMA(.75*Math.sin(u*Math.PI)*in_))}}
+ const bx=o.fo&&D.at['fx_'+o.fo]?'fx_'+o.fo:'bfx';if(o.fo&&D.at[bx][o.fo+'_pc'])for(let i=0;i<4;i++){const u=(W.rt*(.55+.5*k)+i/4)%1,yy=.22+.56*((i*.37+.15)%1),px=f<0?1-u:u;spr(bx,o.fo+'_pc',(i+(W.rt*6|0))%6,X+w*px,Y+h*yy,0,c,EMA(.75*Math.sin(u*Math.PI)*in_))}}
 W.mk=zone;
 /** 이어진 고리. k 만큼만 그린다 */
 const arc=(X,Y,r,k,c,a,w=2)=>{const n=Math.max(16,Math.round(r*3.4));for(let i=0;i<n*k;i++){const q=i/n*TAU-1.57;G.rect(Math.round(X+Math.cos(q)*r)-(w>>1),Math.round(Y+Math.sin(q)*r)-(w>>1),w,w,c,EMA(a))}};

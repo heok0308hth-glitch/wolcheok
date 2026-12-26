@@ -1,6 +1,6 @@
 // 셋째 어획: 소라게·불가사리·오징어·개복치
 import*as G from'./gl.js';import{clamp,rnd,sgn,damp,dist,hex,sfx}from'./core.js';import{W,burst,part,fx,shake,shot,ov,hit,ground}from'./world.js';import{Mob,MD,AI,MSTR,REC,walk,near}from'./mobs.js';
-Object.assign(MD,{herm:{hp:46,w:15,h:24,dmg:13,spd:38,po:24,pearl:3},star:{hp:32,w:12,h:26,dmg:9,spd:78,po:9,pearl:2},squid:{hp:34,w:10,h:32,dmg:12,spd:70,po:10,fly:1,pearl:3,oy:18},sunf:{hp:190,w:24,h:44,dmg:20,spd:34,po:70,fly:1,heavy:1,pearl:9,oy:34}});
+Object.assign(MD,{herm:{hp:46,w:15,h:24,dmg:13,spd:38,po:24,pearl:3},star:{hp:32,w:12,h:26,dmg:9,spd:78,po:9,pearl:2},squid:{hp:34,w:10,h:32,dmg:12,spd:70,po:10,fly:1,pearl:3,oy:18},sunf:{hp:133,w:24,h:44,dmg:20,spd:34,po:70,fly:1,heavy:1,pearl:9,oy:34}});
 Object.assign(MSTR,{herm_walk:15,star_walk:72});const WH=hex('#fff2d8'),INK=hex('#2c1c44');
 Object.assign(AI,{
 // 소라게: 집 속에 들어가 굴러온다. 굴러올 때 치면 되튕겨 다른 놈을 친다

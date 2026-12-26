@@ -253,11 +253,40 @@ def dev(back): # 장치마다 전용 동작
     s0=P(py=-.8,lean=6,hr=(7,-2,3),hl=(7,-2.4,0),fr=(3,0,0),fl=(-3,0,0),ht=12,cb=9,cf=6);s1=P(py=-.8,lean=11,hr=(7,1.4,3),hl=(7,1,0),fr=(3,0,0),fl=(-3,0,0),ht=10,cb=10,cf=6);s2=P(py=-.8,lean=-9,hr=(6,5,3),hl=(6,4.6,0),fr=(3,0,0),fl=(-3,0,0),ht=-20,eye=1,cb=5,cf=12);s3=P(py=-.4,lean=0,hr=(7,-3,3),hl=(7,-3.4,0),fr=(3,0,0),fl=(-3,0,0),ht=-10,eye=1,cb=9,cf=6)
     B['soup']=seq((1,s0),(4,s1),(5,{**s1,'lean':13}),(5,s2),(7,{**s2,'lean':-12,'ht':-24}),(5,s3),(6,s0))
     return {k:[(q,None,back) for q in v] for k,v in B.items()}
+def links(w,s):
+    """이어 치기 전용 동작: 솟구치기 · 도마치기 · 물레 베기 · 메치기 · 잔물결 · 되베기 · 송곳"""
+    B={};F=dict(fr=(7,0,0),fl=(-7,0,-14));hv=w=='anchor';L=dict(hl=None)
+    def two(q): # 닻은 두 손으로 든다
+        if hv or w=='harpoon': h=q['hr'];return {**q,'hl':(h[0]-1.4,h[1]+.4 if w=='anchor' else h[1]+1.2,1)}
+        return q
+    # 솟구치기: 낮게 파고들어 → 칼끝을 하늘까지 긋고 → 그 힘으로 몸이 한 바퀴 돈다
+    a=P(py=-8.6,px=2,lean=38,tw=40,hr=(1,-10,4),wa=-196,hl=(-7,-1,-3),cb=52,cf=-4,ht=12,eye=2,**F);b=P(py=-1,px=2,lean=2,tw=-4,hr=(11,3,4),wa=-66,hl=(-6,-4,-3),cb=22,cf=10,cl=17,eye=2,fr=(5,1,-20),fl=(-5,-1,-50));c=P(py=2,rot=-8,lean=-14,tw=-30,hr=(4,12.4,4),wa=8,hl=(-8,-4,-3),cb=0,cf=6,cl=18,ht=-18,eye=2,fr=(5,8,-14),fl=(-2.6,-2,-60))
+    sp=[{**c,'yaw':yw,'hr':(3,12.4,3),'wa':4,'cb':36,'cf':30,'rot':-4} for yw in(-10,-60,-110,-160,-210,-260,-310)];e=P(py=1,lean=4,hr=(5,2,4),wa=-30,hl=(-6,1,-3),cb=40,cf=24,fr=(5,5,-8),fl=(-2,7,-40))
+    B['rise']=[two(q) for q in seq((1,a),(1,{**a,'py':-9}),(3,b,'o'),(3,c,'o'))]+[two(q) for q in sp]+[two(q) for q in seq((1,{**e,'cb':46}),(3,e))]
+    # 도마치기: 두 손으로 머리 위까지 치켜들었다가 통째로 내려찍는다
+    a=P(py=1,px=-1,lean=-20,tw=-8,hr=(-3,12,3),hl=(-2,11,1),wa=58,ht=-12,cb=0,cf=34,eye=2,fr=(7,2,6),fl=(-5,0,-10));b=P(py=-3,px=2,lean=12,hr=(10,6,3),hl=(9,5,1),wa=-58,cb=40,cf=0,eye=2,mouth=2,fr=(10,0,0),fl=(-8,0,-30));c=P(py=-10,px=4,lean=44,hr=(11,-6,3),hl=(10,-6,1),wa=-116,ht=16,cb=64,cf=-10,eye=2,mouth=2,fr=(11,0,0),fl=(-10,0,-46));d=P(py=-4,lean=16,hr=(6,-6,3),hl=(5,-6,1),wa=-110,cb=22,cf=6,fr=(7,0,0),fl=(-6,0,-14))
+    B['chop']=seq((1,mix(idle(0),a,.6)),(3,a,'o'),(2,{**a,'lean':-23,'wa':64}),(2,b,'i'),(2,c,'o'),(5,{**c,'py':-10.6}),(5,d))
+    # 물레 베기: 한 다리를 길게 뻗고 바닥에 붙어 두 바퀴
+    q=P(py=-10,lean=22,hr=(11,-1,4),wa=-92,hl=(-9,1,-3),cb=60,cf=44,cl=15,fr=(4,0,0),fl=(-13,0,-58),ht=6,eye=2);B['whl']=[two({**q,'yaw':30-i*48,'py':-10+.8*abs(sn(i/15)),'cb':60+8*sn(i/7.5)}) for i in range(16)]+[two(x) for x in seq((1,{**q,'cb':30}),(4,P(py=-3,lean=10,hr=(5,-6,4),wa=-110,hl=(-2,-6,-2),cb=22,cf=8,fr=(6,0,0),fl=(-6,0,-10))))]
+    # 메치기: 허공에서 부둥켜안고 → 뒤로 한 바퀴 넘겨 → 머리부터 꽂는다
+    g=P(lean=26,hr=(10,1,3),hl=(9.6,-1,-1),wa=60,cb=44,cf=30,cl=15,fr=(6,7,0),fl=(3,9,-24),ht=4,eye=2,mouth=2);B['grb']=[{**g,'rot':r} for r in(0,40,90,150,210,265,310,340)]+flut({**g,'rot':352,'lean':34,'hr':(9,-5,3),'hl':(8.6,-6,-1),'cb':82,'cf':50,'cl':13},8,6)
+    k=P(py=-11.5,px=1,lean=40,hr=(10,-9,3),hl=(9.4,-9.6,0),wa=-100,ht=14,cb=58,cf=10,fr=(9,0,0),fl=(-9,0,-62),eye=2);B['grl']=seq((1,k),(4,{**k,'py':-12.4}),(5,{**k,'py':-9,'lean':28,'cb':30}),(5,P(py=-3,lean=8,hr=(4,-7,3),wa=-90,hl=(1,-7,-2),fr=(6,0,0),fl=(-6,0,-10))))
+    # 잔물결: 제자리에서 짧게 다섯 번, 마지막은 온몸으로
+    fl=[]
+    for i,(y,z) in enumerate(((3,-70),(-3,-96),(6,-58),(-1,-88),(4,-72))):
+        w0=P(py=-3.6,px=0,lean=6,tw=-22,hr=(0,y*.6,4),wa=z+34,hl=(7,-1,-2),cb=16+5*sn(i/3),cf=16,eye=2,**F);w1=P(py=-4.4,px=2.4,lean=20,tw=30,hr=(12.4,y,3),wa=z,hl=(-7,-1,-3),cb=38+5*sn(i/3),cf=4,eye=2,**F);fl+=[two(w0),two(mix(w0,w1,.7)),two(w1),two(mix(w1,w0,.3))]
+    G=dict(cb=60,cf=-2,cl=17,fr=(12,0,0),fl=(-10,0,-40));f0=P(py=-6.4,px=-5,lean=-14,tw=-56,hr=(-10,0,4),wa=-86,hl=(9,1,-1),cb=0,cf=28,eye=2,**F);f1=P(py=-7,px=6,lean=34,tw=42,hr=(12.6,1,3),wa=-92,hl=(-10,1,-3),eye=2,mouth=2,**G)
+    B['flur']=fl+[two(x) for x in seq((1,mix(fl[-1],f0,.6)),(3,f0),(2,f1,'o'),(4,{**f1,'cb':50}),(5,P(py=-2,lean=8,hr=(5,-6,3),wa=-100,hl=(0,-6,-2),cb=18,cf=6,**F)))]
+    # 되베기: 칼을 거꾸로 쥐고 등 뒤를 가르며 지나가, 한 무릎으로 멈춘다
+    r0=P(py=-6,px=-3,lean=16,tw=40,hr=(3,-5,4),wa=132,hl=(8,-1,-2),cb=20,cf=20,eye=2,**F);r1=P(py=-8,px=5,lean=50,tw=-20,hr=(-9,-2,4),wa=104,hl=(8,4,-3),ht=26,cb=70,cf=-14,cl=18,eye=2,fr=(12,0,0),fl=(-12,0,-52));r2=P(py=-10.5,px=3,lean=20,tw=-44,hr=(-10,3,4),wa=78,hl=(5,-6,1),ht=-4,cb=46,cf=14,fr=(9,0,0),fl=(-8,0,-62));B['back']=seq((1,r0),(3,r1,'o'),(4,{**r1,'cb':60}),(4,r2,'o'),(6,{**r2,'cb':22}),(4,P(py=-2.4,lean=8,hr=(2,-7,4),wa=120,hl=(3,-6,1),fr=(5,0,0),fl=(-4,0,0))))
+    # 송곳: 벽을 차고 온몸을 눕혀 돌며 꿰뚫는다
+    B['drl']=[{**P(rot=0,py=0,lean=66,hr=(12.4,5.4,2),wa=-90,hl=(10,4,-1),cb=-2+5*sn(i/5),cf=-30+5*sn(i/5+.3),cl=18,ht=-40,eye=2,fr=(-13,4+1.4*sn(i/10),-74),fl=(-15,6-1.4*sn(i/10),-80)),'tw':46*sn(i/10)} for i in range(10)]
+    return {k+s:[({kk:vv for kk,vv in q.items() if vv is not None},w,None) for q in v] for k,v in B.items()}
 ALL={}
 def job(a): return frame(*a)
 if __name__=='__main__':
     import sys,time;t=time.time();A=Atlas(2048);META={}
-    from multiprocessing import Pool;pool=Pool(2);sets=[(r,{**base(r),**dev(r)}) for r in('knife','anchor','harpoon')]+[('',rodset()),('',knife()),('',anchor()),('',harpoon())];view={}
+    from multiprocessing import Pool;pool=Pool(2);sets=[(r,{**base(r),**dev(r)}) for r in('knife','anchor','harpoon')]+[('',rodset()),('',knife()),('',anchor()),('',harpoon()),('',links('knife','k')),('',links('anchor','a')),('',links('harpoon','h'))];view={}
     for tag,st in sets:
         for k,v in st.items():
             n=k+({'knife':'_k','anchor':'_a','harpoon':'_h'}[tag] if tag else '')

@@ -1,0 +1,2 @@
+import{open}from'./h.mjs';const g=await open({w:585,h:270});await g.until(()=>GAME.g.mode==='title');
+console.log(await g.ev(()=>{const K=GAME.plan(),s=[];const BO=new Set(Object.keys(K.boss));for(const k of GAME.ORDER){const E=GAME.D.lv[k].E;const kp=E.map((e,i)=>K.keep.has(k+':'+i)?1:0).reduce((a,b)=>a+b,0);const b=E.some(e=>e.t==='mid')||BO.has(k)||E.some(e=>e.t==='boss');s.push(k+(b?'★':'')+(kp?'·'+kp:''));}return`가두는 싸움 ${K.all} → ${K.keep.size} (보스로 바뀐 ${BO.size})\n`+s.join(' ')}));console.log(g.err.filter(e=>!/404/.test(e)).slice(0,2));await g.close()

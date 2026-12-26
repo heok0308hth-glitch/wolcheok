@@ -1,6 +1,6 @@
 // 둘째 어획: 적마다 푸는 법이 하나씩 다르다. 표 한 줄 + 행동 함수 하나.
 import*as G from'./gl.js';import{clamp,lerp,sgn,rnd,pick,damp,dist,TAU,hex,EMA,S,D,sfx,spr,nf,frAt}from'./core.js';import{W,TS,at,solid,ground,los,burst,part,fx,shake,stop,light,foe,shot}from'./world.js';import{has,diff}from'./player.js';import{Mob,MD,AI,MSTR,REC,walk,near}from'./mobs.js';
-Object.assign(MD,{urch:{hp:40,w:13,h:24,dmg:13,spd:44,po:30,pearl:3},flyf:{hp:12,w:12,h:14,dmg:9,spd:190,po:1,fly:1,pearl:1,oy:6},pot:{hp:62,w:14,h:28,dmg:12,spd:0,po:99,pearl:4,heavy:1},snip:{hp:46,w:14,h:22,dmg:16,spd:26,po:16,pearl:4},cuc:{hp:54,w:16,h:15,dmg:11,spd:30,po:14,pearl:3},cucs:{hp:18,w:10,h:11,dmg:8,spd:52,po:4,pearl:1},turt:{hp:120,w:20,h:27,dmg:18,spd:30,po:80,pearl:6,heavy:1},eelg:{hp:44,w:8,h:52,dmg:14,spd:0,po:20,pearl:4},doll:{hp:88,w:9,h:42,dmg:14,spd:150,po:22,pearl:7}});
+Object.assign(MD,{urch:{hp:40,w:13,h:24,dmg:13,spd:44,po:30,pearl:3},flyf:{hp:12,w:12,h:14,dmg:9,spd:190,po:1,fly:1,pearl:1,oy:6},pot:{hp:43,w:14,h:28,dmg:12,spd:0,po:99,pearl:4,heavy:1},snip:{hp:46,w:14,h:22,dmg:16,spd:26,po:16,pearl:4},cuc:{hp:38,w:16,h:15,dmg:11,spd:30,po:14,pearl:3},cucs:{hp:18,w:10,h:11,dmg:8,spd:52,po:4,pearl:1},turt:{hp:84,w:20,h:27,dmg:18,spd:30,po:80,pearl:6,heavy:1},eelg:{hp:44,w:8,h:52,dmg:14,spd:0,po:20,pearl:4},doll:{hp:62,w:9,h:42,dmg:14,spd:150,po:22,pearl:7}});
 Object.assign(MSTR,{urch_walk:84,snip_walk:16,cuc_walk:14,cucs_walk:9,turt_walk:16.2});for(const k of['spit','sweep'])REC.add(k);
 const WH=hex('#fff2d8'),INK=hex('#1c1430');
 Object.assign(AI,{

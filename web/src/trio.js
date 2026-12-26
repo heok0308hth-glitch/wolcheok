@@ -2,8 +2,8 @@
 import*as G from'./gl.js';import{clamp,lerp,sgn,rnd,pick,damp,dist,TAU,hex,EMA,AL,D,S,sfx,spr,sprR,nf}from'./core.js';import{W,ground,burst,part,fx,shake,stop,slow,shock,light,foe,shot}from'./world.js';import{Boss,wave}from'./boss.js';import{Mid,MIDS,mkMid}from'./mid.js';import{MOVES,ent,box,col,lane}from'./haz.js';
 const WH_=hex('#fff4e0');
 const RED=hex('#ff5040'),GOLD=hex('#ffd84c'),WH=hex('#ffffff'),ROPE=hex('#dcc8a0'),ROPD=hex('#5c4c50');
-class Tri extends Mid{
- step(dt){if(this.st==='stun'||this.dying||this.st==='roar')this.tw=null;super.step(dt)}
+export class Tri extends Mid{
+ step(dt){if(this.st==='stun'||this.dying||this.st==='roar')this.tw=null;if((this.hid||this.air)&&(this.dying||/^(idle|stun|roar|tug)/.test(this.st))){this.hid=0;this.shut=0;this.air=0}super.step(dt)}
  go(s){this.tw=null;super.go(s)}onBreak(){this.tw=null;this.air=0;this.hid=0;this.shut=0;this.y=Math.min(this.y,this.fY)}
  wake(){super.wake();this.y=Math.min(this.y,this.fY)}
  /** 어두운 배경에서도 몸이 읽히게 옅은 빛을 두른다 */
@@ -100,7 +100,7 @@ export class M8 extends Tri{constructor(x,y){super({x,y,hp:7000,ps:360,a:'m8',w:
 MIDS.push(M6,M7,M8);
 /** 어느 구역의 두 번째 싸움터를 이 보스들에게 내준다 */
 /** 싸움이 끝난 뒤에도 그 자리에 남는다. 이야기가 끝나면 하던 일로 돌아간다 */
-const REST={6:['idle','knit',1.6],7:['idle','idle',1.8],8:['stun','stun',2.6]};
-export const stay=(k,x,y,f)=>{const e={t:'stay',a:'m'+k,x,y,f,s:0,done:0,step(dt){this.s+=dt;if(this.done&&k===8&&(this.z=(this.z||0)-dt)<0){this.z=1.5;part(x+f*12,y-62,f*7,-15,1.9,hex('#dce8ff'),0,0,3)}},draw(){const[a,b,T]=REST[k],n=this.done?b:a,N=nf('m'+k,n);spr('m'+k,n,Math.floor(this.s/T*N)%N,x-W.cx,y-W.cy,f<0?1:0,G.WHITE,G.M0)}};W.ents.push(e);W.stay=e;return e};
+export const REST={6:['idle','knit',1.6],7:['idle','idle',1.8],8:['stun','stun',2.6]};
+export const stay=(k,x,y,f)=>{const e={t:'stay',a:TRI[k].key||'m'+k,x,y,f,s:0,done:0,step(dt){this.s+=dt;if(this.done&&k===8&&(this.z=(this.z||0)-dt)<0){this.z=1.5;part(x+f*12,y-62,f*7,-15,1.9,hex('#dce8ff'),0,0,3)}},draw(){const[a,b,T]=REST[k]||['stun','idle',1.8],n=this.done?b:a,N=nf(this.a,n);spr(this.a,n,Math.floor(this.s/T*N)%N,x-W.cx,y-W.cy,f<0?1:0,G.WHITE,G.M0)}};W.ents.push(e);W.stay=e;return e};
 export const TRIO={'1i':[6,M6,5640,640],'2g':[8,M8,4320,640],'3d':[7,M7,5952,640]};
-mkMid.tri=(k,x,y)=>[new({6:M6,7:M7,8:M8}[k])(x,y)];
+export const TRI={6:M6,7:M7,8:M8};mkMid.tri=(k,x,y)=>[new TRI[k](x,y)];

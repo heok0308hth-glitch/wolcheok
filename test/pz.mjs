@@ -1,0 +1,2 @@
+import{open}from'./h.mjs';const g=await open({w:960,h:540});await g.until(()=>GAME.g.mode==='title');await g.ev(()=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);for(const k in GAME.CUT)v.fl[k]=1;g.goto('1c',{fresh:1})});await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05);
+await g.ev(()=>{GAME.g.mode='pause'});await g.shot('/home/claude/w/out/pz1.png');await g.ev(()=>{GAME.g.pLnk=1});await g.shot('/home/claude/w/out/pz2.png');console.log(g.err.filter(e=>!/404/.test(e)).slice(0,2));await g.close()
