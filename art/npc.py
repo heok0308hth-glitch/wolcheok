@@ -103,6 +103,13 @@ if __name__=='__main__':
             elif e: e(q,t)
             return q
         fr=[(n,pose(i/20),30) for i in range(20)]+[(n+'_t',pose(i/12,1),30) for i in range(12)]+[(n+'_r',pose(0),y) for y in(56,80)]
+        if n in('ijang','banjang','chunbae','chunsam'): # 물속에서는 서 있지 않고 떠서 헤엄친다. 버릇은 그대로
+            k_=o.get('leg',17)/17
+            def wt(t,talk=0):
+                q=pose(t,talk);sl={'ijang':.7,'banjang':.9,'chunbae':1,'chunsam':1.25}[n];c=cs(t);s_=sn(t);q.update(py=1.6+1.2*sn(2*t)*sl,lean=q['lean']+5+2*s_,tw=7*s_,fr=((2.6+4.2*c*sl)*k_,(3+2.6*s_*sl)*k_,-40+20*s_),fl=((-1.6-4.2*c*sl)*k_,(3.2-2.6*s_*sl)*k_,-46-20*s_))
+                if not talk: q['hl']=(-4.6-2*cs(2*t),-3.4+2*sn(2*t+.1),-4.6)
+                return q
+            fr+=[(n+'_w',wt(i/24),26) for i in range(24)]+[(n+'_wt',wt(i/16,1),26) for i in range(16)]
         for i,(nm_,q,yw) in enumerate(fr):
             g=raw(person(q,o),120,120,50,96,1/1.12,yw,5);rgb,nm=shade(g);A.add(nm_,rgb,nm,50,96)
             if i==0: v.append(rgb)

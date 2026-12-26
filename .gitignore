@@ -6,6 +6,7 @@ out/
 dist/
 *.so
 *.apk
+!apk/*.apk
 *.keystore
 *.jks
 key.properties

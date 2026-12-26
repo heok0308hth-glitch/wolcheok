@@ -86,9 +86,9 @@ def b4(q,weap=1):
     s.grp();s.cap('suit',J['sR'],J['eR'],2.9,2.3);s.cap('suit',J['eR'],J['hR'],2.3,2.1);s.grp();s.sph('mcl',J['hR'],2.6)
     if weap: s.push(T(*J['hR'])@Rz(J['wa']));s.grp();s.cyl('btl',(0,4,0),1.2,20,.4,pat=9,m2='verm',pp=(3,0,.8));s.grp();s.ply('steel',[(-1.8,24),(1.8,24),(3.2,34),(2.6,46),(0,54),(-2.2,44),(-2.6,33)],.9,r=.3,pat=7,m2=-1,pp=(.2,));s.tor('brass',(0,23,0),2.2,.8,M=Rx(90));s.grp();s.arc('iron',(0,-19,0),4,1.1,2.0,M=Rz(200));s.pop()
     return s
-def b5torso(t=0,rise=0,moon=1,look=0):
+def b5torso(t=0,rise=0,moon=1,look=0,ln=0,pull=0):
     """낚시꾼: 산만 한 우비, 모자 아래는 빈 하늘"""
-    s=Sc();b=sn(t)*2;s.push(T(0,b,0));s.grp();s.cone('giant',(0,-30,0),108,34,78,no=1.0,nf=.05)
+    s=Sc();b=sn(t)*2-pull*9;s.push(T(0,b,0)@T(0,-60,0)@Rz(-ln)@Rx(pull*7)@T(0,60,0));s.grp();s.cone('giant',(0,-30,0),108,34,78,no=1.0,nf=.05)
     for i in range(15): # 자락 주름
         a=(i-7)*.205;x0,z0=math.sin(a),math.cos(a);s.cap('giant',(x0*32,44,z0*26),(x0*112,-108,z0*70),6.5,13+(i%3)*2.2,k=5,no=.8,nf=.07)
     s.grp();s.ply('void',[(-5,50),(5,50),(17,-110),(-9,-110)],6,p=(0,0,44),M=Rx(-15));s.grp();s.cap('lin',(6,50,38),(19,-108,84),2.8,4.2);s.cap('lin',(-6,50,38),(-11,-108,86),2.4,3.2)
@@ -127,6 +127,11 @@ def build():
       spin=[b1(0,.3,.3,0,-4,i*30,op=.5,dn=4+.6*sn(i/6)) for i in R(12)],
       stun=K1((0,-.1,-.1,.4,6,0,0,3,1.2),(2,(0,-.3,-.34,.45,23,0,0,12,.9),'o'))+[b1(0,-.26-.03*sn(i/7),-.3+.03*sn(i/7),.4,20+1.4*sn(i/7),0,0,9.5+1.2*sn(i/7-.1),.85+.1*sn(i/7)) for i in R(7)],
       roar=K1(i0,(2,(0,-.05,-.05,0,6,0,1,5,.2)),(2,(0,1.0,1.0,.3,-14,0,1,-2,1.5),'o'))+sh(roarT,4,.04,1.3),
+      # 힘겨루기: 버티기 / 뒷걸음으로 끌고 가기 / 집게로 바닥을 긁으며 끌려오기 / 들려 나가기
+      tug=[b1(i/12,-.06+.10*sn(2*i/12),.34+.12*sn(2*i/12+.2),.75+.12*sn(2*i/12),5+2.6*sn(i/12)+.7*sn(3*i/12),op=.9+.35*sn(3*i/12),dn=5+1.2*sn(3*i/12)) for i in R(12)],
+      tugh=[b1(i/12,.62+.22*sn(2*i/12),.2+.2*sn(2*i/12+.4),.35,-13+3*cs(2*i/12),op=1.2+.3*sn(3*i/12),dn=-1,mv=1) for i in R(12)],
+      tugd=[b1(i/12,-.30+.05*sn(3*i/12),-.26+.06*sn(3*i/12+.3),1.15+.06*sn(2*i/12),19+2.6*sn(2*i/12),op=.35+.25*sn(3*i/12),dn=9+1.4*sn(3*i/12)) for i in R(12)],
+      tugw=K1((0,-.3,-.3,1.1,21,0,1,10,.3),(3,(0,.4,.5,.9,2,0,1,-6,1.2),'o'),(3,(0,1.1,1.2,.2,-26,24,0,-16,1.5)),(3,(.2,1.2,1.0,.0,-34,60,0,-14,1.5)),(3,(.3,.9,1.2,.2,-22,80,0,-8,1.4))),
       dash=[b1(i/8,.0+.04*sn(i/8),.0-.04*sn(i/8),.9,14+1.4*cs(2*i/8),op=.3,mv=1) for i in R(8)]))
     o['b1']['a']['turn']=[b1(0,.08,.08,0,0)]*2
     # b2(t,sig,lean,slam,gav,puff,st,look)
@@ -135,7 +140,11 @@ def build():
     for k in(1,2,3,4): A2[f'sig{k}']=K2(z0,(1,(.02,k*.2,-3,0,0,0,0,0)),(4,(.1,k,4,0,-.1,0,0,1),'o'))+[b2(.1+i/8,k,2+1.2*sn(i/8),0,-.1,look=1) for i in R(8)]
     A2.update(gavel=K2((0,.5,-7,0,-.32,0,0,0),(1,(0,0,4,0,.7,0,0,0),'i'),(1,(0,0,10,0,1.14,0,0,0),'l'),(1,(0,0,7,0,.98,0,0,0),'o'),(2,(0,0,8,0,1.06,0,0,0)),(5,z0)),
       spit=K2(z0,(3,(0,0,-10,0,0,1.15,0,1),'o'),(1,(.05,0,-9,0,0,1.0,0,1)),(1,(.1,0,14,0,0,-.1,0,0),'l'),(2,(.1,0,8,0,0,.15,0,0)),(4,z0)),
-      stun=[b2(.3+i/8,0,-14+1.4*sn(i/8),0,.9+.03*sn(i/8),.35+.1*sn(i/8),look=-2) for i in R(8)],laugh=[b2(i/10,1+.5*sn(i/10),-5+3*cs(2*i/10),0,-.2+.08*sn(2*i/10),.15*max(0,cs(2*i/10))) for i in R(10)])
+      stun=[b2(.3+i/8,0,-14+1.4*sn(i/8),0,.9+.03*sn(i/8),.35+.1*sn(i/8),look=-2) for i in R(8)],tug=[b2(i/12,.5+.4*sn(2*i/12),8+3*sn(i/12)+sn(3*i/12),0,.35+.12*sn(2*i/12),.22+.14*sn(3*i/12),look=-1) for i in R(12)],
+      tugh=[b2(2*i/12,2.6+.9*sn(2*i/12),-17+4*cs(2*i/12),0,-.45+.15*sn(2*i/12),.05+.1*sn(3*i/12),look=1) for i in R(12)],
+      tugd=[b2(2*i/12,.15+.15*sn(2*i/12),22+3*sn(2*i/12),0,.95+.1*sn(3*i/12),.55+.2*sn(3*i/12),look=-2) for i in R(12)],
+      tugw=K2((0,0,22,0,.9,.4,0,-2),(3,(0,2,-6,0,-.2,1.3,0,1),'o'),(4,(.2,4,-34,0,-.6,1.0,0,1),'o'),(3,(.4,3.4,-26,0,-.4,.6,0,1))),
+      laugh=[b2(i/10,1+.5*sn(i/10),-5+3*cs(2*i/10),0,-.2+.08*sn(2*i/10),.15*max(0,cs(2*i/10))) for i in R(10)])
     o['b2']=dict(W=250,H=216,ox=122,oy=198,yaw=26,a=A2)
     o['tent']=dict(W=110,H=130,ox=54,oy=116,yaw=0,a=dict(up=[tentup(h) for h in(20,44,72,98,118,112)],hold=[tentup(112+2*sn(i/6),5*sn(i/6)) for i in R(6)]))
     G=lambda **k:P(**{**F,**k});V=lambda v:[b4(q) for q in lag(v)]
@@ -149,13 +158,18 @@ def build():
     w0=G(py=-5,lean=-14,tw=-42,hr=(-13,10,4),wa=88,hl=(13,3,-2),cb=4);w1=G(py=-7,px=5,lean=27,tw=36,hr=(17,0,4),wa=-92,hl=(-11,-2,-3),cb=54)
     gd=G(py=-6,lean=-4,hr=(10,5,5),wa=24,hl=(9,-1,3),cb=8)
     st=lambda t:G(py=-15.3+.7*sn(t),lean=27+1.6*sn(t-.1),ht=17+3*sn(t-.2),hr=(8,-12,4),wa=-30,hl=(4,-13,-2),fr=(9,0,0),fl=(-10,0,-60),cb=10+2*sn(t-.3));kn=lambda t:G(py=-16+.4*sn(t),lean=10-1.4*sn(t),ht=5+3*sn(t-.15),hr=(6,-14,4),wa=0,hl=(3,-14,-2),fr=(10,0,0),fl=(-10,0,-60),cb=8+2*sn(t-.2))
+    # 물숨: 등에 매인 줄과 앞의 낚싯줄 사이에서 버틴다
+    tg=lambda t:G(py=-8.4+.6*sn(3*t),px=-1,lean=-17-2.4*sn(t)-.8*sn(3*t),tw=-14,fr=(13,0,12),fl=(-7,0,0),hr=(12,2.6+.6*sn(3*t),4),hl=(11,-.6+.6*sn(3*t),-1),wa=-196+3*sn(3*t),ht=-6+3*sn(t-.2),cb=6+5*sn(t-.2))
+    th=lambda t:P(py=-7+1.6*cs(2*(t-.1)),lean=-30-5*cs(2*t),tw=-24+5*sn(t),fr=(gait(-t,8,4,.6,8)[0]+4,gait(-t,8,4,.6,8)[1],8),fl=(gait(-t+.5,8,4,.6,8)[0]-2,gait(-t+.5,8,4,.6,8)[1],2),hr=(9-2*cs(2*t),6,4),hl=(8-2*cs(2*t),3,-1),wa=-210,ht=-14,cb=-4+6*sn(2*t-.3))
+    td=lambda t:P(py=-9+.7*sn(3*t),px=2,lean=31+3*sn(2*t),tw=16+5*sn(t),fr=(8,0,0),fl=(-13,0,-46),hr=(15,5+1.4*sn(3*t),4),hl=(14,2+1.4*sn(3*t),-2),wa=-150+6*sn(3*t),ht=-12+4*sn(2*t),cb=54+9*sn(2*t-.3))
+    fl_=[P(py=-8,lean=30,fr=(8,0,0),fl=(-12,0,-46),hr=(15,6,4),hl=(14,4,-2),wa=-150,cb=54),P(rot=-14,py=1,lean=4,fr=(3,6,-30),fl=(-7,4,-60),hr=(12,14,4),hl=(8,14,-2),wa=-100,ht=-18,cb=26),P(rot=34,py=1,lean=-22,fr=(12,9,-10),fl=(4,6,-40),hr=(6,16,4),hl=(-10,12,-3),wa=-30,ht=-24,cb=80),P(rot=58,py=0,lean=-26,fr=(13,8,0),fl=(6,10,-30),hr=(-4,16,4),hl=(-14,8,-3),wa=20,ht=-20,cb=100)]
     o['b4']=dict(W=240,H=176,ox=108,oy=136,yaw=30,a=dict(idle=[b4(bi(i/16)) for i in R(16)],run=[b4(br(i/16)) for i in R(16)],tell1=V(keys(mix(I,t1,.25),(3,t1o,'o'),(1,t1))+hold(t1)),tell1c=V(keys(mix(u3,t1,.4),(2,t1o,'o'),(1,t1))+hold(t1,2)),tellU=V(keys(mix(s3,u0,.35),(3,u0,'o'))+hold(u0,2)),tell2=V(keys(mix(I,h0,.25),(3,h0o,'o'),(1,h0))+hold(h0)),
       sl1=V(keys(mix(t1,s1,.55),(1,s1,'l'),(1,s2,'o'),(2,s3,'o'),(2,{**s3,'cb':22}),(7,I))),sl2=V(keys(mix(u0,u1,.55),(1,u1,'l'),(1,u2,'o'),(2,u3,'o'),(2,{**u3,'cb':8}),(7,I))),thr=V(keys(mix(h0,h1,.7),(1,h1,'l'),(2,{**h1,'px':9,'hr':(19,2,4)}),(3,h2),(7,I))),
       leap=V(keys(lp0,(2,lp1,'o'),(4,{**lp1,'cb':36,'lean':16}),(3,lp2,'i'),(2,{**lp2,'cb':84}))),land=V(keys(ld,(1,{**ld,'py':-16}),(3,{**ld,'py':-12,'lean':26}),(6,I))),throw=V(keys(mix(I,w0,.3),(4,w0,'o'),(3,{**w0,'lean':-17,'wa':96}),(1,w1,'l'),(2,{**w1,'lean':31}),(5,I))),
-      spin=[b4(P(rot=-30*i,cb=46+5*sn(i/6),lean=24,py=0,hr=(12,3,4),wa=-80,hl=(9,-5,-2),fr=(7,10,-30),fl=(1,12,-50))) for i in R(12)],guard=V(keys(mix(I,gd,.5),(1,{**gd,'wa':30,'py':-7},'o'),(1,gd))+[{**gd,'lean':-4+1.2*sn(i/8),'cb':8+3*sn(i/8-.2)} for i in R(8)]),stun=V(keys(mix(I,st(0),.4),(2,{**st(0),'py':-17,'ht':26},'i'))+[st(i/10) for i in R(10)]),kneel=V(keys(mix(I,kn(0),.4),(2,kn(0)))+[kn(i/10) for i in R(10)]),turn=[b4(bi(0))]*2))
-    o['b5']=dict(W=290,H=290,ox=145,oy=200,yaw=0,sc=.86,a=dict(idle=[b5torso(i/14) for i in R(14)],wide=[b5torso(.02*i,0,(1.2,1.6,1.95,1.75)[i]) for i in R(4)]+[b5torso(.06+.03*sn(i/4),0,1.8+.12*sn(i/4)) for i in R(4)],hurt=[b5torso(.4,0,.6)],stun=[b5torso(.5+i/8,0,.28+.05*sn(i/8)) for i in R(8)]))
+      spin=[b4(P(rot=-30*i,cb=46+5*sn(i/6),lean=24,py=0,hr=(12,3,4),wa=-80,hl=(9,-5,-2),fr=(7,10,-30),fl=(1,12,-50))) for i in R(12)],guard=V(keys(mix(I,gd,.5),(1,{**gd,'wa':30,'py':-7},'o'),(1,gd))+[{**gd,'lean':-4+1.2*sn(i/8),'cb':8+3*sn(i/8-.2)} for i in R(8)]),stun=V(keys(mix(I,st(0),.4),(2,{**st(0),'py':-17,'ht':26},'i'))+[st(i/10) for i in R(10)]),kneel=V(keys(mix(I,kn(0),.4),(2,kn(0)))+[kn(i/10) for i in R(10)]),turn=[b4(bi(0))]*2,tug=V([tg(i/12) for i in R(12)]),tugh=V([th(i/14) for i in R(14)]),tugd=V([td(i/12) for i in R(12)]),tugw=V(keys(fl_[0],(3,fl_[1],'o'),(4,fl_[2]),(4,fl_[3])))))
+    o['b5']=dict(W=290,H=290,ox=145,oy=200,yaw=0,sc=.86,a=dict(idle=[b5torso(i/14) for i in R(14)],wide=[b5torso(.02*i,0,(1.2,1.6,1.95,1.75)[i]) for i in R(4)]+[b5torso(.06+.03*sn(i/4),0,1.8+.12*sn(i/4)) for i in R(4)],hurt=[b5torso(.4,0,.6)],tug=[b5torso(i/14,0,.62+.12*sn(3*i/14),0,2.4*sn(2*i/14)+.6*sn(5*i/14),.55+.12*sn(3*i/14)) for i in R(14)],tugh=[b5torso(i/14,0,1.5+.25*sn(3*i/14),0,5*sn(2*i/14),-.6+.2*sn(3*i/14)) for i in R(14)],tugd=[b5torso(i/14,0,.34+.08*sn(4*i/14),0,1.6*sn(4*i/14),1.35+.15*sn(3*i/14)) for i in R(14)],stun=[b5torso(.5+i/8,0,.28+.05*sn(i/8)) for i in R(8)]))
     hp=dict(open=(.14,1.0,.2),fist=(1.15,.05,1),point=(0,.05,.9),flat=(.02,.35,.1));bl=lambda a,c,n:[b5hand(*mixT(hp[a],hp[c],i/(n-1))) for i in R(n)]
-    o['hand']=dict(W=170,H=110,ox=66,oy=54,yaw=-14,a=dict(open=[b5hand(.14+.05*sn(i/12),1.0+.12*cs(i/12),.2+.06*sn(i/12-.2)) for i in R(12)],fist=bl('open','fist',8),point=bl('open','point',6),flat=bl('open','flat',6)))
+    o['hand']=dict(W=170,H=110,ox=66,oy=54,yaw=-14,a=dict(open=[b5hand(.14+.05*sn(i/12),1.0+.12*cs(i/12),.2+.06*sn(i/12-.2)) for i in R(12)],fist=bl('open','fist',8),point=bl('open','point',6),flat=bl('open','flat',6),claw=[b5hand(.42+.16*sn(i/10),.75+.1*sn(i/10+.3),.25+.1*sn(i/10)) for i in R(10)]))
     return o
 if __name__=='__main__':
     json.dump({k:round(v,1) for k,v in STR_B.items()},open('out/stride_boss.json','w'));import time;t0=time.time();v=[];only=sys.argv[1:];B=build()

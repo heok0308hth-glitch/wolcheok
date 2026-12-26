@@ -27,8 +27,26 @@ A_('kid_puff','kid',lambda t:still(t,hr=(3.4,2.4,2),hl=(3.4,2.4,-1),ht=4,lean=5,
 A_('mom_wave','mom',lambda t:still(t,hr=(5+2.4*sn(2*t),10,3),ht=-3),12);A_('mom_hang','mom',lambda t:still(t,hr=(5+1.4*sn(t),8+1.2*sn(2*t),3),hl=(5-1.2*sn(t),7.6+sn(2*t),-1),ht=-14,lean=-2),14)
 A_('mom_kneel','mom',lambda t:P(py=-9.5,lean=12+1*sn(t),fr=(6,0,0),fl=(-7,0,-60),hr=(6.6,-1+.5*sn(t),2),hl=(6.4,-2+.5*sn(t),-1),ht=8),12);A_('mom_tie','mom',lambda t:still(t,hr=(3.4+1.6*sn(2*t),-5,3),hl=(3.4-1.6*sn(2*t),-5,0),ht=20,lean=6),12)
 A_('mom_set','mom',lambda t:still(t,hr=(7,-4+.8*sn(t),3),hl=(7,-4+.8*sn(t),-1),ht=12,lean=14),12);A_('mom_sit','mom',lambda t:P(py=-13,px=-3,lean=2+1*sn(t),fr=(9,0,0),fl=(6,0,0),hr=(5,-6,3),hl=(5,-6,-1),ht=4+2*sn(t)),12)
-def swim(t,c=0): k=sn(t);return P(rot=0,py=4,cy=0,lean=66,ht=-40,fr=(-9,6+3.4*k,-60),fl=(-11,7-3.4*k,-64),hr=(8-7*max(0,cs(t)),2+3*sn(t),3),hl=(9-7*max(0,cs(t+.1)),1+3*sn(t+.1),-2))
-A_('mom_swim','mom',swim,14)
+# ── 헤엄 ── 몸을 눕히고(rot) 개구리헤엄: 뻗어 미끄러지기 → 물 젓기 → 웅크리기 → 차기
+_L=dict(fr=(.6,-.6,-82),fl=(-1.2,-.2,-88))
+S_G=P(lean=3,hr=(2.6,12.6,1.8),hl=(1.6,12.8,-1.6),ht=-26,**_L);S_P=P(lean=-2,hr=(8.6,3.2,6.5),hl=(8,3.4,-6.5),ht=-34,**_L);S_R=P(lean=7,hr=(6,-3.4,2.6),hl=(6,-3.6,-1.6),ht=-30,fr=(3.4,8.6,-52),fl=(1,9.6,-60));S_K=P(lean=5,hr=(5,7,2),hl=(4.4,7.4,-1.6),ht=-22,fr=(6,2.6,-34),fl=(-6.6,3,-70))
+_SW=keys(S_G,(4,{**S_G,'cy':.6}),(5,S_P),(4,S_R),(3,S_K,'o'),(4,S_G,'o'))[:-1]
+def stroke(rot): return [{**q,'rot':rot+2.5*sn(i/len(_SW))} for i,q in enumerate(_SW)]
+def tread(t,a=0): # 서서 뜨기
+    return P(py=2+1.2*sn(2*t),lean=7+2.4*sn(t),tw=8*sn(t),hr=(7.4+1.8*cs(2*t),-2.8+1.8*sn(2*t),5),hl=(-5.6-1.8*cs(2*t),-2.6+1.8*sn(2*t+.1),-5),fr=(2.8+4.2*cs(t),3+2.6*sn(t),-40+20*sn(t)),fl=(-1.8-4.2*cs(t),3.2-2.6*sn(t),-46-20*sn(t)),ht=-6+2.4*sn(2*t-.2))
+def swim_old(t,c=0): k=sn(t);return P(rot=0,py=4,cy=0,lean=66,ht=-40,fr=(-9,6+3.4*k,-60),fl=(-11,7-3.4*k,-64),hr=(8-7*max(0,cs(t)),2+3*sn(t),3),hl=(9-7*max(0,cs(t+.1)),1+3*sn(t+.1),-2))
+def AL_(k,who,v,yaw=24): ANI[k]=(who,v,yaw)
+for w in('mom','kid','cs0','sora','chunbae'):
+    AL_(w+'_swim',w,stroke(-74));AL_(w+'_tread',w,[tread(i/20) for i in range(20)])
+AL_('mom_swup','mom',stroke(-34));AL_('mom_swdn','mom',stroke(-124))
+# 손을 뻗어 부르기 · 줄을 당기며 나아가기 · 팽팽한 줄을 붙들고 버티기 · 줄을 끊기
+AL_('mom_reachw','mom',[{**tread(i/16),'hr':(9.4+.8*sn(i/8),6+1.2*sn(i/16),3),'lean':16,'ht':-12} for i in range(16)])
+AL_('mom_ropew','mom',[P(rot=-52+3*sn(2*i/18),lean=2+4*sn(2*i/18),tw=14*sn(i/18),hr=(5+4.6*cs(i/18),7.6+3.2*sn(i/18),2),hl=(5-4.6*cs(i/18),7.6-3.2*sn(i/18),-1),ht=-24,fr=(1.6+2*sn(2*i/18),.8+1.6*cs(2*i/18),-72),fl=(-2.4-2*sn(2*i/18),1-1.6*cs(2*i/18),-80)) for i in range(18)])
+AL_('mom_holdw','mom',[P(rot=16+4*sn(i/14),lean=-8+3*sn(i/14),hr=(10+.6*sn(3*i/14),2+.6*sn(3*i/14),2),hl=(9+.6*sn(3*i/14),0,-1),ht=-6,fr=(9+1.4*sn(i/14),5+1.4*sn(2*i/14),-18),fl=(5-1.4*sn(i/14),3-1.4*sn(2*i/14),-34)) for i in range(14)])
+AL_('mom_cutw','mom',[{**q} for q in keys(P(rot=10,lean=2,hr=(-2,8,4),hl=(9,1,-1),ht=6,fr=(6,4,-24),fl=(2,2,-40)),(4,P(rot=12,lean=-4,hr=(-5,9.6,4),hl=(9,1.4,-1),ht=4,fr=(7,5,-24),fl=(3,3,-40)),'o'),(2,P(rot=-4,lean=18,hr=(10,-2,3),hl=(8,1,-1),ht=14,fr=(4,3,-34),fl=(-3,3,-54)),'o'),(5,P(rot=0,lean=12,hr=(7,-7,3),hl=(5,-4,-2),ht=22,fr=(3,3,-40),fl=(-3,3,-54))))])
+AL_('mom_sinkw','mom',[P(rot=-14+6*sn(i/16),lean=10,hr=(-4+2*sn(i/16),6+1.4*sn(i/16+.2),4),hl=(-7+2*sn(i/16),4+1.4*sn(i/16+.3),-4),ht=16+3*sn(i/16),fr=(2+1.4*sn(i/16+.1),2,-50),fl=(-4+1.4*sn(i/16+.3),3,-64)) for i in range(16)])
+AL_('cs0_clingw','cs0',[P(rot=-20+7*sn(i/14),lean=6,hr=(6.6,6+.5*sn(2*i/14),2),hl=(6.4,4+.5*sn(2*i/14),-1),ht=-16,fr=(-3+2.4*sn(2*i/14),4+2*cs(2*i/14),-60),fl=(-6-2.4*sn(2*i/14),5-2*cs(2*i/14),-70)) for i in range(14)])
+AL_('granny_liftw','granny',[P(rot=-26+7*sn(i/16),cy=1,lean=-6,hr=(8.6,6.4+.8*sn(3*i/16),2),hl=(7.6,4.4+.8*sn(3*i/16),-1),ht=-14,fr=(-2+3*sn(2*i/16),2.4+1.6*cs(2*i/16),-50),fl=(-5-3*sn(2*i/16),3-1.6*cs(2*i/16),-64)) for i in range(16)])
 A_('mom_dive','mom',lambda t:P(py=1-1*t,lean=20+75*t,ht=10,fr=(-3-6*t,3+5*t,-40),fl=(-5-6*t,4+5*t,-50),hr=(6,8,3),hl=(6,7,-1)),6)
 A_('mom_hung','mom',lambda t:P(py=2,lean=-14+5*sn(t),ht=-20,fr=(2+2*sn(t),1,-30),fl=(-3+2*sn(t+.2),2,-36),hr=(-1,-8,3),hl=(-2,-7,-2)),12)
 A_('mom_pull','mom',lambda t:P(px=-2+1.4*sn(t),py=-4,lean=-18-4*sn(t),fr=(7,0,6),fl=(-7,0,0),hr=(8-1.5*sn(t),1,2),hl=(6-1.5*sn(t),0,0),ht=-4),12)
@@ -43,11 +61,11 @@ if __name__=='__main__':
     A=Atlas(2048);v=[]
     for k,(w,ps,yaw) in ANI.items():
         o={**WHO[w]}
-        if k.split('_')[1] in('hang','kneel','tie','set','pull','swim','dive','hung','wave','mop','run'): o['prop']=None
+        if k.split('_')[1] in('hang','kneel','tie','set','pull','swim','dive','hung','wave','mop','run','tread','swup','swdn','liftw','clingw'): o['prop']=None
         for i,q in enumerate(ps):
             s=person(q,o)
             if w=='fish' and k.split('_')[1] in('sit','reel'): roda(s,o,k,q,i/len(ps))
-            if w=='mom' and k.split('_')[1] in('walk','wave','idle','swim','tie','run'): # 등에 멘 테왁
+            if w=='mom' and k.split('_')[1] in('walk','wave','idle','swim','tie','run','tread','swup','swdn','reachw','ropew','holdw','cutw','sinkw'): # 등에 멘 테왁
                 J=body(q,dict(leg=18,tor=13,sh=4,hip=2,arm=6.6,nk=5.4,ank=2.4));u=J['up'];f=np.array([u[1],-u[0],0]);c=J['neck']-u*7-f*6.4;s.grp();s.sph('taew',tuple(c),4.6,pat=2,m2=-60,pp=(3,.5,.5));s.grp();s.cap('rope',c+u*4.6,J['neck']+f*2.4-u*3,.5)
             rgb,nm=shade(raw(s,140,124,60,96,1/1.12,yaw,5));A.add(k,rgb,nm,60,96)
             if i==len(ps)//4: v.append(rgb[20:110,10:120])

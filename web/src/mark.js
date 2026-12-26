@@ -13,9 +13,15 @@ function want(e){const f=S.v.fl;if(e.off||e.gone)return 0;
  if(e.t==='crack'||e.t==='lid')return 2;if(e.t==='bell')return!e.done&&!(e.r>0)?2:0;if(e.t==='gen')return!(e.t_>0)?2:0;
  if(e.t==='valve')return e.t_>0?0:1;return 0}
 const HT={catch:62,rest:34,npc:72,crack:0,bell:26,gen:50,flow:0,lid:12,valve:46,table3:36,frame3:88,door3:76,act3:70};
-export function marks(){if(W.arena||W.B)return;const p=W.P;let far=null;for(const e of W.ents){const k=want(e);if(!k)continue;const wx=e.t==='lid'?e.x+(e.n||6)*8:e.x;const h=e.t==='crack'||e.t==='flow'?(e.n||e.h||5)*16*.5+6:e.t==='act3'?(e.th||62)+8:(HT[e.t]||60);const x=wx-W.cx,y=e.y-W.cy-h;
+/** 장치 앞에 서면 무엇을 하면 되는지 바로 적어 준다 */
+const TG=[];W.tag=(x,y,s)=>TG.push([x,y,s]);
+export function tags(){for(const[x,y,s]of TG){const w=tw(s,'m')+12,X=Math.round(clamp(x-w/2,6,G.VW-w-6)),Yy=Math.round(Math.max(38,y));G.rect(X,Yy,w,15,INK,AL(.86));G.rect(X,Yy+14,w,1,GO);G.rect(Math.round(x)-1,Yy+15,3,2,GO);text(s,X+w/2,Yy+2,HI,'m',1)}TG.length=0}
+const DO={gen:e=>!(e.t_>0)&&'공격 세 번으로 켜기',bell:e=>!e.done&&!(e.r>0)&&'공격이나 낚싯줄로 울리기',crack:()=>'여러 번 공격해 부수기',lid:()=>'위에서 공격해 부수기'};
+function tip(){const p=W.P;if(!p||p.st==='cut')return;for(const e of W.ents){const f=DO[e.t];if(!f||e.gone||e.off)continue;const x=e.t==='lid'?e.x+(e.n||6)*8:e.x;if(Math.abs(p.x-x)>(e.t==='lid'?70:62)||Math.abs(p.y-e.y)>(e.t==='bell'?110:64))continue;const s=f(e);if(s){W.tag(x-W.cx,e.y-W.cy-(e.t==='bell'?46:e.t==='crack'?(e.n||5)*8+30:e.t==='lid'?34:72),s);break}}}
+export function marks(){if(!W.arena&&!W.B)tip();if(W.arena||W.B)return;const p=W.P;let far=null;for(const e of W.ents){const k=want(e);if(!k)continue;const wx=e.t==='lid'?e.x+(e.n||6)*8:e.x;const h=e.t==='crack'||e.t==='flow'?(e.n||e.h||5)*16*.5+6:e.t==='act3'?(e.th||62)+8:(HT[e.t]||60);const x=wx-W.cx,y=e.y-W.cy-h;
   if(x>-6&&x<G.VW+6&&y>-30&&y<G.VH+30){if(e===W.near)continue;if(k===2&&Math.abs(e.x-p.x)>330)continue;bang(x,Math.max(40,y),0,e.x*.013);}
   else if(k===1&&lay(e)){const d=Math.abs(e.x-p.x);if(!far||d<far.d)far={d,x:e.x,y:e.y}}}
+ const gh=W.gh;if(gh&&W.t-gh.t<9&&!(gh.e.t_>0)&&!gh.e.done){const gx=gh.x-W.cx;if(gx<-6||gx>G.VW+6)far={x:gh.x,y:gh.y}}
  if(far){const L=far.x<W.cx+G.VW/2,x=L?14:G.VW-14,y=clamp(far.y-W.cy-40,60,G.VH-110),b=Math.sin(W.rt*6)*2*(L?-1:1);for(let i=0;i<7;i++){const q=L?x+i-3+b:x-i+3+b;G.rect(q-(L?0:1),y-i-1,2,i*2+3,INK)}for(let i=0;i<6;i++){const q=L?x+i-3+b:x-i+3+b;G.rect(q,y-i,1,i*2+1,GO,G.EM)}bang(L?x+13:x-13,y+4,0)}}
 // ── 단추 자리 바꾸기 ──
 const NM={atk:'공격',dash:'대시',jump:'점프',hook:'낚싯줄',s1:'기술 1',s2:'기술 2',heal:'국물'};let sel='dash';

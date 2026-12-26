@@ -1,0 +1,6 @@
+// 보이는 발판은 밟힌다: 모든 맵의 모든 발판 위에 떨어뜨려 서는지 본다
+import{open}from'./h.mjs';const g=await open({w:1170,h:540});await g.until(()=>GAME.g.mode==='title');const ids=await g.ev(()=>Object.keys(GAME.D.lv));let bad=0,n=0;
+for(const id of ids){await g.ev(id=>{const{g,S,newSave}=GAME;const v=S.v=newSave(1);for(const k in GAME.CUT)v.fl[k]=1;g.goto(id,{fresh:1})},id);await g.until(()=>GAME.g.mode==='play'&&GAME.g.fade<.05);
+ const st=await g.ev(()=>{const p=GAME.W.P;return[p.x,p.y]});await g.run(1.2);const en=await g.ev(()=>{const p=GAME.W.P;return[p.x,p.y,p.gr]});if(en[1]-st[1]>40)console.log(id,'시작할 때 낙하',Math.round(en[1]-st[1]),'px'),bad++;
+ const L=await g.ev(()=>GAME.W.sol.map((s,i)=>s.ow?i:-1).filter(i=>i>=0));for(const i of L){const r=await g.ev(i=>{const W=GAME.W,p=W.P,s=W.sol[i];if(!s||s.off)return'꺼짐';W.mobs=[];p.st='free';p.hp=p.hpM;p.dead=0;p.vx=p.vy=0;p.gr=false;p.on=null;p.x=s.x+s.w/2;p.y=s.y-14;for(let k=0;k<26;k++){if(s.dx)p.x=s.x+s.w/2;GAME.g.step(1/60)}return p.on===s||Math.abs(p.y-s.y)<4&&p.gr?1:`x${Math.round(s.x)} y${Math.round(s.y)} 나${Math.round(p.y)} ${p.st}`},i);n++;if(r!==1){bad++;console.log(id,i,r)}}}
+console.log('발판',n,'문제',bad,g.err.filter(e=>!/404/.test(e)).slice(0,3));await g.close()

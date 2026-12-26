@@ -19,7 +19,7 @@ def weapon(s,w,J,q):
     elif w=='harpoon':
         s.box('btl',(0,2,0),(1.1,7,1.1),.4);s.box('btl',(-1.6,-4,0),(1.3,3,.9),.5,M=Rz(28));s.cyl('steel',(.4,12,0),.85,9,.3);s.tor('brass',(-1.7,4.4,0),2.0,.8);s.box('brass',(.2,9.4,0),(1.4,.5,1.4),.2);s.grp()
         if q.get('arrow',1): s.cyl('iron',(.4,23,0),.5,5,.1);s.ply('steel',[(.4,33),(-1.8,26.5),(.4,28),(2.6,26.5)],.6,r=.2)
-    elif w=='rod': rod(s)
+    elif w=='rod': rod(s,q.get('bend',0))
     s.pop()
 def carry(s,rig,nk,u,f):
     a=math.degrees(math.atan2(-u[0],u[1]));s.grp();s.push(T(*(nk-u*5-f*4.6+np.array([0,0,2])))@Rz(a+31)@T(0,-12,0));rod(s);s.pop()
@@ -89,7 +89,27 @@ J2=P(cb=24,cf=16,py=0,lean=3,fr=(4.5,4,0),fl=(-1.5,1,-30),hr=(5,-2,3),hl=(-5,-3,
 J3=P(cb=58,cf=34,cl=14,py=0,lean=-2,fr=(4,2.5,8),fl=(-3.5,3,-20),hr=(4,6,4),hl=(-6,5,-3),eye=1)
 LD=P(cb=40,cf=20,py=-6,lean=22,fr=(5,0,0),fl=(-5,0,0),hr=(6,-8,3),hl=(-5,-6,-2),ht=6)
 DS=P(cb=34,cf=-18,cl=17,py=-4,lean=52,fr=(-8,5,-60),fl=(-13,7,-75),hr=(-9,-3,3),hl=(-8,-5,-2),ht=30,eye=1)
-def tug(t): return P(px=-3+1.2*sn(t),py=-4+.5*cs(t),lean=-22-3*sn(t),fr=(8,0,8),fl=(-7,0,0),hr=(6,2+sn(t),3),hl=(5.5,-1+sn(t),2),wa=-28+7*sn(t),eye=1,mouth=2,ht=-6)
+# ── 힘겨루기 ── 버티기 · 당기기 · 끌려가기 · 낚아채기. 낚싯대는 힘이 실린 만큼 휜다
+def tug(t): # 버티기: 뒤꿈치를 박고 앉듯이 기대며, 잔떨림이 온몸에 온다
+    j=sn(3*t);return P(px=-2+.5*sn(t),py=-5.4+.5*cs(t),lean=-21-1.6*sn(t)-.6*j,tw=-8,fr=(10,0,12),fl=(-5,0,0),hr=(6.6+.3*j,1.4+.5*sn(t),3),hl=(5.8+.3*j,-1.6+.5*sn(t),2),wa=-30+1.6*j+2*sn(t),bend=1.0+.12*j,ht=-3+2*sn(t),cb=4+4*sn(t-.2),cf=24+3*sn(t-.1))
+def tugp(t): # 당기기: 한 발씩 물러나며 몸을 젖히고, 왼손은 쉬지 않고 감는다
+    fr=gait(-t,6.5,3.4,.62,10);fl=gait(-t+.5,6.5,3.4,.62,10);h=cs(2*(t-.1));a=3*t
+    return P(px=-3+.8*h,py=-4.6+1.0*h,lean=-31-6*h,tw=-14+4*sn(t),fr=(fr[0]+3,fr[1],8),fl=(fl[0]-1,fl[1],4),hr=(4.4-1.2*h,5.6+1.6*h,3),hl=(5.4+1.6*cs(a),.6+1.7*sn(a),3),wa=-4+10*h,bend=1.35+.15*h,ht=-12-3*h,cb=-6+6*h,cf=36+7*h)
+def tugs(t): # 끌려가기: 두 발로 바닥을 긁으며 앞으로 쏠린다
+    j=sn(3*t);return P(px=-3+.4*j,py=-7.4+.5*j,lean=-3+2.5*sn(t),tw=10,fr=(14+.5*j,0,20+2*j),fl=(9-.4*j,0,17-2*j),hr=(11.4,3.2+.6*j,3),hl=(10.6,1.0+.6*j,1.6),wa=-74+3*j,bend=.75+.1*j,ht=-10+2*j,cb=46+8*sn(2*t),cf=-6+6*sn(2*t-.2),eye=2)
+def tugw(): # 낚아채기: 깊이 주저앉았다가 온몸을 튕겨 머리 뒤까지 휘두른다
+    a=P(px=1,py=-9.5,lean=20,tw=26,fr=(9,0,0),fl=(-7,0,-30),hr=(9,-5,3),hl=(8,-7,1),wa=-96,bend=1.5,ht=2,cb=10,cf=16);b=P(px=2,py=-10.4,lean=24,tw=30,fr=(9,0,0),fl=(-7,0,-34),hr=(9,-6,3),hl=(8,-8,1),wa=-102,bend=1.6,ht=0,cb=8,cf=18)
+    c=P(px=-1,py=-.4,lean=-18,tw=-6,fr=(8,0,6),fl=(-6,0,-6),hr=(5,10,3),hl=(4,8,1.6),wa=-14,bend=2.0,ht=-16,cb=-10,cf=44);d=P(px=-4,py=-3,lean=-38,tw=-26,fr=(10,0,14),fl=(-6,0,0),hr=(-3,11.6,3),hl=(-1,10,1.6),wa=58,bend=-1.2,ht=-20,cb=-14,cf=56);e_=P(px=-5,py=-5.4,lean=-33,tw=-32,fr=(11,0,12),fl=(-7,0,0),hr=(-6,9.6,3),hl=(-3,8.6,1.6),wa=84,bend=-.5,ht=-14,cb=4,cf=40)
+    f=P(px=-1,py=-2.4,lean=-6,tw=-16,fr=(6,0,0),fl=(-5,0,0),hr=(-3,5,3),hl=(2,-6,0),wa=52,bend=0,ht=-6,cb=16,cf=14);return seq((1,mix(tug(0),a,.5)),(3,a),(3,b),(3,c,'o'),(3,d,'o'),(4,e_),(3,e_),(6,f))
+# ── 물속 ── 바닥을 차는 걸음은 길고 느리고, 뜨면 팔다리로 헤엄친다. 자락은 늘 떠 있다
+def widle(t): return P(py=.2+.9*sn(t),px=.4*sn(t+.1),lean=4-2*sn(t-.1),tw=3*sn(t),hr=(4.6+1.4*sn(t-.1),-6.4+1.6*sn(t-.15),4),hl=(-3.4-1.4*sn(t-.1),-6.8+1.6*sn(t-.2),-4),fr=(3.4,max(0,.5*sn(t)),-3),fl=(-3,max(0,.8*sn(t)),-8),ht=2*sn(t-.25),cb=36+9*sn(t-.3),cf=22-7*sn(t-.35))
+def wrun(t):
+    fr=gait(t,RS_,12,RD,62);fl=gait(t+.5,RS_,12,RD,62);k=cs(t);return P(py=-1.6+2.6*cs(2*(t-.42)),lean=27+3*cs(2*t),tw=16*cs(t-.03),fr=(fr[0]-1,fr[1],fr[2]),fl=(fl[0]-1,fl[1],fl[2]),hr=(2-9*k,-1.5+4.5*sn(t),4),hl=(2+9*k,-1.5-4.5*sn(t),-3),ht=-10,cb=56+10*sn(2*t-.4),cf=16+10*sn(t-.2),cl=16)
+WG=dict(fr=(-1,-1.5,-66),fl=(-3.4,-1,-72));W_G=P(rot=-30,lean=8,hr=(4.5,11.4,2),hl=(3,11.8,-1.4),ht=-14,cb=10,cf=4,cl=17,**WG);W_P=P(rot=-20,py=.6,lean=2,hr=(8,3.4,6),hl=(-6,3.6,-6),ht=-10,cb=18,cf=10,**WG);W_D=P(rot=-8,py=1,lean=-2,hr=(5,-7,5),hl=(-5,-7,-5),ht=-6,cb=30,cf=18,fr=(3,3,-24),fl=(-4,4,-60))
+W_R=P(py=-.4,lean=16,hr=(6,-3,3),hl=(5,-4,-2),ht=0,cb=34,cf=26,fr=(5.4,8,-14),fl=(1,9.6,-50))
+def wtread(t): # 제자리 헤엄: 손은 물을 누르고 다리는 번갈아 젓는다
+    return P(py=.8+1.1*sn(2*t),lean=10+2*sn(t),tw=8*sn(t),hr=(7+1.8*cs(2*t),-2.6+1.7*sn(2*t),5),hl=(-5-1.8*cs(2*t),-2.4+1.7*sn(2*t+.1),-5),fr=(2.6+4*cs(t),2.6+2.4*sn(t),-34+18*sn(t)),fl=(-1.6-4*cs(t),2.8-2.4*sn(t),-40-18*sn(t)),ht=-4+2*sn(2*t-.2),cb=40+8*sn(2*t-.3),cf=26+7*sn(2*t-.4))
+def tug_old(t): return P(px=-3+1.2*sn(t),py=-4+.5*cs(t),lean=-22-3*sn(t),fr=(8,0,8),fl=(-7,0,0),hr=(6,2+sn(t),3),hl=(5.5,-1+sn(t),2),wa=-28+7*sn(t),eye=1,mouth=2,ht=-6)
 def swing(a,b): # a: 줄 기울기, b: 다리 뒤로 처짐
     return P(cb=12+b*30,cf=8-b*14,rot=a,cy=0,lean=-6,py=0,fr=(2-b*7,1+abs(b)*3,-22-b*18),fl=(-3-b*8,3+abs(b)*3,-38-b*18),hr=(2.6,11.6,2),hl=(1.2,9.6,1.5),wa=2,ht=-8)
 def flip(t): return P(cb=40,cf=10,rot=-360*t,py=0,lean=30,fr=(5,8,-30),fl=(3,10,-40),hr=(7,-6,3),hl=(7,-7,-1),ht=14,eye=1)
@@ -105,6 +125,7 @@ def flut(q,n=4,a=5): # 바람 받는 자락
 def base(back):
     B={}
     B['idle']=cyc(idle,16);B['run']=cyc(run,16);B['walk']=cyc(walk,16)
+    B['widle']=cyc(widle,20);B['wrun']=cyc(wrun,16);B['wjump']=[mix(W_R,W_G,.35),W_G,{**W_G,'cb':4}];B['wapex']=[mix(W_G,W_P,.5),W_P,W_D];B['wfall']=cyc(wtread,16);B['wdj']=[W_R,{**W_R,'py':-1.4,'fr':(6,9.4,-10),'fl':(4,10.4,-40)},P(rot=-16,lean=8,hr=(5,8,3),hl=(3,9,-2),ht=-10,cb=16,cf=8,fr=(5,1,-30),fl=(-7,2,-56)),W_G,{**W_G,'cb':3},mix(W_G,W_P,.6)]
     CR=P(cb=20,cf=10,py=-5,lean=16,fr=(4,0,0),fl=(-4,0,-20),hr=(-3,-8,3),hl=(-4,-7,-2));B['jump']=[mix(CR,J1,.55),J1,mix(J1,J2,.4)];B['apex']=[J2,mix(J2,J3,.35),mix(J2,J3,.7)];B['fall']=flut(J3,5,7)
     B['land']=seq((1,LD),(1,{**LD,'py':-7.2,'lean':25}),(2,mix(LD,idle(0),.75)),(1,{**idle(0),'py':.3}));B['stop']=seq((1,mix(run(.92),idle(0),.35)),(1,P(py=-2.6,px=-1,lean=-7,tw=-6,cb=2,cf=26,fr=(7,0,10),fl=(-3.5,0,-8),hr=(4,-8,3),hl=(-2,-8.5,-2),ht=4)),(2,mix(P(py=-1.2,lean=3,cb=14,cf=2),idle(0),.6)),(1,idle(0)))
     SK_=P(py=-5,px=-3,lean=-20,tw=-20,cb=-8,cf=44,fr=(10,0,16),fl=(-2,0,-14),hr=(6,-4,4),hl=(-7,-4,-3),ht=-6);B['skid']=[mix(run(.0),SK_,.6),SK_,{**SK_,'cf':52,'py':-5.6},mix(SK_,run(.9),.35)]
@@ -120,17 +141,23 @@ def base(back):
     B['cast']=seq((1,P(py=-3,lean=-10,hr=(-4,4,4),hl=(5,1,0),fr=(5,0,0),fl=(-5,0,0),eye=2)),(1,P(py=-3,lean=14,hr=(11,1,3),hl=(-4,-5,-1),fr=(7,0,0),fl=(-6,0,-20),mouth=2,eye=2),'o'),(2,P(py=-2,lean=10,hr=(10,0,3),hl=(-3,-6,-1),fr=(6,0,0),fl=(-6,0,-10),eye=2)))
     UP=[P(py=-.5,lean=-6,ht=-24,hr=(1,-9.5,2),hl=(2.5,-9.5,-1),fr=(3,0,0),fl=(-3,0,0)),P(py=-.3,lean=-6,ht=-25,hr=(1,-9.2,2),hl=(2.5,-9.2,-1),fr=(3,0,0),fl=(-3,0,0))];B['up']=[{**mix(UP[0],UP[1],.5+.5*sn(i/8)),'cb':10+2*sn(i/8-.2)} for i in range(8)]
     B['bow']=[P(py=-5.5,lean=30,ht=18,hr=(6,-9,2),hl=(6,-9,-1),fr=(5,0,0),fl=(-6,0,-35),eye=1)];B['bow']=seq((1,idle(0)),(7,B['bow'][0]))
-    N={'land':2,'stop':3,'die':2,'drink':2,'cast':3,'dash':2,'jump':2,'apex':2,'hurt':4,'skid':2,'dj':2}
+    N={'land':2,'stop':3,'die':2,'drink':2,'cast':3,'dash':2,'jump':2,'apex':2,'hurt':4,'skid':2,'dj':2,'wjump':2,'wapex':2,'wdj':2}
     return {k:[(q,None,back) for q in (dense(v,N[k]) if k in N else v)] for k,v in B.items()}
 def rodset():
     B={};B['throw']=seq((1,P(py=-2,lean=-8,hr=(-4,7,3),wa=60,hl=(5,0,0),fr=(5,0,0),fl=(-5,0,0),eye=2)),(1,P(py=-2,lean=12,hr=(9,6,3),wa=-48,hl=(4,-2,0),fr=(6,0,0),fl=(-6,0,-15),eye=2),'o'),(2,P(py=-2,lean=8,hr=(8,5,3),wa=-42,hl=(3,-3,0),fr=(5,0,0),fl=(-5,0,-10))))
     B['throwa']=[{**J2,'hr':(-3,7,3),'wa':60,'eye':2},{**J2,'hr':(8,7,3),'wa':-46,'eye':2},{**J2,'hr':(7,7,3),'wa':-40}]
     B['swing']=[swing(a,b) for a,b in[(x,-x/52) for x in np.linspace(-52,52,21)]]
     ZP=[P(cb=30,cf=-20,py=-1,lean=62,ht=34,fr=(-10,5,-60),fl=(-13,8,-70),hr=(11,6,3),hl=(9,4,1),wa=-78,eye=2)];B['zip']=flut(ZP[0],4,8)
-    B['tug']=cyc(tug,10)
+    B['tug']=cyc(tug,14);B['tugp']=cyc(tugp,16);B['tugs']=cyc(tugs,12);B['tugw']=tugw()
+    # 받아쳤을 때: 낚싯대를 세워 튕겨 낸 뒤 한 바퀴 돌려 거둔다
+    pa=P(py=-4.6,px=-2,lean=-14,tw=-20,fr=(9,0,8),fl=(-7,0,0),hr=(5,7,4),hl=(4,5,1),wa=8,bend=-.9,ht=-8,cb=-4,cf=34);pb=P(py=-3.4,px=1,lean=12,tw=22,fr=(8,0,0),fl=(-6,0,-16),hr=(10,4,4),hl=(-4,-3,-2),wa=-64,bend=.7,cb=30,cf=4);B['parry']=seq((1,pa),(2,{**pa,'lean':-19,'wa':20,'px':-3},'o'),(2,pb,'o'),(2,{**pb,'wa':-84,'lean':14}),(4,mix(pb,idle(0),.7)))
+    # 물고기를 풀어 놓는 세 가지 몸짓: 위로 뿌리기 · 땅에 꽂기 · 팔 벌려 감싸기
+    ua=P(py=-6,lean=22,tw=30,hr=(-4,-7,4),hl=(6,-3,-1),wa=-190,fr=(7,0,0),fl=(-6,0,-20),cb=20,cf=10);ub=P(py=-.6,px=1,lean=-12,tw=-24,hr=(6,11,3),hl=(-7,-2,-2),wa=-22,bend=-1.1,fr=(6,0,0),fl=(-6,0,-20),ht=-16,cb=26,cf=36);B['casu']=seq((1,ua),(2,ub,'o'),(3,{**ub,'wa':-4,'bend':.3}),(3,mix(ub,idle(0),.6)))
+    da=P(py=.4,lean=-14,tw=-16,hr=(-2,11,3),hl=(0,9,1),wa=40,bend=-.8,fr=(5,1,0),fl=(-4,0,-20),ht=-8,cb=30,cf=30);db=P(py=-9,px=2,lean=36,tw=10,hr=(9,-6,3),hl=(8,-7,1),wa=-128,bend=.9,fr=(9,0,0),fl=(-8,0,-40),ht=12,cb=50,cf=6);B['casd']=seq((1,da),(2,db,'i'),(3,{**db,'py':-9.8}),(3,mix(db,idle(0),.55)))
+    oa=P(py=-5,lean=14,hr=(5,-4,3),hl=(5,-5,-1),wa=-20,fr=(5,0,0),fl=(-5,0,0),ht=12,cb=8,cf=8);ob=P(py=-1,lean=-10,hr=(8,6,6),hl=(-8,6,-5),wa=20,bend=-.4,fr=(6,0,0),fl=(-6,0,0),ht=-18,cb=40,cf=44);B['caso']=seq((1,oa),(2,ob,'o'),(4,{**ob,'cb':48}),(3,mix(ob,idle(0),.6)))
     B['set']=seq((1,P(py=-4,lean=22,hr=(8,-1,3),wa=-84,hl=(7,-3,1),fr=(7,0,0),fl=(-6,0,0),eye=2)),(1,P(py=-3,lean=-24,hr=(3,9,3),wa=22,hl=(3,7,2),fr=(7,0,6),fl=(-5,0,0),eye=2,mouth=3),'o'),(2,P(py=-2.5,lean=-18,hr=(2,8,3),wa=30,hl=(2,6,2),fr=(6,0,0),fl=(-5,0,0),eye=2,mouth=2)),(1,P(py=-1,lean=-4,hr=(4,-2,3),wa=-10,hl=(3,-6,0),fr=(4,0,0),fl=(-4,0,0))))
     def sit(t): return P(py=-15.5,px=-3,cb=58,cf=60,lean=-4+sn(t)*1.2,fr=(12,0,0),fl=(9,0,0),hr=(6,-3+.4*sn(t),3),hl=(5,-4+.4*sn(t),1),wa=-52+2*sn(t),ht=-4)
-    B['sit']=cyc(sit,14);return {k:[(q,'rod',None) for q in (dense(v,3 if k!='set' else 2) if k in('throw','throwa','set') else v)] for k,v in B.items()}
+    B['sit']=cyc(sit,14);return {k:[(q,'rod',None) for q in (dense(v,3 if k in('throw','throwa') else 2) if k in('throw','throwa','set','parry','casu','casd','caso') else v)] for k,v in B.items()}
 def knife():
     F=dict(fr=(6,0,0),fl=(-6,0,-10));B={}
     B['a1']=[W1,P(py=-3,lean=12,tw=18,hr=(9,4,4),wa=-55,hl=(-3,-4,-2),eye=2,**F),P(py=-5.6,px=2,lean=27,tw=44,hr=(8,-7,4),wa=-130,hl=(-8,-2,-3),cb=44,cf=0,**F),P(py=-5.8,px=2,lean=28,tw=44,hr=(6,-8,4),wa=-142,hl=(-8,-2,-3),cb=36,cf=2,**F),P(py=-2,lean=8,hr=(4,-7,3),wa=-110,hl=(0,-7,-2),**F)]
@@ -179,7 +206,7 @@ if __name__=='__main__':
             for q,w,b in v:
                 rgb,nm,J=frame(q,w,b);A.add(n,rgb,nm,66,96);view.setdefault(n,[]).append(rgb)
                 # 손/목 위치(줄, 수건을 붙일 자리)
-                M=T(*J['hR'])@Rz(J['wa']);tip=cam(None,(M@np.array([0,27.5,0,1]))[:3],0,0,1,YAW,6);hd=cam(None,J['hR'],0,0,1,YAW,6);nk=cam(None,J['neck']-np.array([3.4,0,0]),0,0,1,YAW,6);META.setdefault(n,[]).append([round(float(z),1) for z in(*hd,*tip,*nk)])
+                M=T(*J['hR'])@Rz(J['wa']);bd=q.get('bend',0);tip=cam(None,(M@np.array([bd*9,36,0,1] if w=='rod' and 'bend' in q else [0,27.5,0,1]))[:3],0,0,1,YAW,6);hd=cam(None,J['hR'],0,0,1,YAW,6);nk=cam(None,J['neck']-np.array([3.4,0,0]),0,0,1,YAW,6);META.setdefault(n,[]).append([round(float(z),1) for z in(*hd,*tip,*nk)])
     for rg in('knife','anchor','harpoon'):
         for yw in(56,80):
             rgb,nm,J=frame({**idle(0),'py':-1.4,'cb':20,'cf':14},None,rg,yaw=yw);A.add('turn_'+rg[0],rgb,nm,66,96);META.setdefault('turn_'+rg[0],[]).append(META['idle_'+rg[0]][0])
