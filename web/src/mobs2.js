@@ -51,4 +51,6 @@ AI.doll=function(dt,p){const[dx,dy,ax]=near(this,p);if(this.st==='idle'){walk(th
  else if(this.st==='tell'){this.tH-=dt;this.vx=damp(this.vx,0,10,dt);if(this.at>.24)this.at=.24;this.glint([this.x-this.face*8,this.y-46]);if(this.s>(this.n?.24:.4)){this.go('slash');this.gl=0;const d=this.k==='dash';this.anim(d?'a3k':this.n%2?'a2k':'a1k',.34);this.at=d?.1:.04;this.vx=this.face*(d?430:210);sfx(d?'dash':'swing1',.7);fx(d?'th_r':this.n%2?'sl_ur':'sl_dr',this.x+this.face*10,this.y-24,{d:.19,f:this.face<0?1:0,m:G.EM,l:[1,.3,.3]})}}
  else if(this.st==='slash'){if(this.k==='dash'&&this.s<.16)this.trl.push({x:this.x,y:this.y,f:this.face,n:this.nm(),i:frAt('hero',this.nm(),this.at,this.ad,0),t:.2});if(!this.b&&this.s<.15&&this.atk({x:this.face>0?this.x-6:this.x-56,y:this.y-46,w:62,h:44}))this.b=1;this.vx=damp(this.vx,0,this.k==='dash'?5:9,dt);if(this.s>.3){if(this.k==='cut'&&++this.n<3&&ax<130){this.face=sgn(dx);this.go('tell');this.tH=.28;this.anim(this.n%2?'a2k':'a1k',2.2)}else if(this.s>.55){this.go('idle');this.untk();this.cd=rnd(.8,1.5)}}}
  else{this.vx=damp(this.vx,0,8,dt);if(this.s>.4){this.go('idle')}}};
-export const mob=(t,x,y,o)=>t==='doll'?new Doll(x,y,o||{}):new Mob(t,x,y,o||{});
+const mk_=(t,x,y,o)=>t==='doll'?new Doll(x,y,o||{}):new Mob(t,x,y,o||{});
+/** 놓는 자리가 벽 속이면 가장 가까운 빈자리로 옮겨 놓는다 */
+export const mob=(t,x,y,o)=>{const m=mk_(t,x,y,o);if(!['hid','rum','sink'].includes(m.st)&&m.emb(m.x,m.y)){const b=m.spot(m.x,m.y);if(b){m.x=m.x0=b[0];m.y=m.y0=b[1]}}return m};

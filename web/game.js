@@ -124,9 +124,9 @@ void main(){ivec2 i=ivec2(u*r);vec4 a=texelFetch(c,i,0);float e=texelFetch(n,i,0
 float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 c=vec2(sun.x/r.x,1.-sun.y/r.y),v=c-u;vec3 a=vec3(0);float w=0.;for(int i=0;i<9;i++){float k=1.-float(i)*.055;a+=texture(s,clamp(u+v*(float(i)*st),0.,1.)).rgb*k;w+=k;}a/=w;
  if(f==1){vec2 q=(u-c)*r;float g=atan(q.x,-q.y);float n=vn(vec2(g*5.+cx*.0012,tm*.07))*.68+vn(vec2(g*13.-cx*.0009,tm*.11+9.))*.32;n=smoothstep(.30,.78,n);float rr=length(q);a*=mix(.42,.10+1.15*n,smoothstep(50.,190.,rr))*smoothstep(8.,46.,rr);}o=vec4(a,1);}`;
-  var FNF = Q + `in vec2 u;out vec4 o;uniform sampler2D s,b,ut,rt;uniform vec3 rc;uniform float tn_;uniform vec2 r,sc,fr;uniform vec4 fade;uniform float ca,vig,sat,bl,flash,zoom,hurt;
+  var FNF = Q + `in vec2 u;out vec4 o;uniform sampler2D s,b,ut,rt;uniform vec3 rc;uniform float tn_;uniform vec2 r,sc,fr;uniform vec4 fade;uniform float ca,vig,sat,bl,flash,zoom,hurt,flip,roll,tm;uniform vec2 wtr;
 vec4 P(sampler2D t,vec2 v){vec2 q=v*r;vec2 f=fract(q),k=sc/r;f=clamp(f*k,0.,.5)+clamp((f-1.)*k+.5,0.,.5);return texture(t,(floor(q)+f)/r);}
-void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.;c=vec3(P(s,v+e).r,P(s,v).g,P(s,v-e).b);}else c=P(s,v).rgb;c+=texture(b,v).rgb*bl;if(rc.r+rc.g>0.){vec3 y=texture(rt,v).rgb*rc;c=c*(1.-.16*clamp(dot(y,vec3(.4)),0.,1.))+y*(1.-c*.45);}if(tn_>0.){float l_=dot(c,vec3(.3,.55,.15));vec3 t=c*mix(vec3(.90,.97,1.10),vec3(1.07,1.01,.92),smoothstep(.12,.78,l_));t=t*(1.+t*.16)/(1.+t*t*.17);c=mix(c,mix(vec3(l_),t,1.09),tn_);}vec2 q=u-.5;float g=dot(c,vec3(.3,.55,.15));c=mix(vec3(g)*vec3(.85,.95,1.08),c,sat);c*=1.-dot(q,q)*vig;c=mix(c,vec3(.55,.03,.08),hurt*smoothstep(.12,.45,dot(q,q)));c=mix(c,vec3(1.,.98,.92),flash);c=mix(c,fade.rgb,fade.a);vec4 w=P(ut,u);o=vec4(c*(1.-w.a)+w.rgb,1);}`;
+void main(){vec2 v=(u-.5)/zoom+.5+fr/r;float out_=0.,un=0.,sf=0.;if(abs(roll)>.0005){vec2 a=(v-.5)*r/(1.+abs(roll)*1.75);float s_=sin(roll),c_=cos(roll);v=vec2(a.x*c_-a.y*s_,a.x*s_+a.y*c_)/r+.5;}if(wtr.y>.01){float wy=(1.-v.y)*r.y,ed=wtr.x+sin(v.x*r.x*.045+tm*2.6)*2.+sin(v.x*r.x*.021-tm*1.7)*2.;un=step(ed,wy)*wtr.y;sf=(1.-smoothstep(.6,2.2,abs(wy-ed)))*wtr.y;v.x+=un*sin(wy*.085+tm*2.4)*1.5/r.x;}if(flip>.001){float k=cos(3.14159*flip);v.y=.5+(v.y-.5)/(abs(k)<.02?.02:k)-.1*flip;if(v.y<0.||v.y>1.)out_=1.;v.y=clamp(v.y,0.,1.);}vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.;c=vec3(P(s,v+e).r,P(s,v).g,P(s,v-e).b);}else c=P(s,v).rgb;c+=texture(b,v).rgb*bl;c=mix(c,vec3(.02,.045,.075),out_);if(un>0.){float ca_=pow(abs(sin(v.x*r.x*.06+tm*.9+sin(v.y*r.y*.07+tm))),14.);c=mix(c,c*vec3(.50,.93,1.06)+vec3(.01,.055,.07)+vec3(.10,.17,.15)*ca_*.5,un*.85);}c+=vec3(.55,.8,.76)*sf;if(rc.r+rc.g>0.){vec3 y=texture(rt,v).rgb*rc;c=c*(1.-.16*clamp(dot(y,vec3(.4)),0.,1.))+y*(1.-c*.45);}if(tn_>0.){float l_=dot(c,vec3(.3,.55,.15));vec3 t=c*mix(vec3(.90,.97,1.10),vec3(1.07,1.01,.92),smoothstep(.12,.78,l_));t=t*(1.+t*.16)/(1.+t*t*.17);c=mix(c,mix(vec3(l_),t,1.09),tn_);}vec2 q=u-.5;float g=dot(c,vec3(.3,.55,.15));c=mix(vec3(g)*vec3(.85,.95,1.08),c,sat);c*=1.-dot(q,q)*vig;c=mix(c,vec3(.55,.03,.08),hurt*smoothstep(.12,.45,dot(q,q)));c=mix(c,vec3(1.,.98,.92),flash);c=mix(c,fade.rgb,fade.a);vec4 w=P(ut,u);o=vec4(c*(1.-w.a)+w.rgb,1);}`;
   function sh(t, s) {
     const a = gl.createShader(t);
     gl.shaderSource(a, s);
@@ -572,6 +572,10 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       gl.uniform1f(u.flash, e.flash || 0);
       gl.uniform1f(u.zoom, e.zoom || 1);
       gl.uniform1f(u.hurt, e.hurt || 0);
+      gl.uniform1f(u.flip, e.flip || 0);
+      gl.uniform1f(u.roll, e.roll || 0);
+      gl.uniform1f(u.tm, (e.tm || 0) % 600);
+      gl.uniform2f(u.wtr, e.wy || 0, e.wa || 0);
     });
   }
 
@@ -1438,8 +1442,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     let c2 = 0;
     for (const m3 of W.mobs) {
       if (m3.dead || m3.inv > 0 || set2?.has(m3)) continue;
-      const bs = m3.boxes ? m3.boxes() : [{ x: m3.x - m3.w, y: m3.y - m3.h, w: m3.w * 2, h: m3.h }];
-      for (const b of bs) if (ov(h3, b)) {
+      const bs2 = m3.boxes ? m3.boxes() : [{ x: m3.x - m3.w, y: m3.y - m3.h, w: m3.w * 2, h: m3.h }];
+      for (const b of bs2) if (ov(h3, b)) {
         set2?.add(m3);
         const hx = clamp(h3.x + h3.w / 2, b.x, b.x + b.w), hy = clamp(h3.y + h3.h / 2, b.y, b.y + b.h);
         if (m3.hurt(h3, hx, hy) !== false) c2++;
@@ -1488,9 +1492,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     js.push(load("tile", `assets/t_${l.th}.png`));
     W.sw = {};
     if (l.k.boss || l.k.mid && l.k.mid !== 4) {
-      const b = l.k.boss ? [null, ["b1"], ["b2", "tent"], ["b3"], ["b4"], ["b5", "hand"]][l.k.boss] : [null, ["m1a", "m1b"], ["m2"], ["m3"], [], ["m5"], ["m6"], ["m7"], ["m8"]][l.k.mid] || [NK[l.k.mid - 9], "fx_" + NK[l.k.mid - 9]];
+      const b = l.k.boss ? [null, ["b1"], ["b2", "tent"], ["b3"], ["b4"], ["b5", "hand", "b1", "b2", "b3", "b4"]][l.k.boss] : [null, ["m1a", "m1b"], ["m2"], ["m3"], [], ["m5"], ["m6"], ["m7"], ["m8"]][l.k.mid] || [NK[l.k.mid - 9], "fx_" + NK[l.k.mid - 9]];
       W.bossTex = b;
-      for (const k of b) js.push(load(k, `assets/${k}.png`), load(k + "_n", `assets/${k}_n.png`));
+      for (const k of b) js.push(load(k, `assets/${k}.png`), ...l.k.boss === 5 && /^b[1-4]$/.test(k) ? [] : [load(k + "_n", `assets/${k}_n.png`)]);
     }
     let d = 0;
     js.forEach((p) => p.then(() => prog2 && prog2(++d / js.length)));
@@ -1554,8 +1558,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       if (off3 > 34) c2.gy = base - 34;
       if (off3 < -74) c2.gy = base + 74;
       ty = c2.gy + clamp(p.vy * 0.06, -10, 34) + (p.look || 0) * 56;
-      const a = p.hk && p.hk.e ? p.hk : p.tgt && p.tgt.e ? p.tgt : null;
-      c2.up = damp(c2.up || 0, a ? clamp(ty - (a.y - 46), 0, 96) : 0, 4.5, dt);
+      const a = p.hk && p.hk.e ? p.hk : p.tgt && p.tgt.e && Math.abs(p.tgt.x - p.x) < 420 && p.y - p.tgt.y < 300 ? p.tgt : null;
+      c2.up = damp(c2.up || 0, a ? clamp(ty - (a.y - 46), 0, B && a.e && a.e.t === "an" ? 20 : 96) : 0, 4.5, dt);
       ty = Math.max(ty - c2.up, p.y - VH * 0.9);
     }
     if (c2.lock) {
@@ -2597,7 +2601,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   };
   var SK = { mack: { n: "\uACE0\uB4F1\uC5B4 \uB5BC", c: 30, d: "\uC5EC\uB35F \uB9C8\uB9AC\uAC00 \uC54C\uC544\uC11C \uCAD3\uC544\uAC00 \uBB38\uB2E4" }, marlin: { n: "\uCCAD\uC0C8\uCE58 \uB3CC\uC9C4", c: 25, d: "\uBB34\uC801\uC73C\uB85C \uAFF0\uB6AB\uACE0 \uC9C0\uB098\uAC04\uB2E4" }, puffer: { n: "\uBCF5\uC5B4\uD0C4", c: 28, d: "\uB358\uC9C4 \uC790\uB9AC\uC5D0\uC11C \uD06C\uAC8C \uD130\uC9C4\uB2E4" }, eel: { n: "\uBC40\uC7A5\uC5B4 \uBC29\uC804", c: 32, d: "\uAC00\uAE4C\uC6B4 \uC801\uB4E4\uC5D0\uAC8C \uBC88\uAC1C\uAC00 \uC774\uC5B4\uC9C4\uB2E4" }, jelly: { n: "\uD574\uD30C\uB9AC \uB9C9", c: 35, d: "4\uCD08 \uB3D9\uC548 \uB450 \uBC88 \uB9C9\uACE0 \uB2FF\uC740 \uC801\uC744 \uC9C0\uC9C4\uB2E4" }, whale: { n: "\uACE0\uB798 \uAF2C\uB9AC", c: 70, d: "\uD654\uBA74\uC744 \uD1B5\uC9F8\uB85C \uB0B4\uB824\uCE5C\uB2E4" } };
   var PK = { worm: { n: "\uAC2F\uC9C0\uB801\uC774", d: "\uC5F0\uD0C0 \uB9C8\uC9C0\uB9C9 \uACF5\uACA9 \uD53C\uD574 +45%" }, barb: { n: "\uD53C \uBB3B\uC740 \uBBF8\uB298", d: "\uB2E4\uC12F \uBC88 \uB9DE\uD790 \uB54C\uB9C8\uB2E4 \uC0C1\uCC98\uAC00 \uD130\uC838 \uCD94\uAC00 \uD53C\uD574" }, oil: { n: "\uBC40\uC7A5\uC5B4 \uAE30\uB984", d: "\uB300\uC2DC\uB85C \uC2A4\uCE5C \uC801\uC744 \uAC10\uC804\uC2DC\uD0A8\uB2E4" }, lead: { n: "\uB0A9\uCD94", d: "\uC790\uC138\uB97C \uBB34\uB108\uB728\uB9AC\uB294 \uD798 +50%" }, glow: { n: "\uC57C\uAD11\uCC0C", d: "\uCC54\uC9C8 \uC5EC\uC720 \uC2DC\uAC04 +45%" }, boot: { n: "\uAC2F\uBC14\uC704 \uC7A5\uD654", d: "\uACF5\uC911 \uB300\uC2DC\uB97C \uD55C \uBC88 \uB354 \uD55C\uB2E4" }, line: { n: "\uAD75\uC740 \uD569\uC0AC", d: "\uB09A\uC2EF\uC904 \uAE38\uC774 +30%, \uB0A0\uC544\uCC28\uAE30 \uD53C\uD574 \uB450 \uBC30" }, salt: { n: "\uC18C\uAE08 \uC8FC\uBA38\uB2C8", d: "\uCC98\uCE58\uD558\uBA74 \uCCB4\uB825 3 \uD68C\uBCF5" }, bone: { n: "\uCCAD\uC5B4 \uAC00\uC2DC", d: "\uCC54\uC9C8\uD558\uBA74 \uAC00\uC2DC \uC5EC\uB35F \uAC1C\uAC00 \uD284\uB2E4" }, urchin: { n: "\uC131\uAC8C \uAECD\uC9C8", d: "\uB9DE\uC73C\uBA74 \uC8FC\uC704\uAC00 \uD130\uC9C4\uB2E4" }, lamp: { n: "\uACE0\uB798 \uAE30\uB984", d: "\uAE30\uC6B4 \uCD5C\uB300\uCE58 +40, \uAE30\uC6B4\uC774 \uC800\uC808\uB85C \uCC2C\uB2E4" }, thread: { n: "\uD574\uD30C\uB9AC \uC2E4", d: "\uACF5\uC911\uC5D0\uC11C \uC8FC\uB294 \uD53C\uD574 +30%" }, tooth: { n: "\uC0C1\uC5B4 \uC774\uBE68", d: "\uCE58\uBA85\uD0C0 \uD655\uB960 +16%" }, inkb: { n: "\uBA39\uBB3C \uC8FC\uBA38\uB2C8", d: "\uB300\uC2DC \uC9C1\uD6C4 1\uCD08 \uC548\uC758 \uCCAB \uACF5\uACA9 \uB450 \uBC30" }, barn: { n: "\uB530\uAC1C\uBE44 \uAC11\uC637", d: "\uBC1B\uB294 \uD53C\uD574 -25%" }, ringc: { n: "\uC0B0\uD638 \uBC18\uC9C0", d: "\uCD5C\uB300 \uCCB4\uB825 +30" }, can: { n: "\uBBF8\uB07C \uAE61\uD1B5", d: "\uC9C4\uC8FC +60%" }, photo: { n: "\uC6D4\uCC99 \uC0AC\uC9C4", d: "\uC6D4\uCC99 \uD53C\uD574 +40%, \uB09A\uC740 \uB4A4 8\uCD08\uAC04 \uACF5\uACA9 +25%" }, dbl: { n: "\uC774\uC911 \uBC14\uB298", d: "\uAE30\uC220\uC774 \uD55C \uBC88 \uB354 \uB098\uAC04\uB2E4 (\uC704\uB825 45%)" }, squid: { n: "\uB9C8\uB978 \uC624\uC9D5\uC5B4", d: "\uCCB4\uB825 40% \uC544\uB798\uC5D0\uC11C \uACF5\uACA9 +45%" }, goggle: { n: "\uBB3C\uC548\uACBD", d: "\uCE58\uBA85\uD0C0\uB97C \uB0B4\uBA74 \uAE30\uC6B4 +7" }, reel: { n: "\uD0DC\uC5FD \uB9B4", d: "\uACF5\uACA9 \uC18D\uB3C4 +18%" } };
-  var DIFF = [{ n: "\uC21C\uD55C\uB9DB", d: "\uC774\uC57C\uAE30\uB97C \uC990\uAE30\uACE0 \uC2F6\uC744 \uB54C", in: 0.6, out: 1.2, tok: 1, par: 0.24 }, { n: "\uB9E4\uC6B4\uB9DB", d: "\uAD8C\uC7A5. \uC678\uC6B0\uBA74 \uC774\uAE34\uB2E4", in: 1, out: 1, tok: 2, par: 0.18 }, { n: "\uBD88\uB9DB", d: "\uC801\uC774 \uD55C\uAEBC\uBC88\uC5D0, \uB354 \uC138\uAC8C \uB364\uBE48\uB2E4", in: 1.45, out: 0.92, tok: 3, par: 0.14 }];
+  var DIFF = [{ n: "\uC21C\uD55C\uB9DB", d: "\uC774\uC57C\uAE30\uB97C \uC990\uAE30\uACE0 \uC2F6\uC744 \uB54C", in: 0.6, out: 1.2, tok: 1, par: 0.24 }, { n: "\uB9E4\uC6B4\uB9DB", d: "\uAD8C\uC7A5. \uC678\uC6B0\uBA74 \uC774\uAE34\uB2E4", in: 1.12, out: 1, tok: 2, par: 0.18 }, { n: "\uBD88\uB9DB", d: "\uC801\uC774 \uD55C\uAEBC\uBC88\uC5D0, \uB354 \uC138\uAC8C \uB364\uBE48\uB2E4", in: 1.6, out: 0.92, tok: 3, par: 0.14 }];
   var RANK = ["", "\uD558\uD488", "\uC911\uD488", "\uC0C1\uD488", "\uD2B9\uC0C1\uD488", "\uD65C\uC5B4"];
 
   // web/src/line.js
@@ -3349,8 +3353,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     thread() {
       for (const m3 of W.mobs) {
         if (m3.dead || m3.st === "pop" || m3.shut || this.th.some((q2) => q2.m === m3 && W.t - q2.t < 0.35)) continue;
-        const bs = m3.boxes ? m3.boxes() : [{ x: m3.x - m3.w, y: m3.y - m3.h, w: m3.w * 2, h: m3.h }];
-        if (!bs.some((b) => ov({ x: this.x - 15, y: this.y - 46, w: 30, h: 46 }, b))) continue;
+        const bs2 = m3.boxes ? m3.boxes() : [{ x: m3.x - m3.w, y: m3.y - m3.h, w: m3.w * 2, h: m3.h }];
+        if (!bs2.some((b) => ov({ x: this.x - 15, y: this.y - 46, w: 30, h: 46 }, b))) continue;
         const q = this.th.find((q2) => q2.m === m3);
         if (q) {
           q.t = W.t;
@@ -3839,7 +3843,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
       const T6 = md === 1 ? { e: 0, ring: 1, m: 2 } : md === 2 ? { m: 0, ring: 1, e: 2 } : !air && near3 ? { m: 0, ring: 1, e: 2 } : { e: 0, ring: 1, m: 2 };
       let b = null, bk = 1e9;
-      const add4 = (x2, y, o2, bias, k) => {
+      const add5 = (x2, y, o2, bias, k) => {
         const d = dist(ox, oy, x2, y);
         if (d > R2 || d < 10) return;
         const a = Math.abs((Math.atan2(y - oy, x2 - ox) - ang + Math.PI * 3) % TAU - Math.PI);
@@ -3854,10 +3858,10 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       for (const e of W.ents) if (e.t === "an" || e.t === "man") {
         if (sn.trv && md !== 2) continue;
         const last2 = e === this.lastA && W.t - (this.lastT || 0) < 0.9;
-        add4(e.x, e.y, { e }, (last2 ? 24e3 : 0) + (e.y > this.y - 8 ? 90 : 0) + (air && this.vx && sgn(e.x - ox) !== sgn(this.vx) ? 50 : 0), "e");
-      } else if (e.isBell && !e.done && !(e.r > 0)) add4(e.x, e.y, { e, ring: 1 }, 0, "ring");
+        add5(e.x, e.y, { e }, (last2 ? 24e3 : 0) + (e.y > this.y - 8 ? 90 : 0) + (air && this.vx && sgn(e.x - ox) !== sgn(this.vx) ? 50 : 0), "e");
+      } else if (e.isBell && !e.done && !(e.r > 0)) add5(e.x, e.y, { e, ring: 1 }, 0, "ring");
       if (this.plc <= 0) {
-        for (const m3 of W.mobs) if (!m3.dead && !m3.out && m3.hookable !== false && !(m3.lkT > W.t) && (ux === 0 || sgn(m3.x - ox) === ux || Math.abs(m3.x - ox) < 24)) add4(m3.hx ? m3.hx() : m3.x, m3.hy ? m3.hy() : m3.y - m3.h * 0.5, { m: m3 }, (m3.tH != null && m3.tH < 0.6 ? -70 : 0) + (m3.fly ? -45 : 0) + (md !== 2 && !air && !(W.arena || W.B) && adrift(m3, this) ? 3e4 : 0), "m");
+        for (const m3 of W.mobs) if (!m3.dead && !m3.out && m3.hookable !== false && !(m3.lkT > W.t) && (ux === 0 || sgn(m3.x - ox) === ux || Math.abs(m3.x - ox) < 24)) add5(m3.hx ? m3.hx() : m3.x, m3.hy ? m3.hy() : m3.y - m3.h * 0.5, { m: m3 }, (m3.tH != null && m3.tH < 0.6 ? -70 : 0) + (m3.fly ? -45 : 0) + (md !== 2 && !air && !(W.arena || W.B) && adrift(m3, this) ? 3e4 : 0), "m");
       }
       if (b) {
         this.tgO = b;
@@ -4962,15 +4966,15 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
     const c2 = U.it[U.sel];
     const mv = (dx, dy) => {
-      let b = -1, bs = 1e9;
+      let b = -1, bs2 = 1e9;
       const cx = c2.x + c2.w / 2, cy = c2.y + c2.h / 2;
       U.it.forEach((q, i) => {
         if (i === U.sel) return;
         const x2 = q.x + q.w / 2 - cx, y = q.y + q.h / 2 - cy, a = x2 * dx + y * dy;
         if (a < 2) return;
         const s = a + Math.abs(x2 * dy) + Math.abs(y * dx) * 2.4 + (dy ? Math.abs(x2) * 1.2 : Math.abs(y) * 1.2);
-        if (s < bs) {
-          bs = s;
+        if (s < bs2) {
+          bs2 = s;
           b = i;
         }
       });
@@ -5767,7 +5771,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
     token() {
       if (this.out || !this.seen(-4)) return false;
-      if (W.tok >= diff().tok + (W.arena && +W.lv.id[0] > 2 ? 1 : 0)) return false;
+      if (W.tok >= diff().tok + (W.arena && +W.lv.id[0] > 2 ? 1 : 0) + (diff().tok > 1 && +W.lv.id[0] > 1 ? 1 : 0)) return false;
       W.tok++;
       this.tk = 1;
       return true;
@@ -6131,6 +6135,15 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         if (this.s > 0.35) this.go("idle");
         return;
       }
+      if (this.lp) {
+        if (this.st === "stun") this.lp = null;
+        else {
+          this.leapOut(dt);
+          return;
+        }
+      }
+      this.boxed(dt);
+      if (this.lp) return;
       if (this.st === "stun") {
         this.vx = damp(this.vx, 0, this.fly ? 4 : 3.4, dt);
         if (this.fly) {
@@ -6214,8 +6227,16 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
     /** 벽이나 땅속에 끼면 가장 가까운 빈자리로 빼낸다. 갈 곳이 없으면 처음 자리로 */
     emb(x2, y) {
-      const w3 = this.w * 0.6;
-      return boxHit(x2 - w3, y - this.h * 0.72, x2 + w3, y - 3);
+      return boxHit(x2 - this.w + 1, y - this.h + 2, x2 + this.w - 1, y - 3);
+    }
+    /** 몸이 통째로 들어가는 가장 가까운 자리. 위쪽을 먼저 본다 */
+    spot(x2, y, R2 = 200) {
+      if (!this.emb(x2, y)) return [x2, y];
+      for (let r5 = 4; r5 <= R2; r5 += 4) for (let a = 0; a < 16; a++) {
+        const q = -Math.PI / 2 + (a & 1 ? 1 : -1) * Math.ceil(a / 2) / 16 * TAU, X6 = x2 + Math.cos(q) * r5, Y6 = y + Math.sin(q) * r5;
+        if (!this.emb(X6, Y6)) return [X6, Y6];
+      }
+      return null;
     }
     free_(dt) {
       if (["pop", "hid", "rum", "sink"].includes(this.st) || !this.emb(this.x, this.y)) {
@@ -6226,29 +6247,76 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
       this.em = (this.em || 0) + dt;
       if (this.em < 0.05) return;
-      if (this.gx !== void 0 && !this.emb(this.gx, this.gy) && Math.hypot(this.gx - this.x, this.gy - this.y) < 60) {
+      if (this.gx !== void 0 && Math.hypot(this.gx - this.x, this.gy - this.y) < 60 && !this.emb(this.gx, this.gy)) {
         this.x = this.gx;
         this.y = this.gy;
       } else {
-        let b = null, bd = 1e9;
-        for (let r5 = 4; r5 <= 120 && !b; r5 += 4) for (let a = 0; a < 16; a++) {
-          const X6 = this.x + Math.cos(a / 16 * TAU) * r5, Y6 = this.y + Math.sin(a / 16 * TAU) * r5;
-          if (!this.emb(X6, Y6) && r5 < bd) {
-            b = [X6, Y6];
-            bd = r5;
-          }
-        }
+        const b = this.spot(this.x, this.y);
         if (b) {
           this.x = b[0];
           this.y = b[1];
         } else if (this.em > 0.6) {
           this.x = this.x0;
           this.y = this.y0;
-        }
+        } else return;
       }
       this.vx *= 0.2;
       this.vy = Math.min(0, this.vy) * 0.2;
       this.em = 0;
+    }
+    /** 좁은 틈이나 구덩이에 빠져 양쪽이 막히면 벽을 타고 훌쩍 넘어 나온다 */
+    boxed(dt) {
+      const P2 = W.P, side = (d) => {
+        for (let q = 4; q <= 188; q += 8) if (boxHit(this.x + d * (this.w + q) - 2, this.y - 22, this.x + d * (this.w + q) + 2, this.y - 6)) return q;
+        return 0;
+      };
+      if (this.fly || !this.gr || this.boss || this.st !== "idle" && this.st !== "run") {
+        return;
+      }
+      if ((this.bxC = (this.bxC || 0) - dt) > 0) return;
+      this.bxC = 0.2;
+      const l = side(-1), r5 = side(1);
+      if (!l || !r5 || l + r5 > 200) {
+        this.bx = 0;
+        return;
+      }
+      this.bx = (this.bx || 0) + 0.2;
+      const nar = l + r5 < 26;
+      if (this.bx < (nar ? 0.6 : 1.4) || !nar && !this.aw) return;
+      const d0 = sgn(P2.x - this.x) || 1;
+      for (const d of [d0, -d0]) {
+        const w3 = d < 0 ? l : r5;
+        for (let u = 1; u <= 11; u++) {
+          const Y6 = Math.floor((this.y - u * TS) / TS) * TS + TS, X6 = this.x + d * (this.w * 2 + w3 + 10);
+          if (Y6 < this.y - 8 && !this.emb(X6, Y6) && boxHit(X6 - this.w * 0.5, Y6, X6 + this.w * 0.5, Y6 + 3) && !boxHit(this.x - this.w + 1, Y6 - this.h - 6, this.x + this.w - 1, this.y - 4)) {
+            if (this.ar && (X6 < this.ar.x + 14 || X6 > this.ar.x + this.ar.w - 14)) continue;
+            this.lp = { x0: this.x, y0: this.y, x1: X6, y1: Y6, t: 0, d: 0.34 + u * 0.03 };
+            this.bx = 0;
+            this.face = d;
+            this.gr = 0;
+            fx("dust", this.x, this.y - 2, { d: 0.35 });
+            sfx("jump", 0.4, 0.9);
+            return;
+          }
+        }
+      }
+      this.bx = 0;
+    }
+    leapOut(dt) {
+      const q = this.lp;
+      q.t += dt;
+      const k = clamp(q.t / q.d, 0, 1), u = 1 - (1 - k) * (1 - k);
+      this.y = lerp(q.y0, q.y1 - 14 * Math.sin(k * Math.PI), Math.min(1, u * 1.25));
+      this.x = lerp(q.x0, q.x1, clamp((k - 0.45) / 0.55, 0, 1));
+      this.vx = this.vy = 0;
+      if (k >= 1) {
+        this.x = q.x1;
+        this.y = q.y1;
+        this.lp = null;
+        this.gr = 1;
+        this.cd = Math.max(this.cd, 0.4);
+        fx("dust", this.x, this.y - 2, { d: 0.35 });
+      }
     }
     rim(c2) {
       const x2 = this.x - W.cx, y = this.y - W.cy + (this.d.oy || 0) * (this.fly ? 1 : 0), n3 = this.nm ? this.nm() : this.key(this.an), a = this.nm ? "hero" : AT(n3), i = frAt(a, n3, this.at, this.ad, this.al);
@@ -7273,7 +7341,18 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       }
     }
   };
-  var mob = (t, x2, y, o2) => t === "doll" ? new Doll(x2, y, o2 || {}) : new Mob(t, x2, y, o2 || {});
+  var mk_ = (t, x2, y, o2) => t === "doll" ? new Doll(x2, y, o2 || {}) : new Mob(t, x2, y, o2 || {});
+  var mob = (t, x2, y, o2) => {
+    const m3 = mk_(t, x2, y, o2);
+    if (!["hid", "rum", "sink"].includes(m3.st) && m3.emb(m3.x, m3.y)) {
+      const b = m3.spot(m3.x, m3.y);
+      if (b) {
+        m3.x = m3.x0 = b[0];
+        m3.y = m3.y0 = b[1];
+      }
+    }
+    return m3;
+  };
 
   // web/src/boss.js
   var C3 = (...a) => a.map((x2) => hex(x2));
@@ -7322,7 +7401,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       return W.P;
     }
     get spd() {
-      return (this.ph > 1 ? 1.14 : 1) * (S.v.diff === 0 ? 0.86 : S.v.diff === 2 ? 1.1 : 1);
+      const d = S.v.diff;
+      return d === 0 ? this.ph > 1 ? 0.98 : 0.86 : (this.ph > 1 ? 1.21 : 1) * (d === 2 ? 1.18 : W.lv.id === "b1" || W.lv.id[0] === "1" ? 1 : 1.07);
     }
     choose(list) {
       const o2 = list.filter(([n3]) => n3 !== this.last && (n3 !== this.last2 || list.length < 4)), t = o2.reduce((a, b) => a + b[1], 0);
@@ -8050,10 +8130,30 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       return o2;
     }
     hy() {
-      return this.y;
+      return this.y + (this.tgA ? Math.sin(this.ang) * 44 : 0);
     }
     hx() {
-      return this.x;
+      return this.x + (this.tgA ? Math.cos(this.ang) * 44 : 0);
+    }
+    /** 몸통은 늘 앞마디에 이어진다: 마디마다 높이만 정하면 가로는 길이에서 나온다. away: 머리에서 꼬리로 뻗는 쪽 */
+    chain(dt, away, hy, k = 9) {
+      let px2 = this.x - Math.cos(this.ang) * 18, py2 = this.y - Math.sin(this.ang) * 18;
+      for (let i = 0; i < this.seg.length; i++) {
+        const s = this.seg[i], L = i ? 40 : 34;
+        const ty = clamp(hy(i), py2 - L * 0.94, py2 + L * 0.94), dy = ty - py2, dx = Math.sqrt(Math.max(1, L * L - dy * dy));
+        const to = Math.atan2(dy, away * dx), th2 = Math.atan2(s.y - py2, s.x - px2);
+        let d = Math.atan2(Math.sin(to - th2), Math.cos(to - th2));
+        if (Math.abs(d) > 2.1) {
+          const up = away > 0 ? 1 : -1;
+          if (Math.sin(th2) < 0.35 || i > 0) d = Math.abs(d) * up;
+        }
+        const q = th2 + d * Math.min(1, (k + i * 0.25) * dt);
+        s.x = px2 + Math.cos(q) * L;
+        s.y = Math.min(this.fY - 17, py2 + Math.sin(q) * L);
+        s.a = Math.atan2(py2 - s.y, px2 - s.x);
+        px2 = s.x;
+        py2 = s.y;
+      }
     }
     mv(vx2, vy2, dt) {
       this.x += vx2 * dt;
@@ -8090,8 +8190,8 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     body(d) {
       if (this.hT && W.t - this.hT < 0.6) return;
       const p = this.P;
-      const bs = [{ x: this.x - 24, y: this.y - 22, w: 48, h: 44 }, ...this.seg.map((s) => ({ x: s.x - 16, y: s.y - 15, w: 32, h: 30 }))];
-      for (const b of bs) if (this.atk(b, d, { parry: b === bs[0] ? 1 : 0 })) {
+      const bs2 = [{ x: this.x - 24, y: this.y - 22, w: 48, h: 44 }, ...this.seg.map((s) => ({ x: s.x - 16, y: s.y - 15, w: 32, h: 30 }))];
+      for (const b of bs2) if (this.atk(b, d, { parry: b === bs2[0] ? 1 : 0 })) {
         this.hT = W.t;
         break;
       }
@@ -8288,29 +8388,58 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.y = Math.min(this.y, this.fY - 60);
     }
     step(dt) {
+      const P2 = W.P;
       if (this.tgA && this.st === "stun") {
         this.base(dt);
-        const f2 = this.tgA === "h" ? 1 : this.tgA === "d" ? 0.55 : 0.8, s = Math.sign(W.P.x - this.x) || 1, t = W.t * (9 + f2 * 7);
-        this.ang = (s > 0 ? 0 : Math.PI) + Math.sin(t) * 0.34 * f2 - (this.tgA === "h" ? s * 0.35 : 0);
-        this.jw = 0.5 + 0.5 * Math.sin(t * 1.7);
-        this.seg.forEach((g2, i) => {
-          const w3 = Math.min(1, i / 3);
-          g2.y = clamp(this.fY - 20 - w3 * (12 + 13 * Math.sin(t * 0.8 - i * 0.9)) * f2, this.fY - 90, this.fY - 17);
-        });
+        const g2 = this.tgA, s = this.sd_ ?? (this.sd_ = Math.sign(P2.x - this.x) || 1), t = W.t * (g2 === "h" ? 16 : g2 === "d" ? 11 : 13), F2 = this.fY;
+        if (g2 === "w") {
+          const k = this.wk = Math.min(1, (this.wk || 0) + dt / 0.62), y0 = F2 - 46;
+          this.ang = damp(this.ang, s > 0 ? -0.85 + 1.7 * k : Math.PI + 0.85 - 1.7 * k, 14, dt);
+          this.jw = 1;
+          this.chain(dt, -s, (i) => {
+            const q = clamp(k * 1.25 - i * 0.05, 0, 1);
+            return Math.min(F2 - 17, this.y + i * 9 - Math.sin(q * Math.PI) * 26);
+          }, 16);
+          return;
+        }
+        this.wk = 0;
+        const Y6 = g2 === "h" ? F2 - 78 : g2 === "d" ? F2 - 40 : F2 - 56, A3 = g2 === "h" ? -0.42 : g2 === "d" ? 0.2 : -0.12;
+        this.y = damp(this.y, Y6 + Math.sin(t) * (g2 === "h" ? 5 : 2.4), 10, dt);
+        const near3 = 62 - Math.abs(P2.x - this.x) + 62;
+        if (near3 > 0) this.x = clamp(this.x - s * Math.min(near3, 150 * dt), this.L - 10, this.R + 10);
+        const to = (s > 0 ? 0 : Math.PI) + s * A3 + Math.sin(t * 0.9) * (g2 === "h" ? 0.2 : 0.07);
+        this.ang = damp(this.ang, to, 12, dt);
+        this.jw = g2 === "h" ? 1 : 0.5 + 0.5 * Math.sin(t * 0.6);
+        const am = g2 === "h" ? 20 : g2 === "d" ? 5 : 10;
+        this.chain(dt, -s, (i) => i === 0 ? this.y + (F2 - this.y) * 0.4 : Math.min(F2 - 17, F2 - 17 - Math.max(0, 3 - i) * 7 - am * Math.min(1, i / 3) * (0.5 + 0.5 * Math.sin(t * 0.75 - i * 0.95))));
         return;
       }
       if (this.st === "stun" || this.dying) {
         this.base(dt);
-        this.vy = (this.vy || 0) + 900 * dt;
-        const y = Math.min(this.fY - 20, this.y + Math.max(60, this.vy) * dt);
-        this.x -= (this.y < this.fY - 22 ? 1 : 0) * 60 * dt * Math.cos(this.ang);
+        if (this.sd_ === void 0 || this.s < dt * 1.5) {
+          this.sd_ = Math.sign(P2.x - this.x) || 1;
+          this.vy = 0;
+        }
+        const s = this.sd_, F2 = this.fY;
+        this.vy = Math.min(620, (this.vy || 0) + 900 * dt);
+        const y = Math.min(F2 - 24, this.y + Math.max(60, this.vy) * dt), land = y >= F2 - 24.5;
+        if (land && !this.ld_ && this.st === "stun") {
+          this.ld_ = 1;
+          shake(0.5, 0, 1);
+          sfx("slam", 0.7);
+          for (let i = 0; i < 6; i++) fx("dust", this.x + rnd(-50, 50), F2 - 3, { d: 0.4 });
+        }
         this.y = y;
-        this.ang = damp(this.ang, this.ang > 1.57 || this.ang < -1.57 ? Math.PI : 0, 4, dt);
-        this.trailp();
-        for (const s of this.seg) s.y = Math.min(this.fY - 17, s.y + 260 * dt);
+        const to = (s > 0 ? 0 : Math.PI) + s * (land ? 0.06 * Math.sin(W.t * 5) : 0.5);
+        let d = to - this.ang;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        this.ang += d * Math.min(1, 7 * dt);
+        this.chain(dt, -s, (i) => land ? F2 - 17 - 3 * Math.max(0, Math.sin(W.t * 4 - i * 0.8)) : this.y + Math.min(0, -(i - 1) * 5) * Math.max(0, 1 - this.s * 1.5), land ? 7 : 11);
         if (this.st === "stun" && this.s > 4.2) this.wake();
         return;
       }
+      this.sd_ = void 0;
+      this.ld_ = 0;
       super.step(dt);
     }
     wake() {
@@ -8720,10 +8849,14 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       this.base(dt);
       this.x = this.cx + Math.sin(W.t * 0.5) * 16;
       if (this.st === "stun") {
-        this.low = damp(this.low, 1, 5, dt);
+        this.low = damp(this.low, this.tgA === "w" ? -0.42 : 1, this.tgA === "w" ? 9 : 5, dt);
         for (const h3 of [this.h1, this.h2]) {
-          h3.y = damp(h3.y, this.fY - 24, 6, dt);
-          if (this.tgA) {
+          h3.y = damp(h3.y, this.tgA === "w" ? this.fY - 128 : this.fY - 24, this.tgA === "w" ? 10 : 6, dt);
+          if (this.tgA === "w") {
+            h3.n = "open";
+            h3.i = 0;
+            h3.x = damp(h3.x, this.cx + h3.s * 176, 8, dt);
+          } else if (this.tgA) {
             h3.n = "claw";
             h3.i = Math.floor(W.t * (this.tgA === "h" ? 16 : 9) + (h3.s > 0 ? 4 : 0)) % 10;
             const d = Math.sign(W.P.x - this.cx) || 1;
@@ -16350,325 +16483,6 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
   });
 
-  // web/src/links.js
-  var P = Player.prototype;
-  var HC2 = ["#ffffff", "#7cf0e0", "#1c98a8"].map((x2) => hex(x2));
-  var GD3 = 1900;
-  var LINKS = [["\uC19F\uAD6C\uCE58\uAE30", "\uB300\uC2DC\uD558\uBA74\uC11C \u2191 + \uBCA0\uAE30", "\uC544\uB798\uC5D0\uC11C \uC704\uB85C \uAC00\uB974\uBA70 \uD568\uAED8 \uB5A0\uC624\uB978\uB2E4"], ["\uB418\uBCA0\uAE30", "\uAFF4 \uC904\uC744 \uCC48 \uC9C1\uD6C4 \uBCA0\uAE30", "\uB4F1 \uB4A4\uB85C \uC9C0\uB098\uAC00\uBA70 \uD55C \uBC88 \uB354 \uAC00\uB978\uB2E4"], ["\uC794\uBB3C\uACB0", "\uB450 \uBC88 \uBCA0\uACE0 \uD55C \uBC15\uC790 \uC26C\uC5C8\uB2E4 \uBCA0\uAE30 (\uB2FB\uC740 \uD55C \uBC88)", "\uC9E7\uAC8C \uB2E4\uC12F \uBC88, \uB9C8\uC9C0\uB9C9\uC740 \uAE4A\uAC8C (\uC791\uC0B4\uC740 \uC81C\uC678)"], ["\uB3C4\uB9C8\uCE58\uAE30", "\uB09A\uC2EF\uC904\uB85C \uB04C\uC5B4\uC628 \uC9C1\uD6C4 \uBCA0\uAE30", "\uBA38\uB9AC \uC704\uC5D0\uC11C \uD1B5\uC9F8\uB85C \uB0B4\uB824\uCC0D\uB294\uB2E4"], ["\uBA54\uCE58\uAE30", "\uACF5\uC911\uC5D0\uC11C \u2193 + \uB09A\uC2EF\uC904", "\uAC00\uAE4C\uC6B4 \uC801\uC744 \uC548\uACE0 \uBC14\uB2E5\uC5D0 \uAF42\uB294\uB2E4"], ["\uBB3C\uB808 \uBCA0\uAE30", "\uB0B4\uB824\uCC0D\uACE0 \uCC29\uC9C0\uD55C \uC9C1\uD6C4 \uBCA0\uAE30", "\uBC14\uB2E5\uC5D0 \uBD99\uC5B4 \uB450 \uBC14\uD034 \uB3C8\uB2E4 (\uC791\uC0B4\uC740 \uC81C\uC678)"], ["\uC1A1\uACF3", "\uBCBD\uC744 \uCC28\uACE0 \uB098\uC628 \uC9C1\uD6C4 \uBCA0\uAE30", "\uC628\uBAB8\uC744 \uB215\uD600 \uB3CC\uBA70 \uAFF0\uB6AB\uB294\uB2E4"]];
-  var T4 = { back: { n: "\uB418\uBCA0\uAE30", d: 0.46 }, chop: { n: "\uB3C4\uB9C8\uCE58\uAE30", d: 0.44 }, whl: { n: "\uBB3C\uB808 \uBCA0\uAE30", d: 0.5 }, rise: { n: "\uC19F\uAD6C\uCE58\uAE30", d: 0.42 }, flur: { n: "\uC794\uBB3C\uACB0", d: 0.74 }, drl: { n: "\uC1A1\uACF3", d: 0.36 }, grb: { n: "\uBA54\uCE58\uAE30", d: 9 } };
-  Object.assign(P, {
-    /** 기술 시작 */
-    tech(k) {
-      const s = RIG[this.rig].s, d = T4[k];
-      if (W.t - (this.lkA || -9) > 2.8) {
-        this.lkN = 0;
-        this.lkS = [];
-      }
-      this.lkA = W.t;
-      const nw = !(this.lkS ?? (this.lkS = [])).includes(k);
-      if (nw) {
-        this.lkS.push(k);
-        this.lkN = (this.lkN || 0) + 1;
-      }
-      this.st = "tech";
-      this.atk = null;
-      this.ab = 0;
-      this.chg = 0;
-      this.chR = 0;
-      this.combo = 0;
-      this.tk = { k, t: 0, n: 0, m: 1 + 0.12 * Math.min(5, this.lkN - 1) };
-      this.set = /* @__PURE__ */ new Set();
-      this.an = "";
-      this.anim(k + s, k === "drl" ? 0.2 : k === "grb" ? 0.42 : d.d, k === "drl" ? 1 : 0);
-      this.link = Math.max(this.link, 1);
-      num(this.x, this.y - 60, this.lkN > 1 ? d.n + " \xB7 " + this.lkN + "\uC5F0\uACC4" : d.n, this.lkN > 2 ? 1 : 3);
-      if (this.lkN > 1) {
-        sfx("perfect", 0.3, 1 + 0.08 * this.lkN);
-        this.en = Math.min(this.enM, this.en + 3 * this.lkN);
-      }
-      const q = this.near(150, 80);
-      if (q && k !== "rise" && k !== "drl" && k !== "grb" && (!I.x || sgn(q.x - this.x) === sgn(I.x))) this.face = sgn(q.x - this.x) || this.face;
-      W.stat.link = (W.stat.link || 0) + 1;
-    },
-    tkHit(b, o2) {
-      const a = this.tk;
-      return hit({ ...b, pos: 10, ky: -60, tag: "melee", col: RIG[this.rig].col, ...o2, kx: (o2.kx || 0) * this.face, dmg: this.dmg(o2.dmg * a.m) }, o2.set || this.set);
-    },
-    tkFx(n3, x2, y, o2) {
-      const A3 = RIG[this.rig].s === "a";
-      fx(n3 + (n3 === "th_" ? "k" : A3 ? "a" : "k"), x2, y, { f: this.face < 0 ? 1 : 0, l: A3 ? [1, 0.6, 0.25] : [0.3, 0.9, 0.8], m: EM, ox: this.x, oy: this.y, ...o2 });
-    },
-    s_tech(dt) {
-      const a = this.tk;
-      if (!a) {
-        this.st = "free";
-        return;
-      }
-      const f2 = this.face, d = T4[a.k].d;
-      a.t += dt;
-      const t = a.t, A3 = RIG[this.rig].s === "a";
-      let end = t >= d;
-      if (a.k === "back") {
-        const go = t > 0.05 && t < 0.17;
-        this.inv = Math.max(this.inv, go ? 0.1 : 0);
-        this.vx = go ? f2 * 780 : damp(this.vx, 0, 15, dt);
-        this.vy = Math.min(this.vy, 40);
-        this.move(dt, { g: this.gr ? GD3 : 200 });
-        if (go) {
-          this.ghost(0.012);
-          this.tkHit({ x: this.x - 28, y: this.y - 50, w: 56, h: 50 }, { dmg: 28, pos: 20, kx: -90, ky: -170, tag: "iai", fin: 1 });
-        }
-        if (!a.n && t > 0.17) {
-          a.n = 1;
-          this.tkFx("th_", this.x - f2 * 44, this.y - 26, { d: 0.28, s: 1.3, f: f2 < 0 ? 0 : 1 });
-          sfx("swing3", 0.9);
-          if (this.set.size) {
-            stop2(0.08);
-            shake(0.4, f2 * 2, 0);
-          }
-        }
-      } else if (a.k === "chop") {
-        this.vx = damp(this.vx, 0, 14, dt);
-        this.move(dt);
-        if (!a.n && t > 0.2) {
-          a.n = 1;
-          const x2 = this.x + f2 * 34;
-          this.tkFx("sl_d", this.x + f2 * 8, this.y - 28, { d: 0.28, s: 1.35 });
-          sfx("swingh", 0.9);
-          sfx("slam", 0.7);
-          this.tkHit({ x: f2 > 0 ? this.x - 6 : this.x - 74, y: this.y - 72, w: 80, h: 74 }, { dmg: 40, pos: 26, kx: 60, ky: -280, tag: "slam", fin: 1, hv: 1 });
-          shock(x2 - W.cx, this.y - 4 - W.cy, 0.45);
-          shake(0.7, 0, 1);
-          stop2(0.06);
-          vib(28);
-          for (let i = 0; i < 7; i++) fx("dust", x2 + rnd(-26, 26), this.y - 2, { d: 0.42, vx: rnd(-90, 90) });
-        }
-      } else if (a.k === "whl") {
-        this.vx = damp(this.vx, (I.x || 0) * 150, 8, dt);
-        this.move(dt);
-        const n3 = Math.floor(t / 0.1);
-        if (n3 !== a.w && n3 < 4) {
-          a.w = n3;
-          this.tkFx("sl_c", this.x, this.y - 16, { d: 0.22, s: 1.15, f: n3 % 2 ? 1 : 0 });
-          sfx(A3 ? "swingh" : "swing2", 0.55, 1 + 0.1 * n3);
-          this.tkHit({ x: this.x - 66, y: this.y - 40, w: 132, h: 40 }, { dmg: n3 === 3 ? 18 : 9, pos: n3 === 3 ? 16 : 6, kx: 0, ky: n3 === 3 ? -230 : -50, fin: n3 === 3 ? 1 : 0, set: /* @__PURE__ */ new Set() });
-          for (const s of [-1, 1]) fx("dust", this.x + s * 34, this.y - 2, { d: 0.32, vx: s * 60 });
-        }
-      } else if (a.k === "rise") {
-        if (t < 0.06) {
-          this.vx = f2 * 200;
-          this.move(dt);
-        } else {
-          if (!a.n) {
-            a.n = 1;
-            this.vy = -455;
-            this.vx = f2 * 96;
-            this.gr = false;
-            this.coy = 0;
-            this.inv = Math.max(this.inv, 0.16);
-            this.dj = 1;
-            this.adash = Math.max(1, this.adash);
-            this.tkFx("sl_v", this.x + f2 * 8, this.y - 30, { d: 0.3, s: 1.35 });
-            sfx(A3 ? "swingh" : "swing3", 0.9);
-            this.tkHit({ x: this.x - 22 + f2 * 20, y: this.y - 86, w: 62, h: 88 }, { dmg: 24, pos: 14, kx: 24, ky: -450, lau: 1 });
-            for (let i = 0; i < 4; i++) fx("dust", this.x + rnd(-14, 14), this.y - 2, { d: 0.36, vx: rnd(-50, 50) });
-          } else if (a.n === 1 && t > 0.17) {
-            a.n = 2;
-            this.tkFx("sl_c", this.x, this.y - 30, { d: 0.24, s: 1 });
-            this.tkHit({ x: this.x - 44, y: this.y - 70, w: 88, h: 70 }, { dmg: 12, pos: 8, kx: 10, ky: -260, set: /* @__PURE__ */ new Set() });
-          }
-          this.ghost(0.02);
-          this.move(dt);
-          if (this.gr && t > 0.2) end = true;
-        }
-      } else if (a.k === "flur") {
-        const n3 = t < 0.41 ? Math.floor(t / 0.082) : t > 0.52 ? 6 : 5;
-        if (n3 < 5 && n3 !== a.w) {
-          a.w = n3;
-          const up = n3 % 2;
-          this.vx = f2 * 110;
-          this.tkFx(n3 === 4 ? "th_" : up ? "sl_u" : "sl_d", this.x + f2 * (10 + n3 * 2), this.y - 26 + rnd(-5, 5), { d: 0.18, s: 0.95 });
-          sfx("swing" + (1 + n3 % 3), 0.5, 1.1 + n3 * 0.06);
-          if (this.tkHit({ x: f2 > 0 ? this.x - 8 : this.x - 62, y: this.y - 50, w: 70, h: 48 }, { dmg: 7, pos: 3, kx: 16, ky: -20, set: /* @__PURE__ */ new Set() })) stop2(0.012);
-        }
-        if (n3 === 6 && !a.n) {
-          a.n = 1;
-          this.vx = f2 * 360;
-          this.tkFx("th_", this.x + f2 * 16, this.y - 25, { d: 0.28, s: 1.45 });
-          sfx("swing3", 1);
-          shake(0.4, f2 * 2, 0);
-          if (this.tkHit({ x: f2 > 0 ? this.x - 8 : this.x - 100, y: this.y - 44, w: 108, h: 34 }, { dmg: 28, pos: 16, kx: 280, ky: -120, fin: 1 })) stop2(0.07);
-        }
-        this.vx = damp(this.vx, 0, a.n ? 7 : 12, dt);
-        this.move(dt);
-      } else if (a.k === "drl") {
-        this.vx = f2 * 590;
-        this.vy = damp(this.vy, 30, 14, dt);
-        this.inv = Math.max(this.inv, 0.05);
-        this.move(dt, { g: 0 });
-        this.ghost(0.014);
-        const n3 = Math.floor(t / 0.09);
-        if (n3 !== a.w) {
-          a.w = n3;
-          this.tkFx("th_", this.x + f2 * 18, this.y - 24, { d: 0.16, s: 0.9 });
-          sfx("swing2", 0.4, 1.2 + n3 * 0.1);
-          this.tkHit({ x: this.x - 26, y: this.y - 46, w: 52, h: 44 }, { dmg: 13, pos: 7, kx: 90, ky: -70, set: /* @__PURE__ */ new Set() });
-        }
-        if (this.wallHit || this.gr && t > 0.1) end = true;
-        if (end) {
-          this.vx *= 0.45;
-          this.vy = Math.min(this.vy, -120);
-        }
-      } else if (a.k === "grb") {
-        const m3 = a.m_;
-        if (!a.done) {
-          if (!m3 || m3.dead) {
-            this.st = "free";
-            this.anim("flip", 0.3);
-            return;
-          }
-          this.inv = Math.max(this.inv, 0.08);
-          if (t < 0.2) {
-            this.vy = -210;
-            this.vx = damp(this.vx, 0, 8, dt);
-            this.move(dt, { g: 0 });
-          } else {
-            this.vy = 680;
-            this.vx = 0;
-            this.move(dt, { g: 0, max: 760 });
-            this.ghost(0.02);
-          }
-          m3.stun(0.3);
-          m3.vx = m3.vy = 0;
-          const X6 = this.x + f2 * 12, Y6 = this.y - 2 + (t < 0.2 ? -10 * Math.sin(t * 15) : 0);
-          if (!boxHit(X6 - m3.w * 0.6, Y6 - m3.h * 0.8, X6 + m3.w * 0.6, Y6 - 3)) {
-            m3.x = X6;
-            m3.y = Y6;
-          }
-          if (this.gr && t > 0.1) {
-            a.done = 1;
-            a.t = 1e-4;
-            this.vx = 0;
-            this.anim("grl" + RIG[this.rig].s, 0.36);
-            sfx("slam", 1);
-            sfx("thud", 0.9);
-            shake(0.9, 0, 1.4);
-            stop2(0.09);
-            vib(40);
-            shock(this.x - W.cx, this.y - W.cy, 0.6);
-            W.cam.z = 1.04;
-            burst(this.x + f2 * 12, this.y - 4, 14, 260, HC2, { k: 3, life: 0.45, dir: -Math.PI / 2, spr: 2.4 });
-            for (let i = 0; i < 10; i++) fx("dust", this.x + rnd(-44, 44), this.y - 2, { d: 0.45, vx: rnd(-120, 120), vy: -20 });
-            this.tkHit({ x: this.x - 66, y: this.y - 46, w: 132, h: 50 }, { dmg: 36, pos: 24, kx: 0, ky: -300, tag: "slam", fin: 1, hv: 1 });
-          } else if (t > 1.1) {
-            this.st = "free";
-            this.anim("fall", 0.4, 1);
-          }
-          return;
-        }
-        this.move(dt);
-        end = t > 0.32 || t > 0.18 && (this.ab > 0 || I.x);
-      }
-      if (this.buf > 0 && this.gr && t > 0.2 && !(a.k === "flur" && !a.n) && !(a.k === "grb" && !a.done)) {
-        this.st = "free";
-        this.jump();
-        this.cT = W.t;
-        return;
-      }
-      const L = { back: 0.24, chop: 0.32, whl: 0.4, rise: 0.3, flur: 0.62, drl: 0.3 }[a.k];
-      if (L && t > L && (this.ab > 0 || I.x && this.gr)) end = true;
-      if (end) {
-        this.st = "free";
-        this.cT = W.t;
-        if (a.k === "rise" || a.k === "drl") this.anim("apex", 0.24);
-      }
-    }
-  });
-  var at0 = P.attack;
-  P.attack = function(fd) {
-    if (this.role || this.th.length || this.ctr > 0 && I.y >= 0) return at0.call(this, fd);
-    const t = W.t, up = I.y < 0, dn = I.y > 0 && !this.gr;
-    if (up && (fd || this.dsT > t)) {
-      this.dsT = 0;
-      return this.tech("rise");
-    }
-    if (this.ykT > t && !up && !dn) {
-      this.ykT = 0;
-      return this.tech("back");
-    }
-    if (this.plT > t && this.gr && !up) {
-      this.plT = 0;
-      return this.tech("chop");
-    }
-    if (this.wjA > t && !this.gr && !up && !dn) {
-      this.wjA = 0;
-      return this.tech("drl");
-    }
-    if (this.dlT > t && this.gr && !up) {
-      this.dlT = 0;
-      return this.tech("whl");
-    }
-    const e = t - this.cT;
-    if (this.gr && !up && this.combo === (RIG[this.rig].s === "a" ? 1 : 2) && e > 0.17 && e < 0.62) return this.tech("flur");
-    return at0.call(this, fd);
-  };
-  var wrap2 = (k, a) => {
-    const o2 = P[k];
-    P[k] = function(...q) {
-      return a.call(this, o2, q);
-    };
-  };
-  wrap2("yank", function(o2, q) {
-    const r5 = o2.apply(this, q);
-    if (r5) this.ykT = W.t + 0.75;
-    return r5;
-  });
-  wrap2("wallJump", function(o2, q) {
-    o2.apply(this, q);
-    this.wjA = W.t + 0.42;
-  });
-  wrap2("s_dash", function(o2, q) {
-    o2.apply(this, q);
-    if (this.st === "free") this.dsT = W.t + 0.12;
-  });
-  wrap2("s_pull", function(o2, q) {
-    const p = this.pl && this.pl.pull;
-    if (p && p.t > 0.5) this.plT = W.t + 0.6;
-    o2.apply(this, q);
-  });
-  wrap2("s_atk", function(o2, q) {
-    const a = this.atk, w3 = a && a.dive && !a.done;
-    o2.apply(this, q);
-    if (w3 && a.done) this.dlT = W.t + 0.55;
-  });
-  wrap2("hook", function(o2, q) {
-    if (!this.gr && I.y > 0 && !this.role && !(W.B && W.B.can) && ["free", "atk", "dash"].includes(this.st) && !(this.gbT > W.t)) {
-      const s = sense(this);
-      if (!s.drop && !s.trv) {
-        let b = null, bd = 74;
-        for (const m3 of W.mobs) {
-          if (m3.dead || m3.boss || m3.heavy || m3.shut || m3.inv > 0 || m3.hookable === false || m3.st === "pop" || m3.st === "wait" || !m3.stun) continue;
-          const d = Math.hypot(m3.x - this.x, m3.y - m3.h / 2 - (this.y - 22));
-          if (d < bd) {
-            bd = d;
-            b = m3;
-          }
-        }
-        if (b && ground(this.x, this.y, 360) !== null) {
-          this.unhook();
-          this.face = sgn(b.x - this.x) || this.face;
-          this.gbT = W.t + 1.4;
-          this.tech("grb");
-          this.tk.m_ = b;
-          sfx("grab", 0.8);
-          sfx("latch", 0.5);
-          return true;
-        }
-      }
-    }
-    return o2.apply(this, q);
-  });
-
   // web/src/dozen.js
   var H2 = hex;
   var PI = Math.PI;
@@ -20542,1819 +20356,1733 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   Object.assign(TRIO, { "1e": [9, N1, 3060, 640, 496], "1c": [10, N22, 5760, 640, 336], "2f": [11, N3, 3028, 596, 352], "2l": [12, N4, 4340, 548, 400], "3e": [13, N5, 4790, 640, 704], "3c": [14, N6, 5424, 640, 416], "4i": [15, N7, 5400, 640, 672], "4k": [16, N8, 4720, 640, 432], "4c": [17, N9, 5568, 640, 496], "5e": [18, NA, 2120, 640, 592], "5j": [19, NB, 4796, 520, 544], "5l": [20, NC, 5770, 640, 336] });
   Object.assign(REST, { 9: ["stun", "idle", 1.4], 10: ["stun", "idle", 2], 11: ["stun", "stun", 2.4], 12: ["stun", "stun", 2.6], 13: ["idle", "glide", 2], 14: ["idle", "idle", 2.2], 15: ["idle", "idle", 1.8], 16: ["stun", "idle", 1.6], 17: ["idle", "idle", 2.2], 18: ["idle", "idle", 1.6], 19: ["idle", "idle", 1.7], 20: ["stun", "stun", 3] });
 
-  // web/src/arenas.js
-  var near2 = (A3, T6) => A3.slice().sort((a, b) => Math.abs(a.x + a.w / 2 - T6[2] - T6[3] / 2) - Math.abs(b.x + b.w / 2 - T6[2] - T6[3] / 2))[0];
-  var K3 = null;
-  var route = () => ORDER.filter((k) => D.lv[k]);
-  var plan = () => {
-    if (K3) return K3;
-    K3 = { keep: /* @__PURE__ */ new Set(), boss: {}, all: 0 };
-    let i = 0, j = 0;
-    for (const id of route()) {
-      const E = D.lv[id].E, A3 = E.filter((e) => e.t === "arena");
-      K3.all += A3.length;
-      const T6 = TRIO[id], b = T6 && near2(A3, T6);
-      if (b) K3.boss[id] = b;
-      const L = A3.filter((e) => e !== b), own2 = T6 || E.some((e) => e.t === "mid");
-      if (!L.length) continue;
-      if (own2) {
-        if (j++ % 2 === 0) K3.keep.add(id + ":" + E.indexOf(L[0]));
-      } else {
-        const n3 = i % 2 ? 1 : Math.min(2, L.length);
-        for (let q = 0; q < n3; q++) K3.keep.add(id + ":" + E.indexOf(n3 === 1 ? L[i % 4 === 1 ? 0 : L.length - 1] : L[q]));
-        i++;
-      }
-    }
-    return K3;
-  };
-  var waves = (w3) => w3.length > 2 ? [w3[0], w3[w3.length - 1]] : w3;
-
-  // web/src/more.js
+  // web/src/uniq.js
   var [Bro5, M24, M35, M45, M54] = MIDS;
-  var WH12 = hex("#ffffff");
-  var GOLD6 = hex("#ffd84c");
-  for (const C5 of [B1, B2, B4, B5, Bro5, M24, M35, M54]) for (const k in MOVES) if (!(k in C5.prototype)) C5.prototype[k] = MOVES[k];
-  var add3 = (C5, L, P2) => {
-    C5.prototype.X = [...(C5.prototype.X || []).map(([n3, w3, h3]) => [n3, w3, Math.max(h3, 0.95)]), ...L];
-    Object.assign(C5.prototype, P2);
+  var [N12, N23, N32, N42, N52, N62, N72, N82, N92, NA2, NB2, NC2] = NS;
+  var RED6 = hex("#ff5040");
+  var zapP = (b, d, o2) => b.atk({ x: W.P.x - 9, y: W.P.y - 46, w: 18, h: 46 }, d, { parry: 0, ...o2 });
+  var act = (p) => !p.dead && !["cut", "tug", "bound"].includes(p.st);
+  var swap2 = (C5, drop2, add5, P2) => {
+    const Q3 = C5.prototype;
+    Q3.DROP = [...Q3.DROP || [], ...drop2];
+    Q3.X = [...(Q3.X || []).filter((q) => !drop2.includes(q[0])), ...add5.map(([n3, w3]) => [n3, w3, 2])];
+    Object.assign(Q3, P2 || {});
   };
-  var disc2 = (x2, y, r5, c2, m3) => {
-    for (let j = -Math.ceil(r5); j <= r5; j += 2) {
-      const z5 = Math.sqrt(Math.max(0, r5 * r5 - j * j));
-      if (z5 > 0.5) rect(Math.round(x2 - z5), Math.round(y + j), Math.round(z5 * 2), 2, c2, m3);
-    }
+  var c0 = Boss.prototype.choose;
+  Boss.prototype.choose = function(l) {
+    const D2 = this.DROP;
+    if (!D2) return c0.call(this, l);
+    if (this.X && this.X.some((q) => D2.includes(q[0]))) Object.getPrototypeOf(this).X = this.X.filter((q) => !D2.includes(q[0]));
+    const o2 = l.filter(([n3]) => !D2.includes(n3));
+    return c0.call(this, o2.length ? o2 : (this.X || l).map(([n3, w3]) => [n3, w3]));
   };
-  var slide = (b, dt) => {
-    b.x = clamp(b.x + (b.vx || 0) * dt, b.L + 40, b.R - 40);
+  var plate = (x2, y, w3, h3) => {
+    rect(x2 - 1, y - 1, w3 + 2, h3 + 2, hex("#c89850"), EM);
+    rect(x2, y, w3, h3, INK5, EM);
   };
-  var beat2 = (b, n3, t0, gap, f2, tail = 0.8) => {
-    b.k ?? (b.k = 0);
-    if (!b.q) {
-      b.q = 1;
-      b.k = 0;
-      b.vx = 0;
-    }
-    if (b.k < n3 && b.s > t0 + b.k * gap / b.spd) f2(b.k++);
-    return b.k >= n3 && b.s > t0 + n3 * gap / b.spd + tail;
+  var hero = (x2, y, c2, m3, f2, p = W.P) => {
+    const n3 = p.nm ? p.nm() : p.name();
+    if (nf("hero", n3)) spr("hero", n3, 0, x2, y, f2 < 0 ? 1 : 0, c2, m3);
   };
-  add3(B1, [["snap", 3, 0.99], ["search", 3, 0.99], ["shell", 2.8, 0.99], ["shard", 2.6, 0.99]], {
-    p_snap(dt) {
-      const L = [{ T: 0.5, tell: "tellR", an: "slamR", ad: 0.44, box: [8, -72, 112, 0], dmg: 13, rec: 0.2, sfx: "slam", on: () => shake(0.4, 0, 1) }, { T: 0.28, tell: "tellR", an: "slamR", ad: 0.44, box: [8, -72, 112, 0], dmg: 13, dash: 260, rec: 0.2, sfx: "slam", on: () => shake(0.4, 0, 1) }, { T: 0.68, tell: "tellB", an: "slamB", ad: 0.62, box: [-10, -82, 130, 0], dmg: 20, red: 1, dash: 180, rec: 0.8, sfx: "slam", on: () => {
-        shake(0.9, 0, 1);
-        shock(this.x + this.face * 60 - W.cx, this.y - W.cy, 0.6);
-        wave(this.x + this.face * 70, this.fY, this.face, { v: 270 });
-      } }];
-      this.chain(dt, L, 0.55);
-      slide(this, dt);
-    },
-    /** 탐조등: 빛 기둥이 발걸음을 뒤쫓는다 */
-    p_search(dt, p) {
-      const n3 = this.ph > 1 ? 9 : 6;
-      if (!this.q) {
-        this.anim("roar", 0.9);
-        sfx("charge", 0.7, 0.8);
-      }
-      const b = this;
-      if (beat2(this, n3, 0.45, 0.3, (k) => {
-        const x2 = clamp(p.x + p.vx * (k % 3 === 2 ? 0.5 : 0.12), this.L + 16, this.R - 16);
-        sfx("ui", 0.4, 0.7);
-        col2(this, x2, 0.66, { w: 20, h: 210, dmg: 14, sfx: "beam", vol: 0.25, sh: 0.12, life: 0.36, l: [1, 0.95, 0.7], pic(X6, Y6, w3, h3, q) {
-          for (let i = 0; i < h3; i += 5) {
-            const e = w3 * (1.25 - 0.75 * i / h3);
-            rect(X6 - e, Y6 - i - 5, e * 2, 5, hex("#fff0b8"), EMA(0.55 * q));
-            rect(X6 - e * 0.45, Y6 - i - 5, e * 0.9, 5, WH12, EMA(0.8 * q));
-          }
-          const [lx, ly] = b.lamp();
-          line(lx - W.cx, ly - W.cy, X6, Y6 - h3, hex("#ffe8a0"), EMA(0.5 * q), 3);
-        } });
-      })) this.end(0.5);
-    },
-    /** 소라 굴리기 */
-    p_shell(dt, p) {
-      const n3 = this.ph > 1 ? 5 : 3;
-      if (!this.q) {
-        this.anim("tellB", 0.6);
-        this.face = sgn(p.x - this.x);
-      }
-      if (beat2(this, n3, 0.4, 0.62, (k) => {
-        const d = k % 2 ? -this.face : this.face;
-        if (k % 2 === 0) this.anim("slamB", 0.5);
-        sfx("thud", 0.7);
-        lane2(this, this.fY - 17, 32, d, 0.62, 330 + k * 20, { w: 34, dmg: 14, sfx: "slam", vol: 0.4, l: [1, 0.8, 0.5], pic(X6, Y6, d2, u) {
-          const a = u * 9 * d2;
-          for (let r5 = 16; r5 > 1; r5 -= 3) {
-            const c2 = ["#5a1a0c", "#a8401c", "#f08c30", "#ffd070", "#fff0b8", "#ffffff"][5 - Math.floor(r5 / 3)] || "#ffffff";
-            for (let y = -r5; y <= r5; y += 2) {
-              const w3 = Math.sqrt(r5 * r5 - y * y);
-              rect(X6 + Math.cos(a) * (16 - r5) * 0.4 - w3, Y6 + Math.sin(a) * (16 - r5) * 0.4 + y, w3 * 2, 2, hex(c2));
-            }
-          }
-          for (let i = 0; i < 4; i++) {
-            const q = a + i * 1.57;
-            rect(X6 + Math.cos(q) * 17 - 2, Y6 + Math.sin(q) * 17 - 2, 4, 4, hex("#fff0b8"));
-          }
-        } });
-      }, 1)) this.end(0.4);
-    },
-    /** 깨진 등갓: 등에서 유리 조각이 솟구쳤다가 쏟아진다 */
-    p_shard(dt, p) {
-      const T6 = 0.6 / this.spd;
-      if (!this.q) {
-        this.q = 1;
-        this.anim("roar", 0.8);
-        sfx("snap", 0.8);
-      }
-      if (this.q === 1 && this.s > T6) {
-        this.q = 2;
-        this.s = 0;
-        const [x2, y] = this.lamp(), n3 = this.ph > 1 ? 13 : 9;
-        sfx("break", 0.6, 1.3);
-        shake(0.5);
-        for (let i = 0; i < n3; i++) {
-          const t = 1.2 + i % 3 * 0.18, tx = lerp(this.L + 20, this.R - 20, (i + 0.5) / n3) + rnd(-14, 14), g2 = 620;
-          shot({ x: x2, y, vx: (tx - x2) / t, vy: -g2 * t / 2 + (this.fY - y) / t, g: g2, r: 7, dmg: this.dm(12), src: this, parry: 1, end: (q) => fx("dust", q.x, q.y, { d: 0.3 }) });
-        }
-      }
-      if (this.q === 2 && this.s > 1.7) this.end(0.4);
-    }
-  });
-  var coins = (X6, Y6, w3, h3, q) => {
-    const D_ = hex("#4a2608"), M = hex("#b87420"), H4 = hex("#f4bc48"), T6 = hex("#fff0a0"), n3 = Math.floor(h3 / 7);
-    for (let i = 0; i < n3; i++) {
-      const s = Math.round(Math.sin(i * 2.3 + X6 * 0.1) * 2.4), y2 = Y6 - i * 7 - 7, z5 = w3 - 1 - (i * 7 + 3) % 4;
-      rect(X6 - z5 + s, y2, z5 * 2, 7, D_, AL(q));
-      rect(X6 - z5 + 1 + s, y2 + 1, z5 * 2 - 2, 5, M, AL(q));
-      rect(X6 - z5 + 1 + s, y2 + 1, z5 * 1.2, 3, H4, AL(q));
-      rect(X6 - z5 + 3 + s, y2 + 1, 4, 1, T6, EMA(q));
-      for (let e = 0; e < 3; e++) rect(X6 - z5 * 0.5 + e * z5 * 0.5 + s, y2 + 3, 1, 3, D_, AL(q * 0.6));
-    }
-    const y = Y6 - n3 * 7 - 4;
-    rect(X6 - w3 + 3, y, w3 * 2 - 6, 4, M, AL(q));
-    rect(X6 - w3 + 5, y, w3 * 2 - 10, 2, T6, EMA(q));
-  };
-  add3(B2, [["row", 3, 0.99], ["tower", 3, 0.99], ["inkw", 2.8, 0.99], ["auct", 3, 0.99]], {
-    /** 다리 행진: 한쪽 끝에서 다른 끝까지 줄지어 솟는다. 네 칸마다 틈이 있다 */
-    p_row(dt, p) {
-      const n3 = 15, w3 = (this.R - this.L) / n3;
-      if (!this.q) {
-        this.d0 = p.x > (this.L + this.R) / 2 ? -1 : 1;
-        this.anim("sig3", 0.6);
-        sfx("bell", 0.6, 0.8);
-        this.of = Math.floor(rnd(5));
-      }
-      if (beat2(this, n3, 0.4, 0.13, (k) => {
-        if ((k + this.of) % 5 > 2 && (k + this.of) % 5 < 5 && (k + this.of) % 5 !== 2) {
-          if ((k + this.of) % 5 === 4) return;
-        }
-        const i = this.d0 > 0 ? k : n3 - 1 - k;
-        if ((k + this.of) % 5 < 3) tent(this.L + w3 * (i + 0.5), this.fY, 0.62, 15);
-      }, 1)) {
-        if (this.ph > 1 && !this.rr_) {
-          this.rr_ = 1;
-          this.q = 0;
-          this.s = 0;
-          this.k = 0;
-        } else this.end(0.4);
-      }
-    },
-    /** 동전 탑: 홀수 자리, 짝수 자리 */
-    p_tower(dt) {
-      const n3 = 10, w3 = (this.R - this.L) / n3, R2 = this.ph > 1 ? 4 : 3;
-      if (!this.q) {
-        this.of = Math.random() < 0.5 ? 1 : 0;
-      }
-      if (beat2(this, R2, 0.35, 0.95, (k) => {
-        this.anim("sig" + (k % 4 + 1), 0.5);
-        sfx("coin", 0.8, 0.7 + k * 0.1);
-        for (let i = 0; i < n3; i++) if ((i + k + this.of) % 2 === 0) col2(this, this.L + w3 * (i + 0.5), 0.72, { w: w3 / 2 - 6, h: 112, dmg: 15, sfx: "coin", vol: 0.12, sh: 0.06, life: 0.46, pic: coins });
-      }, 0.8)) this.end(0.4);
-    },
-    /** 먹물 파도 */
-    p_inkw(dt, p) {
-      const n3 = this.ph > 1 ? 5 : 3;
-      if (!this.q) {
-        this.anim("spit", 0.9);
-        sfx("inflate", 0.6, 0.8);
-        this.face = sgn(p.x - this.x) || 1;
-      }
-      if (beat2(this, n3, 0.4, 0.66, (k) => {
-        const hi2 = [22, 60, 22, 100, 40][k];
-        lane2(this, this.fY - hi2, 34, k % 2 ? -this.face : this.face, 0.64, 520, { w: 56, dmg: 14, sfx: "splash", l: [0.7, 0.5, 1], pic(X6, Y6, d, u) {
-          const A3 = hex("#120820"), B = hex("#3a1c58"), C5 = hex("#7c4aa0");
-          for (const [c2, k2, o2] of [[A3, 1, 0], [B, 0.78, -1.5], [C5, 0.32, -5]]) for (let i = 9; i >= 0; i--) {
-            const r5 = (17 - i * 1.5) * k2 * (1 + 0.1 * Math.sin(u * 20 + i * 1.7)), x2 = X6 - d * i * 9, y = Y6 + Math.sin(u * 14 - i * 0.8) * (1 + i * 0.6) + o2;
-            disc2(x2, y, r5, c2, AL(i > 6 ? 0.7 : 1));
-          }
-          for (let i = 0; i < 5; i++) {
-            const w3 = (u * 3 + i * 0.21) % 1;
-            disc2(X6 - d * (20 + w3 * 70), Y6 + 8 + w3 * 14 - i * 4, 3 * (1 - w3) + 1, B);
-          }
-          disc2(X6 + d * 7, Y6 - 3, 3.4, hex("#ffd868"), EM);
-          rect(X6 + d * 7, Y6 - 5, 2, 5, A3);
-        } });
-      }, 0.9)) this.end(0.4);
-    },
-    p_auct(dt) {
-      const S3 = () => {
-        sfx("gavel", 1);
-        shake(0.5, 0, 1);
-      };
-      this.chain(dt, [{ T: 0.5, tell: "sig1", an: "gavel", box: [0, -86, 94, 0], dmg: 13, rec: 0.18, sfx: "swingh", on: () => {
-        S3();
-        W.cb.pop(this.x + this.face * 60, this.y - 50, "\uD558\uB098!");
-      } }, { T: 0.32, tell: "sig2", an: "gavel", box: [0, -86, 94, 0], dmg: 13, rec: 0.18, sfx: "swingh", on: () => {
-        S3();
-        W.cb.pop(this.x + this.face * 60, this.y - 50, "\uB458!");
-      } }, { T: 0.74, tell: "sig3", an: "gavel", box: [-20, -92, 116, 0], dmg: 20, red: 1, rec: 0.8, sfx: "swingh", on: () => {
-        S3();
-        sfx("slam", 0.9);
-        W.cb.pop(this.x + this.face * 60, this.y - 50, "\uB099\uCC30!");
-        wave(this.x + this.face * 70, this.fY, this.face, { v: 280 });
-        wave(this.x - this.face * 30, this.fY, -this.face, { v: 280 });
-      } }], 0.5);
-    }
-  });
-  add3(B3, [], {});
-  add3(B4, [["pass", 3.2, 0.99], ["bub", 2.8, 0.99], ["cres", 2.8, 0.99], ["rise", 3, 0.99]], {
-    /** 물길: 바닥을 스치며 끝에서 끝까지 베고 지나간다 */
-    p_pass(dt, p) {
-      const T6 = 0.5 / this.spd;
-      if (!this.q) {
-        this.q = 1;
-        this.pn ?? (this.pn = this.ph > 1 ? 4 : 3);
-        this.vx = 0;
-        this.face = sgn(p.x - this.x) || 1;
-        this.anim("tell2", 0.45);
-        this.tw = { T: T6, t: T6, red: 1, q: [0, -44, 1300, -2] };
-        this.b = 0;
-        sfx("breath", 0.5, 1.4);
-      }
-      if (this.q === 1) {
-        this.tw.t = T6 - this.s;
-        if (this.s > T6) {
-          this.tw = null;
-          this.q = 2;
-          this.s = 0;
-          this.anim("thr", 0.5);
-          sfx("dash", 1, 1.1);
-          sfx("stab", 0.6);
-        }
-      } else if (this.q === 2) {
-        this.vx = this.face * 1150;
-        this.gh();
-        if (Math.random() < 0.8) fx("splash", this.x, this.fY - 4, { d: 0.3 });
-        if (!this.b && this.atk({ x: this.x - 34, y: this.y - 46, w: 68, h: 44 }, 16, { parry: 0 })) this.b = 1;
-        if (this.x <= this.L + 16 && this.face < 0 || this.x >= this.R - 16 && this.face > 0) {
-          this.vx = 0;
-          this.q = 3;
-          this.s = 0;
-        }
-      } else if (this.q === 4) {
-        if (this.s > 0.9) this.end(0.2);
-      } else if (this.s > 0.16) {
-        if (--this.pn > 0) {
-          this.q = 0;
-          this.s = 0;
-        } else {
-          this.q = 4;
-          this.s = 0;
-          this.anim("kneel", 1.2, 1);
-        }
-      }
-    },
-    /** 숨방울: 바닥에서 숨이 솟는다. 한 칸 건너 한 칸씩 */
-    p_bub(dt) {
-      const n3 = 9, w3 = (this.R - this.L) / n3, R2 = this.ph > 1 ? 4 : 3;
-      if (!this.q) {
-        this.anim("kneel", 1.4, 1);
-        sfx("breath", 0.8, 0.8);
-        this.of = Math.random() < 0.5 ? 1 : 0;
-      }
-      if (beat2(this, R2, 0.4, 0.86, (k) => {
-        sfx("breath", 0.4, 1.3);
-        for (let i = 0; i < n3; i++) if ((i + k + this.of) % 2) col2(this, this.L + w3 * (i + 0.5), 0.7, { w: w3 / 2 - 8, h: 150, dmg: 14, sfx: "splash", vol: 0.14, sh: 0.05, life: 0.55, l: [0.5, 1, 0.95], pic(X6, Y6, a, h3, q, u) {
-          for (let j = 0; j < 9; j++) {
-            const y = (j * 0.37 + u * 2.2) % 1 * h3, r5 = 4 + j % 4 * 2.4, x2 = X6 + Math.sin(j * 2.1 + u * 9) * (a - r5);
-            for (let e = 0; e < 12; e++) {
-              const z5 = e / 12 * TAU;
-              rect(x2 + Math.cos(z5) * r5 - 1, Y6 - y + Math.sin(z5) * r5 - 1, 2, 2, hex(e < 4 ? "#ffffff" : "#98ecd8"), EMA(q));
-            }
-          }
-          for (let y = 0; y < h3; y += 5) rect(X6 - a * 0.5 + Math.sin(y * 0.1 - u * 20) * 3, Y6 - y - 5, a, 5, hex("#38c0b8"), AL(0.32 * q));
-        } });
-      }, 0.9)) this.end(0.4);
-    },
-    /** 물결 칼날: 높고 낮은 초승달 물결을 번갈아 날린다 */
-    p_cres(dt, p) {
-      const n3 = this.ph > 1 ? 6 : 4;
-      if (!this.q) this.face = sgn(p.x - this.x) || 1;
-      if (beat2(this, n3, 0.42, 0.42, (k) => {
-        this.face = sgn(p.x - this.x) || 1;
-        this.anim(k % 2 ? "sl2" : "sl1", 0.4);
-        sfx("swing2", 0.8, 1 + k * 0.04);
-        const hi2 = k % 2 ? 62 : 20;
-        shot({ x: this.x + this.face * 26, y: this.fY - hi2, vx: this.face * 430, vy: 0, r: 15, dmg: this.dm(13), src: this, parry: 1, ghost: 1, life: 2.2, s: 1.5 });
-      }, 0.7)) this.end(0.4);
-    },
-    /** 솟구쳐 베고 그대로 내리찍는다 */
-    p_rise(dt) {
-      if (this.strike(dt, { T: 0.42, tell: "tellU", an: "sl2", ad: 0.5, box: [-12, -116, 76, -2], dmg: 16, dash: 260, sfx: "swing2", pit: 0.9, arc: "u", as: 1.4, ay: -54, rec: 0.16 })) this.go("leap");
-    }
-  });
-  add3(B5, [["flick", 3, 0.99], ["grid", 3, 0.99], ["press", 3, 0.99], ["moonr", 2.8, 0.99]], {
-    /** 손가락 튕기기 */
-    p_flick(dt, p) {
-      const n3 = this.ph > 1 ? 8 : 6;
-      this.home(this.h1, dt);
-      this.home(this.h2, dt);
-      this.h1.n = this.h2.n = "point";
-      if (!this.q) sfx("charge", 0.5);
-      if (beat2(this, n3, 0.5, 0.36, (k) => {
-        const h3 = k % 2 ? this.h2 : this.h1, a = Math.atan2(p.y - 22 - h3.y, p.x + p.vx * 0.12 - h3.x);
-        sfx("shoot", 0.6, 0.7 + k * 0.05);
-        h3.y -= 8;
-        shot({ x: h3.x, y: h3.y, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360, r: 10, s: 1.4, dmg: this.dm(14), src: this, parry: 1, life: 3 });
-      }, 0.9)) this.end(0.4);
-    },
-    /** 엉킨 줄: 가로줄과 세로줄이 격자로 조여 온다 */
-    p_grid(dt, p) {
-      const R2 = this.ph > 1 ? 4 : 3, n3 = 8, w3 = (this.R - this.L) / n3;
-      this.home(this.h1, dt);
-      this.home(this.h2, dt);
-      if (beat2(this, R2, 0.35, 1.05, (k) => {
-        const T6 = 0.8, of = k % 2, ys = k % 2 ? [30] : [74];
-        sfx("reel", 0.6, 0.7 + k * 0.1);
-        for (let i = 0; i < n3; i++) if ((i + of) % 2 === 0) col2(this, this.L + w3 * (i + 0.5), T6, { w: 9, h: 210, dmg: 14, sfx: "snap", vol: 0.15, sh: 0.06, life: 0.36, l: [1, 0.4, 0.4], pic(X6, Y6, a, h3, q, u) {
-          for (let j = 0; j < 2; j++) for (let y = 0; y < h3; y += 5) rect(X6 + Math.sin(y * 0.12 + j * 3 + u * 40) * (5 * (1 - u)) - 1, Y6 - y - 5, 2 + j, 5, hex(j ? "#c02c3c" : "#e8dcc8"), EMA(q));
-        } });
-        for (const y of ys) {
-          const Y6 = this.fY - y, b = this;
-          box(this, this.L - 14, Y6 - 10, this.R - this.L + 28, 20, T6, { dmg: 14, vol: 0, life: 0.36, sh: 0.1, l: [1, 0.4, 0.4], draw(u) {
-            if (u < 0) return;
-            for (let x2 = b.L - 14; x2 < b.R + 14; x2 += 6) rect(x2 - W.cx, Y6 + Math.sin(x2 * 0.05 + u * 50) * 7 * (1 - u) - W.cy - 1, 6, 3, hex(x2 % 12 ? "#c02c3c" : "#e8dcc8"), EMA(1 - u));
-          } });
-        }
-      }, 0.8)) this.end(0.4);
-    },
-    /** 두 손 누르기: 바깥에서 안으로 */
-    p_press(dt) {
-      const h3 = [this.h1, this.h2], R2 = this.ph > 1 ? 4 : 3, W_2 = (this.R - this.L) / 2;
-      if (!this.q) {
-        this.q = 1;
-        this.k = 0;
-        this.s = 0;
-      }
-      const T6 = 0.62 / this.spd, k = this.k, off3 = lerp(W_2 - 34, this.ph > 1 ? 20 : 34, k / (R2 - 1));
-      if (k < R2) {
-        for (const a of h3) {
-          a.n = "flat";
-          a.x = damp(a.x, this.cx + a.s * off3, 12, dt);
-        }
-        if (this.q === 1) {
-          for (const a of h3) a.y = damp(a.y, this.fY - 160, 10, dt);
-          if (!this.m_) {
-            this.m_ = 1;
-            for (const s of [-1, 1]) box(this, this.cx + s * off3 - 46, this.fY - 150, 92, 150, T6, { up: 1, dmg: 17, vol: 0, life: 0.3, sh: 0, draw() {
-            } });
-          }
-          if (this.s > T6 - 0.09) {
-            this.q = 2;
-            this.s = 0;
-          }
-        } else {
-          for (const a of h3) {
-            a.y = Math.min(this.fY - 20, a.y + 1700 * dt);
-            a.hot = 1;
-          }
-          if (this.s > 0.09 && !this.o_) {
-            this.o_ = 1;
-            sfx("slam", 0.9, 1 + k * 0.06);
-            shake(0.8, 0, 1);
-            for (const a of h3) {
-              fx("dust", a.x, this.fY - 4, { d: 0.45, s: 1.6 });
-            }
-            if (k === R2 - 1) for (const s of [-1, 1]) wave(this.cx + s * (off3 + 50), this.fY, s, { v: 260 });
-          }
-          if (this.s > 0.3) {
-            this.o_ = 0;
-            this.m_ = 0;
-            this.k++;
-            this.q = 1;
-            this.s = 0;
-          }
-        }
-      } else {
-        for (const a of h3) a.hot = 1;
-        if (this.s > 1.1) this.end(0.3);
-      }
-    },
-    /** 달 조각 비: 빗살처럼 엇갈려 쏟아진다 */
-    p_moonr(dt) {
-      const n3 = 12, w3 = (this.R - this.L) / n3, R2 = this.ph > 1 ? 5 : 4;
-      this.home(this.h1, dt);
-      this.home(this.h2, dt);
-      if (!this.q) {
-        this.of = Math.floor(rnd(3));
-        this.anim("wide", 0.5, 1);
-      }
-      if (beat2(this, R2, 0.4, 0.7, (k) => {
-        sfx("glint", 0.5, 0.7);
-        for (let i = 0; i < n3; i++) if ((i + k + this.of) % 3) col2(this, this.L + w3 * (i + 0.5), 0.68, { w: w3 / 2 - 4, h: 170, dmg: 14, sfx: "land", vol: 0.14, sh: 0.06, life: 0.34, l: [1, 0.98, 0.85], pic(X6, Y6, a, h3, q, u) {
-          const y = Y6 - h3 + Math.min(1, u * 4.5) * (h3 - 10);
-          for (let j = 0; j < 5; j++) rect(X6 - 1 - j % 2, y - 12 - j * 13, 3, 11, hex("#e8dcc8"), EMA(q * (0.7 - j * 0.13)));
-          for (let r5 = -9; r5 <= 9; r5 += 2) {
-            const z5 = Math.sqrt(81 - r5 * r5);
-            rect(X6 - z5, y + r5, z5 * 2, 2, hex("#fffcf0"), AL(q));
-            rect(X6 - z5 + 5, y + r5 - 1, Math.max(0, z5 * 2 - 7), 2, hex("#221a30"), AL(q * 0.9));
-          }
-        } });
-      }, 0.8)) {
-        this.anim("idle", 2, 1);
-        this.end(0.4);
-      }
-    }
-  });
-  add3(Bro5, [["roll", 3, 0.99], ["mudr", 2.6, 0.99], ["belly", 2.6, 0.99]], {
-    p_roll(dt, p) {
-      const T6 = 0.55 / this.spd;
-      if (!this.q) {
-        this.q = 1;
-        this.vx = 0;
-        this.face = sgn(p.x - this.x) || 1;
-        this.anim("tell", T6);
-        this.tw = { T: T6, t: T6, red: 1, q: [-10, -44, 1200, 0] };
-        this.b = 0;
-        this.nb = 1;
-      }
-      if (this.q === 1) {
-        this.tw.t = T6 - this.s;
-        if (this.s > T6) {
-          this.tw = null;
-          this.q = 2;
-          this.s = 0;
-          sfx("dash", 0.8, 0.7);
-        }
-      } else if (this.q === 2) {
-        this.an = "leap";
-        this.al = 1;
-        this.ad = 0.5;
-        this.vx = this.face * 440 * this.spd;
-        if (Math.random() < 0.7) fx("dust", this.x - this.face * 20, this.fY - 3, { d: 0.3 });
-        if (!this.b && this.atk({ x: this.x - 26, y: this.y - 44, w: 52, h: 44 }, 14, { parry: 0 })) this.b = 1;
-        if (this.x <= this.L + 20 && this.face < 0 || this.x >= this.R - 20 && this.face > 0) {
-          sfx("slam", 0.7);
-          shake(0.5, this.face, 0);
-          if (this.nb-- > 0 && this.ph > 1) {
-            this.face *= -1;
-            this.b = 0;
-          } else {
-            this.q = 3;
-            this.s = 0;
-            this.vx = 0;
-            this.anim("land", 0.5);
-          }
-        }
-      } else if (this.s > 0.8) this.end(0.5);
-    },
-    p_mudr(dt, p) {
-      const n3 = this.ph > 1 ? 9 : 6;
-      if (!this.q) {
-        this.anim("roar", 0.7);
-        sfx("growl", 0.7);
-      }
-      if (beat2(this, n3, 0.5, 0.2, (k) => drop(clamp(p.x + (k % 3 - 1) * 62 + rnd(-16, 16) + p.vx * 0.2, this.L + 10, this.R - 10), 0.66, { n: "crum", s: 1.4, dmg: this.dm(11), w: 18 }), 1)) this.end(0.5);
-    },
-    p_belly(dt, p) {
-      if (!this.q) {
-        this.q = 1;
-        this.vx = 0;
-        this.face = sgn(p.x - this.x) || 1;
-        this.anim("tell", 0.4);
-      }
-      if (this.q === 1 && this.s > 0.4 / this.spd) {
-        this.q = 2;
-        this.s = 0;
-        this.b = 0;
-        this.vy = -640;
-        this.gr = 0;
-        const T6 = 0.96;
-        this.vx = clamp((p.x + p.vx * 0.3 - this.x) / T6, -420, 420);
-        this.anim("leap", 0.95);
-        sfx("croak", 0.9, 0.6);
-        const b = this;
-        ent4({ tz() {
-          W.mk(b.x + b.vx * Math.max(0, T6 - b.s) - 48, b.fY - 90, 96, 90, clamp(b.s / T6, 0, 1), 1, { up: 1, lit: 0 });
-        }, step() {
-          if (b.q !== 2 || b.st !== "belly" || b.dying) this.gone = 1;
-        }, draw() {
-        } });
-      } else if (this.q === 2 && this.gr && this.s > 0.3) {
-        this.q = 3;
-        this.s = 0;
-        this.vx = 0;
-        this.anim("land", 0.5);
-        sfx("slam", 1);
-        shake(0.8, 0, 1);
-        fx("dust", this.x, this.fY - 4, { d: 0.45, s: 1.6 });
-        this.atk({ x: this.x - 48, y: this.fY - 90, w: 96, h: 90 }, 16, { parry: 0 });
-        for (const d of [-1, 1]) wave(this.x + d * 40, this.fY, d, { v: 220 });
-      } else if (this.q === 3 && this.s > 0.7) this.end(0.5);
-    }
-  });
-  var turned = (X6, Y6, a, L) => {
-    const c2 = Math.cos(a), s = Math.sin(a);
-    for (const [x0, y0, x1, y1, k, e] of L) quad4("white", X6 + x0 * c2 - y0 * s, Y6 + x0 * s + y0 * c2, X6 + x1 * c2 - y0 * s, Y6 + x1 * s + y0 * c2, X6 + x1 * c2 - y1 * s, Y6 + x1 * s + y1 * c2, X6 + x0 * c2 - y1 * s, Y6 + x0 * s + y1 * c2, 0, 0, 1, 1, k, e ? EM : M0);
-  };
-  var H_ = hex;
-  var CLV = [[-30, -6, -6, 5, H_("#1c1420")], [-29, -4, -7, 3, H_("#7a3c24")], [-29, -4, -7, -2, H_("#b86c40")], [-9, -11, 27, 13, H_("#141c30")], [-7, -9, 25, 8, H_("#7c94ac")], [-7, -9, 25, -3, H_("#b4c8d8")], [-7, 7, 25, 11, H_("#f4fcff"), 1], [16, -7, 21, -2, H_("#141c30")]];
-  add3(M24, [["trip", 3, 0.99], ["cold", 2.8, 0.99], ["boom", 2.8, 0.99], ["jump", 2.6, 0.99]], {
-    p_trip(dt) {
-      const S3 = () => {
-        shake(0.6, 0, 1);
-        sfx("slam", 0.8);
-        const x2 = this.x + this.face * 58;
-        burst(x2, this.fY - 4, 10, 220, null, { life: 0.5 });
-      };
-      this.chain(dt, [{ T: 0.6, tell: "tell", an: "chop", ad: 0.6, box: [-6, -90, 90, 0], dmg: 15, dash: 170, rec: 0.26, sfx: "swingh", on: S3 }, { T: 0.4, tell: "tellw", an: "sweep", ad: 0.55, box: [-70, -50, 90, -4], dmg: 15, dash: 260, red: 1, rec: 0.26, sfx: "swingh", arc: "o", as: 1.4, ay: -30 }, { T: 0.66, tell: "tell", an: "chop", ad: 0.6, box: [-6, -92, 96, 0], dmg: 20, red: 1, dash: 120, rec: 0.85, sfx: "swingh", on: () => {
-        S3();
-        wave(this.x + this.face * 62, this.fY, this.face, { v: 280, h: 26 });
-      } }], 0.5);
-    },
-    /** 냉기: 문을 열어 앞을 얼린다 */
-    p_cold(dt, p) {
-      const T6 = 0.72 / this.spd;
-      if (!this.q) {
-        this.q = 1;
-        this.vx = 0;
-        this.face = sgn(p.x - this.x) || 1;
-        this.anim("roar", 0.8);
-        this.tw = { T: T6, t: T6, red: 1, q: [10, -70, 220, 0] };
-        sfx("breath", 0.9, 0.6);
-      }
-      if (this.q === 1) {
-        this.tw.t = T6 - this.s;
-        if (this.s > T6) {
-          this.tw = null;
-          this.q = 2;
-          this.s = 0;
-          this.b = 0;
-          sfx("snap", 0.7, 0.7);
-        }
-      } else {
-        const on5 = this.s < (this.ph > 1 ? 1 : 0.7);
-        if (on5) {
-          for (let i = 0; i < 4; i++) {
-            const a = rnd(-0.28, 0.22);
-            part(this.x + this.face * 22, this.y - 44, this.face * Math.cos(a) * rnd(240, 460), Math.sin(a) * 300 + 60, rnd(0.3, 0.55), hex(pick(["#ffffff", "#b4e4f4", "#74bcdc"])), 3, 0, rnd(2, 5));
-          }
-          if (Math.floor(this.s * 12) !== this.f_) {
-            this.f_ = Math.floor(this.s * 12);
-            fx("hit", this.x + this.face * rnd(40, 210), this.y - rnd(4, 60), { d: 0.3, s: 1.2 });
-          }
-          light2(this.x + this.face * 110, this.y - 34, 170, [0.6, 0.9, 1], 1);
-          if (!this.b && this.atk(this.abs([10, -70, 220, 0]), 16, { parry: 0 })) this.b = 1;
-        }
-        if (this.s > 1.5) this.end(0.5);
-      }
-    },
-    /** 칼 던지기: 돌아온다 */
-    p_boom(dt, p) {
-      const T6 = 0.56 / this.spd;
-      if (!this.q) {
-        this.q = 1;
-        this.vx = 0;
-        this.face = sgn(p.x - this.x) || 1;
-        this.anim("tellw", T6);
-        this.tH = T6 + 0.05;
-      }
-      if (this.q === 1 && this.s > T6) {
-        this.q = 2;
-        this.s = 0;
-        this.anim("sweep", 0.6);
-        sfx("swingh", 1, 0.8);
-        const b = this, f2 = this.face;
-        for (let i = 0; i < (this.ph > 1 ? 2 : 1); i++) W.cb.later(i * 0.3, () => !b.dying && shot({ x: b.x + f2 * 30, y: b.y - (i ? 66 : 24), vx: f2 * 520, vy: 0, r: 15, s: 1.5, dmg: b.dm(15), src: b, ghost: 1, pierce: 1, parry: 1, life: 2.2, l: [0.6, 0.85, 1], dr(X6, Y6, q) {
-          turned(X6, Y6, -f2 * q.t * 17, CLV);
-          if (!(q.nz = (q.nz || 0) % 4)) part(q.x + rnd(-12, 12), q.y + rnd(-12, 12), 0, 0, 0.3, hex("#dff4ff"), 3, 0, 2);
-          q.nz++;
-        }, up(q, dt2) {
-          q.vx -= f2 * 600 * dt2;
-          if (q.t > 1.75) q.dead = 1;
-        } }));
-      }
-      if (this.q === 2 && this.s > 1.6) this.end(0.4);
-    },
-    p_jump(dt, p) {
-      if (!this.q) {
-        this.q = 1;
-        this.vx = 0;
-        this.anim("stomp", 0.6);
-        this.face = sgn(p.x - this.x) || 1;
-      }
-      if (this.q === 1 && this.s > 0.42) {
-        this.q = 2;
-        this.s = 0;
-        this.vy = -600;
-        this.gr = 0;
-        const T6 = 0.92;
-        this.vx = clamp((p.x - this.x) / T6, -360, 360);
-        this.anim("roar", 1);
-        sfx("jump", 0.7, 0.5);
-        const b = this;
-        ent4({ tz() {
-          W.mk(b.x + b.vx * Math.max(0, T6 - b.s) - 52, b.fY - 90, 104, 90, clamp(b.s / T6, 0, 1), 1, { up: 1, lit: 0 });
-        }, step() {
-          if (b.q !== 2 || b.st !== "jump" || b.dying) this.gone = 1;
-        }, draw() {
-        } });
-      } else if (this.q === 2 && this.gr && this.s > 0.3) {
-        this.q = 3;
-        this.s = 0;
-        this.vx = 0;
-        this.anim("chop", 0.6);
-        sfx("slam", 1);
-        sfx("snap", 0.8);
-        shake(1, 0, 1);
-        this.atk({ x: this.x - 52, y: this.fY - 90, w: 104, h: 90 }, 18, { parry: 0 });
-        for (const d of [-1, 1]) for (let i = 0; i < (this.ph > 1 ? 5 : 3); i++) {
-          const x2 = this.x + d * (76 + i * 44);
-          if (x2 > this.L && x2 < this.R) col2(this, x2, 0.22 + i * 0.12, { w: 14, h: 74, dmg: 13, sfx: "snap", vol: 0.3, sh: 0.1 });
-        }
-      } else if (this.q === 3 && this.s > 1.2) this.end(0.5);
-    }
-  });
-  add3(M35, [["swoop", 3, 0.99], ["tails", 2.8, 0.99], ["circ", 2.8, 0.99]], {
-    /** 낮게 훑기: 사람 키 높이로 끝에서 끝까지 */
-    p_swoop(dt, p) {
-      const T6 = 0.6 / this.spd;
-      if (!this.q) {
-        this.q = 1;
-        this.pn ?? (this.pn = this.ph > 1 ? 3 : 2);
-        this.d_ = this.x < (this.L + this.R) / 2 ? 1 : -1;
-        this.anim("tell", 0.5);
-        this.b = 0;
-        this.ty = this.fY - (this.pn % 2 ? 18 : 58);
-        const y = this.ty, b = this;
-        ent4({ tz() {
-          if (this.s < T6 + 0.25) W.mk(W.cx - 20, y - 22, VW + 40, 34, clamp(this.s / (T6 + 0.25), 0, 1), 1, { f: b.d_, lit: 0 });
-        }, step(dt2) {
-          this.s += dt2;
-          if (this.s > T6 + 0.25 || b.st !== "swoop") this.gone = 1;
-        }, draw() {
-        } });
-      }
-      if (this.q === 1) {
-        this.x = damp(this.x, this.d_ > 0 ? this.L - 30 : this.R + 30, 6, dt);
-        this.y = damp(this.y, this.ty + 10, 7, dt);
-        this.face = this.d_;
-        if (this.s > T6 + 0.25) {
-          this.q = 2;
-          this.s = 0;
-          this.anim("dive", 0.3);
-          sfx("dash", 1, 0.8);
-        }
-      } else {
-        this.x += this.d_ * 700 * this.spd * dt;
-        if (!this.b && this.atk({ x: this.x - 40, y: this.y - 32, w: 80, h: 32 }, 15, { parry: 0 })) this.b = 1;
-        if (Math.random() < 0.7) part(this.x - this.d_ * 30, this.y - rnd(4, 26), -this.d_ * 60, 0, 0.4, WH12, 3);
-        if (this.d_ > 0 ? this.x > this.R + 30 : this.x < this.L - 30) {
-          if (--this.pn > 0) {
-            this.q = 0;
-            this.s = 0;
-          } else {
-            this.pn = void 0;
-            this.sd = -this.d_;
-            this.end(0.5);
-          }
-        }
-      }
-    },
-    /** 연 꼬리: 꼬리가 하늘에서 내려와 바닥을 때린다 */
-    p_tails(dt, p) {
-      const n3 = this.ph > 1 ? 9 : 6;
-      this.hov(dt, 0.35);
-      if (!this.q) this.anim("tell", 0.6);
-      if (beat2(this, n3, 0.4, 0.3, (k) => {
-        this.anim("shoot", 0.3);
-        col2(this, clamp(p.x + p.vx * 0.2 + [0, 70, -70][k % 3], this.L + 14, this.R - 14), 0.64, { w: 15, h: 170, dmg: 13, sfx: "swing3", vol: 0.4, sh: 0.12, life: 0.4 });
-      }, 0.9)) this.end(0.5);
-    },
-    /** 맴돌기: 주위를 빙 돌며 안쪽으로 바람을 쏜다 */
-    p_circ(dt, p) {
-      const D_ = this.ph > 1 ? 3.4 : 2.6;
-      if (!this.q) {
-        this.q = 1;
-        this.a0 = Math.atan2(this.y - (p.y - 60), this.x - p.x);
-        this.k = 0;
-        this.cx_ = p.x;
-        sfx("breath", 0.8, 1.2);
-      }
-      this.cx_ = damp(this.cx_, p.x, 1.4, dt);
-      const a = this.a0 + this.s * 2.5 * this.sd;
-      const tx = clamp(this.cx_ + Math.cos(a) * 160, this.L + 10, this.R - 10), ty = Math.min(this.fY - 26, this.fY - 92 + Math.sin(a) * 76);
-      this.face = sgn(p.x - this.x) || 1;
-      this.x = damp(this.x, tx, 7, dt);
-      this.y = damp(this.y, ty, 7, dt);
-      this.anim("idle", 0.6, 1);
-      if (this.s > 0.5 && this.k < Math.floor((this.s - 0.5) / 0.34) + 1 && this.s < D_) {
-        this.k++;
-        const w3 = Math.atan2(p.y - 22 - this.y, p.x - this.x);
-        this.anim("shoot", 0.3);
-        sfx("zap", 0.35, 1.3);
-        shot({ x: this.x, y: this.y - 12, vx: Math.cos(w3) * 250, vy: Math.sin(w3) * 250, r: 8, dmg: this.dm(11), src: this, parry: 1, life: 2.4 });
-      }
-      if (this.s > D_ + 0.5) this.end(0.5);
-    }
-  });
-  add3(M54, [["thru", 3, 0.99], ["pins", 2.8, 0.99], ["wide", 2.8, 0.99], ["snatch", 2.6, 0.99]], {
-    /** 실 긋기: 실을 먼저 걸고 그 실을 따라 베고 지나간다 */
-    p_thru(dt, p) {
-      const T6 = 0.46 / this.spd;
-      if (!this.q) {
-        this.q = 1;
-        this.pn ?? (this.pn = this.ph > 1 ? 4 : 3);
-        this.vx = 0;
-        this.face = sgn(p.x - this.x) || 1;
-        this.b = 0;
-        this.anim("tell", T6);
-        this.dist_ = Math.min(320, this.face > 0 ? this.R - 20 - this.x : this.x - this.L - 20);
-        this.tw = { T: T6, t: T6, red: 1, q: [0, -60, Math.max(60, this.dist_), -4] };
-        this.x0 = this.x;
-      }
-      if (this.q === 1) {
-        this.tw.t = T6 - this.s;
-        if (this.s > T6) {
-          this.tw = null;
-          this.q = 2;
-          this.s = 0;
-          this.anim("slash", 0.5);
-          sfx("dash", 0.9, 1.2);
-        }
-      } else if (this.q === 2) {
-        this.vx = this.face * 1250;
-        if (!this.b && this.atk({ x: this.x - 30, y: this.y - 60, w: 60, h: 56 }, 14, { parry: 0 })) this.b = 1;
-        if (Math.abs(this.x - this.x0) >= this.dist_ - 6 || this.s > 0.4) {
-          this.vx = 0;
-          this.q = 3;
-          this.s = 0;
-          fx("sl_or", this.x - this.face * 60, this.y - 32, { d: 0.26, s: 1.4, f: this.face < 0 ? 1 : 0, m: EM });
-        }
-      } else if (this.s > 0.14) {
-        if (--this.pn > 0) {
-          this.q = 0;
-          this.s = 0;
-        } else {
-          this.pn = void 0;
-          this.end(0.6);
-        }
-      }
-    },
-    /** 바늘밭: 발밑에서 바늘이 차례로 선다 */
-    p_pins(dt, p) {
-      const n3 = this.ph > 1 ? 10 : 7;
-      if (!this.q) {
-        this.anim("roar", 0.6);
-        sfx("growl", 0.6, 0.9);
-      }
-      if (beat2(this, n3, 0.4, 0.22, (k) => {
-        col2(this, clamp(p.x + p.vx * 0.24, this.L + 12, this.R - 12), 0.56, { w: 15, h: 86, dmg: 13, sfx: "stab", vol: 0.4, sh: 0.14, life: 0.42, l: [1, 0.4, 0.4], pic(X6, Y6, w3, h3, q) {
-          for (let i = -2; i < 3; i++) {
-            const H4 = h3 * (1 - Math.abs(i) * 0.17);
-            line(X6 + i * 6, Y6, X6 + i * 4, Y6 - H4, hex("#38060f"), AL(q), 3);
-            line(X6 + i * 6, Y6, X6 + i * 4, Y6 - H4, hex(i % 2 ? "#c8d0dc" : "#ffffff"), EMA(q), 1);
-          }
-          for (let y = 4; y < h3 * 0.6; y += 7) rect(X6 - 14 + Math.sin(y) * 3, Y6 - y, 28, 1, hex("#c8283a"), AL(q));
-        } });
-      }, 0.9)) this.end(0.5);
-    },
-    /** 팔 벌려 휘두르기: 앞뒤를 함께 벤다 */
-    p_wide(dt) {
-      this.chain(dt, [{ T: 0.55, tell: "roar", an: "spin", ad: 0.3, box: [-104, -72, 104, -20], dmg: 16, red: 1, rec: 0.3, sfx: "swingh", arc: "o", as: 1.7, ay: -44 }, { T: 0.36, tell: "roar", an: "spin", ad: 0.3, box: [-104, -40, 104, 0], dmg: 16, red: 1, rec: 0.6, sfx: "swingh", pit: 1.1, arc: "o", as: 1.7, ay: -16 }], 0.5);
-    },
-    /** 하나만: 실 달린 바늘로 낚아챈다 */
-    p_snatch(dt, p) {
-      const T6 = 0.5 / this.spd;
-      if (!this.q) {
-        this.q = 1;
-        this.vx = 0;
-        this.face = sgn(p.x - this.x) || 1;
-        this.anim("tell", T6);
-        this.tH = T6 + 0.08;
-        this.a_ = Math.atan2(p.y - 24 - (this.y - 50), p.x - this.x);
-        const b = this;
-        ent4({ step() {
-          if (b.st !== "snatch" || b.dying) this.gone = 1;
-        }, draw() {
-          if (b.q === 1) for (let i = 20; i < 380 * b.s / T6; i += 11) rect(b.x + Math.cos(b.a_) * i - W.cx - 1, b.y - 50 + Math.sin(b.a_) * i - W.cy - 1, 4, 2, GOLD6, EMA(0.8));
-          if (b.tp) {
-            let px2 = b.x + b.face * 10 - W.cx, py2 = b.y - 50 - W.cy;
-            for (let i = 1; i <= 14; i++) {
-              const t = i / 14, X6 = lerp(b.x + b.face * 10, b.tp[0], t) - W.cx, Y6 = lerp(b.y - 50, b.tp[1], t) + Math.sin(t * 9 + W.t * 30) * (b.q === 3 ? 1 : 4) - W.cy;
-              line(px2, py2, X6, Y6, hex("#ff6458"), EM, 2);
-              px2 = X6;
-              py2 = Y6;
-            }
-          }
-        } });
-      }
-      if (this.q === 1) {
-        if (this.s < T6 - 0.15) this.a_ = Math.atan2(p.y - 24 - (this.y - 50), p.x - this.x);
-        if (this.s > T6) {
-          this.q = 2;
-          this.s = 0;
-          this.ln = 0;
-          this.anim("slash", 0.5);
-          sfx("cast", 1, 0.8);
-        }
-      } else if (this.q === 2) {
-        this.ln += 1700 * dt;
-        const x2 = this.x + Math.cos(this.a_) * this.ln, y = this.y - 50 + Math.sin(this.a_) * this.ln;
-        this.tp = [x2, y];
-        if (!this.b && this.atk({ x: x2 - 13, y: y - 13, w: 26, h: 26 }, 6, { kb: 0 })) {
-          this.b = 1;
-          this.q = 3;
-          this.s = 0;
-          sfx("latch", 1);
-          return;
-        }
-        if (this.ln > 420) {
-          this.tp = null;
-          this.q = 4;
-          this.s = 0;
-        }
-      } else if (this.q === 3) {
-        this.tp = [p.x, p.y - 24];
-        p.vx = sgn(this.x - p.x) * 450;
-        if (Math.abs(p.x - this.x) < 70 || this.s > 0.45) {
-          p.vx *= 0.2;
-          this.tp = null;
-          W.cb.pop(this.x, this.y - 96, "\uD558\uB098\uB9CC");
-          this.go("cut");
-        }
-      } else if (this.s > 0.45) this.end(0.4);
-    }
-  });
-
-  // web/src/sig.js
-  var [Bro6, M25, M36, M46, M55, M62, M72, M82] = MIDS;
-  var WH13 = hex("#ffffff");
-  var GOLD7 = hex("#ffd84c");
-  var INK6 = hex("#140c1c");
-  var sig = (C5, name, w3, f2, old, more) => {
-    const P2 = C5.prototype;
-    P2.SIG = name;
-    if (f2) {
-      P2.X = [...(P2.X || []).filter((q) => !old.includes(q[0]) && q[0] !== name), [name, w3, 0.999]];
-      P2["p_" + name] = f2;
-    }
-    Object.assign(P2, more || {});
-  };
-  var over = (b, st) => b.dying || b.st === "stun" || b.st === "roar" || st && b.st !== st;
-  sig(B1, "search", 3.4, function(dt, p) {
-    const b = this, D_ = this.ph > 1 ? 7 : 5.6;
+  swap2(B1, ["dash", "snap", "ember"], []);
+  swap2(B2, ["tower", "inkw", "row", "spit", "auct"], []);
+  swap2(B3, ["dive"], []);
+  swap2(B4, ["leap", "pass", "cres", "thrust", "bub"], []);
+  swap2(B5, ["sweep", "hooks", "ball", "flick", "moonr"], []);
+  swap2(M45, ["dive", "dash"], []);
+  swap2(Bro5, ["roll"], []);
+  swap2(M24, ["jump"], []);
+  swap2(M35, ["swoop", "tails"], []);
+  swap2(M54, ["leap"], [["stitch", 3.2]], { p_stitch(dt, p) {
+    const b = this, N11 = this.ph > 1 ? 2 : 1;
     if (!this.q) {
       this.q = 1;
       this.vx = 0;
-      this.anim("roar", 0.9);
-      sfx("charge", 0.7, 0.8);
-      W.cb.toast("\uBE5B\uC5D0 \uC624\uB798 \uBA38\uBB3C\uC9C0 \uB9C8\uB77C", 1.6);
-      W.dim = 0.75;
-      for (let i = 0; i < (this.ph > 1 ? 2 : 1); i++) ent4({
-        x: clamp(p.x + (p.x > (b.L + b.R) / 2 ? -190 : 190), b.L + 30, b.R - 30),
-        e: 0,
-        d: i ? 1 : 0,
-        hot: 0,
-        step(dt2) {
-          this.s += dt2;
-          if (over(b, "search") || b.s > D_) {
-            this.gone = 1;
-            return;
+      this.k = 0;
+      this.anim("tell", 1.2);
+      toast("\uB540 \uC0AC\uC774\uC5D0 \uC11C\uACE0, \uB2F9\uAE30\uBA74 \uB6F0\uC5B4\uB77C", 1.8);
+      this.go1 = 1;
+    }
+    if (this.go1) {
+      this.go1 = 0;
+      const s = this.k % 2 ? -1 : 1, W0 = this.R - this.L, gap = 82, off3 = rnd(18, 60), n3 = Math.floor((W0 - off3) / gap) + 1, at2 = (i) => s > 0 ? b.L + off3 + i * gap : b.R - off3 - i * gap, T6 = 0.5 / this.spd, dl = 0.1 / this.spd, E = T6 + n3 * dl, P2 = E + 0.62 / this.spd;
+      own(b, {
+        step() {
+          for (let i = 0; i < n3; i++) if (this.s > T6 + i * dl && !(this.o > i)) {
+            this.o = i + 1;
+            sfx("stab", 0.45, 1 + i * 0.05);
+            fx("hit", at2(i), b.fY - 5, { d: 0.2 });
+            if (Math.abs(p.x - at2(i)) < 17) zapP(b, 14);
           }
-          if (this.hot > 0) {
-            this.hot -= dt2;
-            if (this.hot <= 0) {
-              sfx("beam", 0.8);
-              sfx("slam", 0.7);
-              shake(0.5, 0, 1);
-              this.fl = 0.3;
-              fx("dust", this.x, b.fY - 4, { d: 0.45, s: 1.4 });
-              W.flash = 0.06;
-              b.atk({ x: this.x - 34, y: b.fY - 230, w: 68, h: 230 }, 16, { parry: 0 });
-              this.e = 0;
-            }
-            return;
+          if (this.s > P2 && !this.z) {
+            this.z = 1;
+            sfx("snap", 1, 0.7);
+            shake(0.5, s, 0);
+            if (p.gr) zapP(b, 15);
           }
-          this.fl = (this.fl || 0) - dt2;
-          if (this.s < 0.7 || this.fl > -0.25) return;
-          const v = (b.ph > 1 ? 118 : 104) * b.spd;
-          if (this.d) {
-            this.x += this.d * v * 0.9 * dt2;
-            if (this.x > b.R - 30) this.d = -1;
-            if (this.x < b.L + 30) this.d = 1;
-          } else this.x += clamp((p.x - this.x) * 3, -v, v) * dt2;
-          const inn = Math.abs(p.x - this.x) < 34 && p.st !== "dash";
-          this.e = clamp(this.e + (inn ? dt2 / 0.8 : -dt2 / 0.7), 0, 1);
-          if (inn && Math.floor(this.e * 6) !== this.n_) {
-            this.n_ = Math.floor(this.e * 6);
-            sfx("ui", 0.5, 0.8 + this.e);
-          }
-          if (this.e >= 1) {
-            this.hot = 0.42;
-            sfx("warn", 0.9);
-          }
+          if (this.s > P2 + 0.4) this.gone = 1;
         },
         tz() {
-          if (this.hot > 0) W.mk(this.x - 34, b.fY - 230, 68, 230, 1 - this.hot / 0.42, 1, { up: 1, lit: 0 });
+          for (let i = 0; i < n3; i++) {
+            const u = (this.s - i * dl) / T6;
+            if (u > 0 && u < 1) W.mk(at2(i) - 15, b.fY - 120, 30, 120, u, 1, { up: 1, lit: 0 });
+          }
+          if (this.s > E && this.s < P2) W.mk(b.L - 8, b.fY - 13, W0 + 16, 13, (this.s - E) / (P2 - E), 1, { lit: 0 });
         },
         draw() {
-          const [lx, ly] = b.lamp(), X6 = this.x - W.cx, Y6 = b.fY - W.cy, A3 = lx - W.cx, B_ = ly - W.cy, k = Math.min(1, this.s * 1.6), h3 = this.hot > 0 || this.fl > 0, c2 = hex(h3 ? "#ffffff" : this.e > 0.55 ? "#ff9a5c" : "#ffeeb0");
-          quad4("white", A3 - 3, B_, A3 + 3, B_, X6 + 34 * k, Y6, X6 - 34 * k, Y6, 0, 0, 1, 1, c2, EMA((this.fl > 0 ? 0.85 : 0.2 + this.e * 0.22) * k));
-          rect(X6 - 34 * k, Y6 - 3, 68 * k, 3, c2, EMA(0.9));
-          light2(this.x, b.fY - 20, 130, this.e > 0.55 ? [1, 0.55, 0.3] : [1, 0.92, 0.65], 1.5 * k);
-          if (this.e > 0.02) {
-            const w3 = 44;
-            rect(X6 - w3 / 2 - 1, Y6 + 6, w3 + 2, 5, INK6, AL(0.9));
-            rect(X6 - w3 / 2, Y6 + 7, w3 * this.e, 3, hex(this.e > 0.55 ? "#ff5c3c" : "#ffd070"), EM);
+          const Y6 = b.fY - W.cy, z5 = this.z ? clamp((this.s - P2) / 0.12, 0, 1) : 0, u = (this.s - T6) / dl, c2 = hex(this.s > E && !this.z && Math.floor(W.t * 20) & 1 ? "#ffffff" : "#ff6a5a");
+          for (let i2 = 0; i2 < Math.min(n3 - 1, Math.floor(u)); i2++) sag(at2(i2) - W.cx, Y6 - 2, at2(i2 + 1) - W.cx, Y6 - 2, -62 * (1 - z5), c2, EM, 2);
+          const i = clamp(u, 0, n3 - 1), f2 = i - Math.floor(i);
+          if (u > 0 && u < n3) {
+            const x2 = lerp(at2(Math.floor(i)), at2(Math.min(n3 - 1, Math.floor(i) + 1)), f2) - W.cx, y = Y6 - 6 - Math.sin(f2 * Math.PI) * 64;
+            rot(x2, y, (s > 0 ? 0 : Math.PI) + lerp(-1.1, 1.1, f2) * s, [[-20, -2, 16, 2, hex("#e8f0f8"), 1], [16, -1, 24, 1, WH11, 1]]);
           }
         }
       });
+      this.eT = P2 + 0.5;
     }
-    this.anim(this.s < 0.9 ? "roar" : "idle", 1.3, 1);
-    this.face = sgn(p.x - this.x);
-    W.dim = this.s < D_ ? 0.75 : 0;
-    if (this.s > D_ + 0.3) {
-      W.dim = 0;
-      this.end(0.5);
+    if (this.s > this.eT) {
+      if (++this.k < N11) {
+        this.go1 = 1;
+        this.s = 0;
+      } else this.end(0.45);
     }
-  }, ["search"]);
-  sig(B2, "paddle", 3.4, function(dt, p) {
-    const b = this, T6 = this.ph > 1 ? 3.2 : 4;
-    if (!this.q) {
-      this.q = 1;
-      this.ok = 0;
-      this.anim("sig3", 0.6, 1);
-      sfx("bell", 0.9);
-      W.cb.toast("\uC81C\uC77C \uBE44\uC2FC \uAC12\uC744 \uCCD0\uB77C", 1.8);
-      const N11 = this.ph > 1 ? 4 : 3, big2 = Math.floor(rnd(N11)), top2 = ri(60, 99), vs = [...Array(N11)].map((_, i) => i === big2 ? top2 : ri(11, top2 - (this.ph > 1 ? 4 : 14)));
-      this.pd = vs.map((v, i) => ent4({
-        x: lerp(b.L + 60, b.R - 60, i / (N11 - 1)),
-        y: b.fY - [34, 92, 34, 92][i] - (i === big2 ? 0 : 0),
-        v,
-        ok: i === big2,
-        k: 0,
-        box() {
-          return { x: this.x - 22, y: this.y - 22, w: 44, h: 44 };
-        },
-        hit() {
-          if (b.st === "paddle" && b.q === 1 && this.k >= 1) b.bidOn(this);
-        },
-        step(dt2) {
-          this.s += dt2;
-          this.k = Math.min(1, this.k + dt2 * 2.4);
-          if (over(b, "paddle") || b.q > 1) this.gone = 1;
-        },
-        draw() {
-          const X6 = this.x - W.cx, Y6 = lerp(-40, this.y - W.cy, 1 - Math.pow(1 - this.k, 3)) + Math.sin(W.t * 3 + i) * 2;
-          line(X6, -4, X6, Y6 - 18, hex("#3a1c2c"), M0, 2);
-          rect(X6 - 23, Y6 - 19, 46, 36, INK6);
-          rect(X6 - 21, Y6 - 17, 42, 32, hex("#c89858"));
-          rect(X6 - 21, Y6 - 17, 42, 3, hex("#f0cc88"));
-          rect(X6 - 18, Y6 - 12, 36, 22, hex("#fff4d8"), EM);
-          text(this.v + "\uB9CC", X6, Y6 - 7, hex("#8c1428"), "m", 1);
-          light2(this.x, this.y, 70, [1, 0.85, 0.5], 0.9);
-        }
-      }));
-    }
-    if (this.q === 1) {
-      if (this.s > 1 && Math.floor(this.s * 2) !== this.n_) {
-        this.n_ = Math.floor(this.s * 2);
-        sfx("ui", 0.6, this.s > T6 - 1 ? 1.5 : 1);
-      }
-      if (this.s > T6 + 0.4) this.bidOn(null);
-    } else if (this.s > (this.ok ? 1.2 : 2)) this.end(0.4);
-  }, ["tower"], {
-    bidOn(q) {
-      this.q = 2;
-      this.s = 0;
-      this.b = 0;
-      const p = this.P;
-      if (q && q.ok) {
-        this.ok = 1;
-        sfx("win", 0.9);
-        sfx("coin", 1);
-        W.flash = 0.14;
-        stop2(0.08);
-        W.cb.pop(q.x, q.y - 40, "\uB099\uCC30!");
-        burst(q.x, q.y, 34, 330, [GOLD7, WH13], { k: 3, life: 0.8 });
-        this.anim("stun", 0.9, 1);
-        this.addPs(this.psM * 0.4, 1);
-      } else {
-        this.ok = 0;
-        this.anim("gavel", 0.5);
-        sfx("gavel", 1);
-        W.cb.pop(this.x, this.y - 140, q ? "\uADF8 \uAC12\uC5D4 \uC548 \uD314\uC544!" : "\uC720\uCC30!");
-        for (let i = 0; i < 5; i++) tent(clamp(p.x + (i - 2) * 52, this.L + 14, this.R - 14), this.fY, 0.5 + Math.abs(i - 2) * 0.12, 15);
-      }
-    }
-  });
-  sig(B4, "volley", 3.6, function(dt, p) {
-    const b = this, T6 = 0.6 / this.spd;
+  } });
+  swap2(M8, ["roll", "rain"], [["bowl", 3]], { p_bowl(dt, p) {
+    const b = this, n3 = this.ph > 1 ? 6 : 4, HW = 58;
     if (!this.q) {
       this.q = 1;
       this.vx = 0;
-      this.face = sgn(p.x - this.x) || 1;
-      this.anim("throw", 0.6);
-      this.tH = T6;
-      sfx("breath", 0.6, 1.3);
-      W.cb.toast("\uD14C\uC641\uC744 \uBC1B\uC544\uCCD0\uB77C", 1.4);
-      {
-        const gx2 = Math.abs(p.x - this.x);
-        if (gx2 < 190) {
-          const f2 = this.face, bk = f2 > 0 ? this.x - this.L : this.R - this.x, d = bk > 210 - gx2 ? -f2 * (200 - gx2) : f2 * (200 + gx2);
-          this.vx = clamp(d / 0.5, -820, 820);
-          this.vy = -330;
-          this.gr = 0;
-          this.hop_ = 1;
-        } else this.hop_ = 0;
-      }
-      this.nv = this.ph > 1 ? 5 : 3;
-    }
-    this.face = sgn(p.x - this.x) || 1;
-    if (!this.hop_ || this.gr && this.s > 0.2) {
-      this.hop_ = 0;
-      this.vx = damp(this.vx, 0, 14, dt);
-    }
-    if (this.q === 1 && this.s > T6 && this.gr) {
-      this.q = 2;
-      sfx("swingh", 0.9);
-      const e = ent4({
-        x: b.x + b.face * 26,
-        y: b.y - 34,
-        v: 215,
-        d: 1,
-        r: 0,
-        c: 0,
-        box() {
-          return { x: this.x - 26, y: this.y - 26, w: 52, h: 52 };
-        },
-        hit() {
-          if (this.d < 0) return;
-          this.d = -1;
-          this.r++;
-          this.v *= 1.12;
-          sfx("perfect", 0.8, 0.9 + this.r * 0.08);
-          sfx("hitb", 0.8);
-          stop2(0.05);
-          shake(0.4, p.face, 0);
-          fx("hit", this.x, this.y, { d: 0.3, s: 1.4 });
-          vib(14);
-        },
+      this.anim("chant", 0.8, 1);
+      this.cx_ = clamp(p.x, this.L + 70, this.R - 70);
+      const x2 = this.cx_, T6 = 0.8 / this.spd;
+      sfx("warn", 0.7);
+      own(b, {
         tz() {
-          if (this.d > 0) {
-            const l = dist(this.x, this.y, p.x, p.y - 24);
-            if (l < this.v * 0.55) W.mk(p.x - 16, p.y - 46, 32, 44, clamp(1 - l / (this.v * 0.55), 0, 1), 0, { lit: 0 });
+          if (this.s < T6) W.mk(x2 - HW, b.fY - 150, HW * 2, 150, this.s / T6, 1, { up: 1, lit: 0 });
+          else if (b.q === 2 && b.pT !== void 0 && !b.pd_) {
+            const h3 = b.hf;
+            W.mk(h3 < 0 ? x2 - HW : x2, b.fY - 110, HW, 110, clamp(b.s / b.pT, 0, 1), 1, { up: 1, lit: 0 });
           }
         },
-        step(dt2) {
-          this.s += dt2;
-          if (over(b, "volley")) {
-            this.gone = 1;
-            return;
-          }
-          if (this.hd > 0) {
-            this.hd -= dt2;
-            this.x = b.x + b.face * 24;
-            this.y = b.y - 34;
-            if (this.hd <= 0) {
-              b.anim(this.r % 2 ? "sl2" : "sl1", 0.4);
-              sfx("swing2", 0.9);
-              sfx("parry", 0.7);
-              fx("sl_dr", b.x + b.face * 18, b.y - 34, { d: 0.2, s: 1.1, f: b.face < 0 ? 1 : 0, m: EM });
-            }
-            return;
-          }
-          const tx = this.d > 0 ? p.x : b.x, ty = this.d > 0 ? p.y - 24 : b.y - 34, l = dist(tx, ty, this.x, this.y) || 1;
-          this.x += (tx - this.x) / l * this.v * dt2;
-          this.y += (ty - this.y) / l * this.v * dt2;
-          this.c += dt2 * this.v * 0.04 * this.d;
-          if (Math.random() < 0.7) part(this.x, this.y, rnd(-20, 20), rnd(-20, 20), 0.35, hex("#a8ecd8"), 3);
-          if (this.d < 0 && l < 44) {
-            if (this.r >= b.nv) {
-              this.gone = 1;
-              b.q = 3;
+        step() {
+          if (this.s > T6 && !this.o) {
+            this.o = 1;
+            sfx("slam", 1);
+            shake(0.8, 0, 1);
+            fx("dust", x2, b.fY - 4, { d: 0.5, s: 1.9 });
+            if (Math.abs(p.x - x2) < HW - 8 && p.y > b.fY - 90 && act(p)) {
+              b.q = 2;
               b.s = 0;
-              b.anim("stun", 0.9, 1);
-              b.shut = 0;
-              sfx("break", 0.8);
-              shake(0.9);
-              W.flash = 0.12;
-              burst(this.x, this.y, 30, 320, [GOLD7, WH13], { k: 3, life: 0.7 });
-              W.cb.pop(b.x, b.y - 90, "\uB193\uCCE4\uB2E4!");
-              b.addPs(b.psM * 0.45, 1);
-              return;
-            }
-            this.d = 1;
-            this.v *= 1.05;
-            this.hd = 0.32;
-            b.anim("tell1", 0.3);
-            return;
-          } else if (this.d > 0 && l < 20 && p.inv <= 0) {
-            if (b.atk({ x: p.x - 10, y: p.y - 44, w: 20, h: 44 }, 17, { parry: 0 })) {
-              this.gone = 1;
+              b.k = 0;
+              b.pT = void 0;
+              toast("\uACF5\uC774 \uBC18\uB300\uCABD\uC73C\uB85C", 1.2);
+            } else {
               b.q = 4;
               b.s = 0;
+              b.anim("stun", 0.9, 1);
+              W.cb.pop(b.x, b.y - 90, "\uD5DB\uBC29\uC544");
+              b.addPs(b.psM * 0.12);
             }
-          } else if (this.d > 0 && this.s > 14) {
-            this.gone = 1;
-            b.q = 4;
-            b.s = 0;
           }
+          if (this.o && b.q === 2) {
+            p.x = clamp(p.x, x2 - HW + p.w + 3, x2 + HW - p.w - 3);
+          }
+          if (b.q === 3 && !this.br) {
+            this.br = 1;
+            for (let i = 0; i < 18; i++) part(x2 + rnd(-HW, HW), b.fY - rnd(5, 60), rnd(-200, 200), -rnd(60, 260), 0.8, hex(i % 2 ? "#a87048" : "#6c4430"), rnd(3, 6), 600);
+            sfx("break", 0.9);
+          }
+          if (this.br && this.s > 99 || b.q === 4 && b.s > 0.5) this.gone = 1;
         },
         draw() {
-          const X6 = this.x - W.cx, Y6 = this.y - W.cy;
-          spr("misc", "taewak", 0, X6, Y6);
-          const k = clamp(this.v / 700, 0.2, 1);
-          for (let i = 0; i < 10; i++) {
-            const a = this.c + i * 0.628;
-            rect(X6 + Math.cos(a) * 17 - 1, Y6 + Math.sin(a) * 17 - 1, 3, 3, hex(k > 0.6 ? "#ffcf6a" : "#a8ecd8"), EMA(0.9));
+          if (this.br) return;
+          const X6 = x2 - W.cx, k = clamp(this.s / T6, 0, 1), Y6 = b.fY - W.cy - (1 - k * k) * 220;
+          const HB = 72;
+          for (let j = 0; j < HB; j += 3) {
+            const q = HW + 2 + Math.pow(j / HB, 2) * 9, t = j / HB;
+            rect(X6 - q, Y6 - j - 3, q * 2, 3, hex(t > 0.88 ? "#3c2018" : t > 0.5 ? "#4a281c" : "#341a14"), M0);
+            for (const s of [-1, 1]) {
+              const o2 = 13 - 3 * t;
+              rect(s > 0 ? X6 + q : X6 - q - o2, Y6 - j - 3, o2, 3, INK5);
+              rect(s > 0 ? X6 + q + 1 : X6 - q - o2 + 1, Y6 - j - 3, o2 - 2, 3, hex((j / 3 | 0) % 5 === 0 ? "#8c5434" : t > 0.8 ? "#e0a870" : s > 0 ? "#a86c44" : "#c08050"));
+            }
           }
-          light2(this.x, this.y, 90, k > 0.6 ? [1, 0.8, 0.4] : [0.5, 1, 0.9], 1);
+          for (let k2 = 0; k2 < 3; k2++) hoop(X6, Y6 - 8 - k2 * 3, HW - 14 - k2 * 12, hex("#e8dcc8"), AL(0.35), 2, 14);
+          rect(X6 - HW - 12, Y6 - 3, HW * 2 + 24, 5, hex("#5a3020"));
+          if (b.q === 2 && b.pT) {
+            const u = b.pd_ ? 1 : clamp(b.s / b.pT, 0, 1), PY = b.fY - W.cy - (b.pd_ ? 0 : 120 - 20 * u - (u > 0.9 ? 80 * (u - 0.9) * 10 : 0)), PX2 = X6 + b.hf * HW / 2;
+            rect(PX2 - 9, PY - 150, 18, 110, hex("#8c5a3c"));
+            rect(PX2 - 7, PY - 150, 5, 110, hex("#c89068"));
+            rect(PX2 - 23, PY - 46, 46, 46, hex("#2c1a18"));
+            rect(PX2 - 21, PY - 44, 42, 42, hex("#a87048"));
+            rect(PX2 - 21, PY - 44, 42, 5, hex("#e0b080"));
+            rect(PX2 - 21, PY - 5, 42, 4, hex("#fff4e0"), EM);
+          }
         }
       });
-      this.vb = e;
-    } else if (this.q === 2) {
-      if (this.vb.gone) {
-        this.q = 4;
+    }
+    if (this.q === 2) {
+      this.anim("chant", 0.6, 1);
+      if (this.pT === void 0) {
+        this.hf = this.k && Math.random() < 0.35 ? this.hf : pick([-1, 1]);
+        this.pT = 0.52 / this.spd;
         this.s = 0;
-      } else if (!["sl1", "sl2"].includes(this.an) || this.al !== void 0 && this.at > this.ad) this.anim("guard", 1, 1);
-    } else if (this.q === 3) {
-      if (this.s > 1.3) this.end(0.3);
-    } else if (this.q === 4 && this.s > 0.5) this.end(0.3);
-  }, ["bub"]);
-  sig(B5, "reel", 3.6, function(dt, p) {
-    const b = this, N11 = this.ph > 1 ? 4 : 3;
-    this.home(this.h1, dt);
-    this.home(this.h2, dt);
-    if (!this.q) {
-      this.q = 1;
-      this.anim("wide", 0.5, 1);
-      sfx("reel", 0.8, 0.6);
-      W.cb.toast("\uBBF8\uB07C\uC5D0 \uAC78\uB9AC\uBA74 \uBCA0\uC5B4\uC11C \uB04A\uC5B4\uB77C", 1.8);
-      this.hk = ent4({
-        x: clamp(p.x + 90, b.L, b.R),
-        y: b.fY - 250,
-        n: N11,
-        m: 0,
-        t: 0,
-        cut: 0,
-        tz() {
-          if (this.m === 0 && this.t > 0.15) W.mk(this.x - 20, b.fY - 240, 40, 240, clamp((this.t - 0.15) / 0.85, 0, 1), 1, { lit: 0 });
-        },
-        free() {
-          if (this.m === 2 && p.st === "bound") {
-            p.st = "free";
-            p.an = "";
-            p.anim("fall", 0.42, 1);
-            p.inv = 0.7;
-            p.vy = -60;
-          }
-        },
-        step(dt2) {
-          this.t += dt2;
-          if (over(b, "reel") || p.dead) {
-            this.free();
-            this.gone = 1;
-            return;
-          }
-          if (this.m === 0) {
-            const T6 = 1 / b.spd;
-            if (this.t < T6 - 0.24) this.x = damp(this.x, p.x + p.vx * 0.1, 7, dt2);
-            this.y = damp(this.y, b.fY - 230, 8, dt2);
-            if (this.t > T6) {
-              this.m = 1;
-              this.t = 0;
-              sfx("cast", 0.9, 0.6);
-            }
-          } else if (this.m === 1) {
-            this.y += 1150 * dt2;
-            if (p.inv <= 0 && p.st !== "dash" && p.st !== "tug" && Math.abs(p.x - this.x) < 20 && Math.abs(p.y - 24 - this.y) < 34) {
-              this.m = 2;
-              this.t = 0;
-              this.cut = 0;
-              p.unhook();
-              p.atk = null;
-              p.st = "bound";
-              p.an = "";
-              p.anim("hurt", 0.5, 0);
-              p.vx = p.vy = 0;
-              p.gr = false;
-              sfx("latch", 1);
-              shake(0.5, 0, -1);
-              stop2(0.08);
-              vib(40);
-              W.cb.pop(p.x, p.y - 60, "\uB09A\uC600\uB2E4!");
-              return;
-            }
-            if (this.y > b.fY - 14) {
-              this.y = b.fY - 14;
-              this.m = 3;
-              this.t = 0;
-              sfx("land", 0.7);
-              fx("dust", this.x, b.fY - 3, { d: 0.35, s: 1.2 });
-            }
-          } else if (this.m === 2) {
-            if (p.st !== "bound") {
-              this.m = 3;
-              this.t = 0;
-              return;
-            }
-            const top2 = b.fY - 236;
-            this.y = Math.max(top2, this.y - (this.t < 0.25 ? 0 : 78 * b.spd) * dt2);
-            p.x = damp(p.x, this.x + Math.sin(this.t * 9) * 5, 14, dt2);
-            p.y = this.y + 34;
-            p.vy = 0;
-            if (I.p.atk || I.p.hook || I.p.dash || I.p.jump) {
-              I.p.jump = I.p.dash = I.p.hook = 0;
-              this.cut++;
-              sfx("swing1", 0.7, 1 + this.cut * 0.08);
-              sfx("snap", 0.35, 1.4);
-              shake(0.2);
-              fx("hit", this.x, this.y - 10, { d: 0.2, s: 1 });
-              if (this.cut >= 6) {
-                this.free();
-                this.m = 4;
-                this.t = 0;
-                sfx("snap", 1);
-                sfx("perfect", 0.8);
-                W.flash = 0.1;
-                burst(this.x, this.y - 10, 20, 280, [WH13, GOLD7], { k: 3, life: 0.5 });
-                b.addPs(b.psM * 0.16, 1);
-                return;
-              }
-            }
-            if (this.y <= top2) {
-              p.st = "free";
-              p.inv = 0;
-              b.atk({ x: p.x - 20, y: p.y - 50, w: 40, h: 60 }, 15, { parry: 0 });
-              sfx("slam", 0.9);
-              shake(1, 0, 1);
-              this.m = 3;
-              this.t = 0;
-            }
-          } else {
-            if (this.t > 0.3) this.y -= 520 * dt2;
-            if (this.t > 0.75) {
-              if (--this.n > 0) {
-                this.m = 0;
-                this.t = 0;
-                this.x = clamp(p.x + pick([-70, 70]), b.L, b.R);
-              } else {
-                this.gone = 1;
-                b.q = 2;
-                b.s = 0;
-              }
-            }
-          }
-        },
-        draw() {
-          const X6 = this.x - W.cx, Y6 = this.y - W.cy, c2 = this.m === 4 ? Y6 - 60 : Y6 - 12;
-          line(X6, -6, X6, c2, hex("#e8dcc8"), EM, this.m === 2 ? 2 : 1);
-          if (this.m !== 4) {
-            spr("misc", "hookd", 0, X6, Y6);
-            rect(X6 - 5, Y6 - 14, 10, 5, hex("#c02c3c"), EM);
-            light2(this.x, this.y, 80, [1, 0.6, 0.5], 1);
-          }
-          if (this.m === 2) {
-            for (let i = 0; i < 6; i++) rect(X6 - 20 + i * 7, Y6 + 44, 5, 5, i < this.cut ? GOLD7 : hex("#3a2c48"), EM);
-            text("\uBCA0\uAE30 \uC5F0\uD0C0", X6, Y6 + 54, hex("#fff0c0"), "x", 1, INK6);
-          }
-        }
-      });
-    }
-    if (this.q === 2 && this.s > 0.4) {
-      this.anim("idle", 2, 1);
-      this.end(0.4);
-    }
-  }, ["moonr"]);
-  sig(Bro6, "food", 3.4, function(dt, p) {
-    const A3 = this.m || this, B_ = A3.mate || this, b = this;
+        this.pd_ = 0;
+      }
+      if (!this.pd_ && this.s > this.pT) {
+        this.pd_ = 1;
+        this.s = 0;
+        sfx("slam", 0.9, 1.2);
+        shake(0.5, 0, 1);
+        if (sgn(p.x - this.cx_) === this.hf) zapP(this, 14);
+      } else if (this.pd_ && this.s > 0.16) {
+        if (++this.k >= n3) {
+          this.q = 3;
+          this.s = 0;
+          good(this, 0.16, this.cx_, this.fY - 40, "\uC808\uAD6C\uAC00 \uAE68\uC84C\uB2E4");
+        } else this.pT = void 0;
+      }
+    } else if (this.q === 3 && this.s > 0.5) this.end(0.4);
+    else if (this.q === 4 && this.s > 1.3) this.end(0.3);
+  } });
+  swap2(N12, ["pounce"], [["far", 3]], { p_far(dt, p) {
+    const b = this;
     if (!this.q) {
       this.q = 1;
       this.vx = 0;
-      this.anim("roar", 0.6);
-      sfx("growl", 0.6, 1.2);
-      W.cb.toast("\uC0DD\uC120\uC744 \uBA3C\uC800 \uCCD0 \uB0B4\uB77C", 1.5);
-      this.fn = this.ph > 1 ? 3 : 2;
-      this.fsh = null;
-    }
-    if (this.q === 1 && this.s > 0.4) {
-      this.q = 2;
-      this.s = 0;
-      const x2 = clamp((A3.x + B_.x) / 2 > (this.L + this.R) / 2 ? rnd(this.L + 50, this.L + 190) : rnd(this.R - 190, this.R - 50), this.L + 40, this.R - 40);
-      sfx("fall", 0.5, 1.4);
-      this.fsh = ent4({
-        x: x2,
-        y: b.fY - 260,
-        vy: 0,
-        vx: 0,
-        g: 0,
-        out: 0,
-        box() {
-          return { x: this.x - 18, y: this.y - 30, w: 36, h: 36 };
-        },
-        hit() {
-          if (this.out || over(b, "food")) return;
-          this.out = 1;
-          this.vx = p.face * 420;
-          this.vy = -330;
-          sfx("hitb", 0.9);
-          sfx("bite", 0.5, 1.5);
-          stop2(0.05);
-          W.cb.pop(this.x, this.y - 40, "\uBE8F\uC5C8\uB2E4!");
-        },
-        step(dt2) {
-          this.s += dt2;
-          if (over(b, "food")) {
-            this.gone = 1;
-            return;
-          }
-          this.vy += 900 * dt2;
-          this.x += this.vx * dt2;
-          this.y += this.vy * dt2;
-          if (!this.out && this.y > b.fY - 8) {
-            this.y = b.fY - 8;
-            if (!this.g) {
-              this.g = 1;
-              sfx("splash", 0.6);
-              fx("dust", this.x, b.fY - 3, { d: 0.3 });
-            }
-            this.vy = 0;
-          }
-          if (this.out && this.s > 9) this.gone = 1;
-          if (this.out && !this.w && (this.x < b.L + 10 || this.x > b.R - 10 || this.vy > 0)) {
-            this.w = 1;
-            b.clash(this);
-          }
-        },
-        draw() {
-          const X6 = this.x - W.cx, Y6 = this.y - W.cy, a = this.out ? W.t * 14 : Math.sin(W.t * 16) * 0.18, c2 = Math.cos(a), s = Math.sin(a), R2 = (x0, y0, x1, y1, k, m3) => quad4("white", X6 + x0 * c2 - y0 * s, Y6 + x0 * s + y0 * c2, X6 + x1 * c2 - y0 * s, Y6 + x1 * s + y0 * c2, X6 + x1 * c2 - y1 * s, Y6 + x1 * s + y1 * c2, X6 + x0 * c2 - y1 * s, Y6 + x0 * s + y1 * c2, 0, 0, 1, 1, hex(k), m3 || M0);
-          R2(-17, -8, 15, 6, "#142030");
-          R2(-15, -6, 12, 4, "#5c88a8");
-          R2(-15, -6, 12, -3, "#a4d0e0");
-          R2(-13, 1, 10, 4, "#e8f4f0");
-          R2(12, -10, 20, -2, "#3c6484");
-          R2(12, 0, 20, 8, "#3c6484");
-          R2(-12, -4, -9, -1, "#ffffff", EM);
-          if (!this.out) {
-            light2(this.x, this.y - 10, 80, [1, 0.9, 0.6], 1);
-            rect(X6 - 1, Y6 - 34 + Math.sin(W.t * 8) * 2, 3, 8, GOLD7, EM);
-            rect(X6 - 3, Y6 - 28 + Math.sin(W.t * 8) * 2, 7, 2, GOLD7, EM);
-          }
-        }
-      });
-    }
-    if (this.q === 2 && this.fsh && !this.fsh.out) {
-      const f2 = this.fsh;
-      for (const o2 of [A3, B_]) {
-        if (o2 !== this && !["idle", "hold"].includes(o2.st)) continue;
-        if (o2 !== this && o2.st !== "hold") o2.go("hold");
-        o2.face = sgn(f2.x - o2.x) || 1;
-        const l = Math.abs(f2.x - o2.x);
-        if (f2.g && this.s > 0.75) {
-          o2.vx = o2.face * (this.ph > 1 ? 205 : 165);
-          o2.x = clamp(o2.x + (o2 === this ? 0 : 0), o2.L, o2.R);
-          o2.anim("walk", 0.42, 1);
-          if (l < 26) {
-            f2.gone = 1;
-            o2.vx = 0;
-            o2.anim("bite", 0.6);
-            sfx("bite", 1, 0.8);
-            sfx("sip", 0.6, 0.7);
-            A3.hp = Math.min(A3.hpM, A3.hp + A3.hpM * 0.025);
-            W.cb.pop(o2.x, o2.y - 70, "\uAFC0\uAEBD!");
-            burst(o2.x, o2.y - 30, 14, 160, [GOLD7, WH13], { k: 3, life: 0.5 });
-            this.q = 3;
-            this.s = 0;
-            this.eat = o2;
-            break;
-          }
-        } else {
-          o2.vx = 0;
-          o2.anim("idle", 0.7, 1);
-        }
-      }
-    }
-    if (this.q === 3) {
-      for (const o2 of [A3, B_]) o2.vx = damp(o2.vx, 0, 8, dt);
-      if (this.s > 0.8) {
-        if (--this.fn > 0) {
-          this.q = 1;
-          this.s = 0.1;
-        } else {
-          const o2 = this === A3 ? B_ : A3;
-          if (o2.st === "hold") o2.end(0.8);
-          this.end(0.3);
-        }
-      }
-    }
-    if (this.q === 4) {
-      for (const o2 of [A3, B_]) o2.vx = 0;
-      if (this.s > 1.5) {
-        const o2 = this === A3 ? B_ : A3;
-        if (o2.st === "hold") o2.end(0.8);
-        this.end(0.4);
-      }
-    }
-  }, ["mudr"], {
-    /** 밥을 놓친 형제가 서로를 들이받는다 */
-    clash(f2) {
-      f2.gone = 1;
-      const A3 = this.m || this, B_ = A3.mate || this;
-      this.q = 4;
-      this.s = 0;
-      for (const o2 of [A3, B_]) {
-        o2.face = sgn((o2 === A3 ? B_ : A3).x - o2.x) || 1;
-        o2.vx = 0;
-        o2.anim("stun", 0.8, 1);
-        fx("hit", o2.x + o2.face * 16, o2.y - 34, { d: 0.3, s: 1.2 });
-      }
-      W.cb.pop((A3.x + B_.x) / 2, A3.fY - 90, "\uB124\uAC00 \uBA39\uC5C8\uC9C0!");
-      sfx("croak", 0.9, 0.8);
-      sfx("slam", 0.7);
-      shake(0.6);
-      A3.addPs(A3.psM * 0.42, 1);
-    }
-  });
-  sig(M25, "wall", 3.4, function(dt, p) {
-    const n3 = this.ph > 1 ? 5 : 4, b = this;
-    if (!this.q) {
-      this.q = 1;
-      this.k = 0;
-      this.vx = 0;
-      this.d0 = p.x < this.x ? -1 : 1;
-      this.anim("stomp", 0.6);
-      sfx("boom", 0.5, 0.7);
-      W.cb.toast("\uB6AB\uB9B0 \uCE78\uC73C\uB85C \uC9C0\uB098\uAC00\uB77C", 1.5);
-      this.of = ri(0, 2);
-    }
-    if (this.k < n3 && this.s > 0.5 + this.k * 1.25 / this.spd) {
-      const g2 = [[0, 52], [58, 112], [0, 52], [104, 166], [58, 112]][(this.k + this.of) % 5], d = this.k % 2 && this.ph > 1 ? -this.d0 : this.d0;
-      this.k++;
-      this.anim("sweep", 0.6);
-      sfx("fling", 0.7, 0.6);
-      const T6 = 0.55, x0 = d > 0 ? b.L - 10 : b.R + 10;
-      ent4({
-        x: x0,
-        ps: 0,
-        step(dt2) {
-          this.s += dt2;
-          if (over(b, "wall")) {
-            this.gone = 1;
-            for (let i = 0; i < 8; i++) fx("hit", this.x + rnd(-10, 10), b.fY - rnd(200), { d: 0.3 });
-            return;
-          }
-          if (this.s < T6) return;
-          this.x += d * 215 * b.spd * dt2;
-          if (Math.random() < 0.5) part(this.x - d * 14, b.fY - rnd(4), -d * 40, -rnd(20, 70), 0.4, hex("#e4f8ff"), 3);
-          const y = b.fY - p.y;
-          if (!this.b && Math.abs(p.x - this.x) < 13 + p.w * 0.6 && (y < g2[0] - 4 || y + 34 > g2[1] + 6) && b.atk({ x: this.x - 15, y: b.fY - 240, w: 30, h: 240 }, 15, { parry: 0 })) this.b = 1;
-          if (!this.b && !this.o && (this.x - p.x) * d > 22) {
-            this.o = 1;
-            b.addPs(b.psM * 0.05);
-            sfx("glint", 0.5, 1.3);
-          }
-          if (d > 0 ? this.x > b.R + 14 : this.x < b.L - 14) this.gone = 1;
-        },
-        tz() {
-          if (this.s < T6) {
-            for (const [a, c2] of [[0, g2[0]], [g2[1], 230]]) if (c2 > a) W.mk(x0 - 15, b.fY - c2, 30, c2 - a, this.s / T6, 1, { lit: 0 });
-          }
-        },
-        draw() {
-          const k = Math.min(1, this.s / T6), X6 = Math.round(this.x - W.cx), Y6 = b.fY - W.cy;
-          for (const [a, c2] of [[0, g2[0]], [g2[1], 230]]) {
-            const h3 = (c2 - a) * k;
-            if (h3 < 2) continue;
-            const y = a === 0 ? Y6 - h3 : Y6 - c2;
-            rect(X6 - 15, y, 30, h3, hex("#16385c"));
-            rect(X6 - 13, y + 1, 26, h3 - 2, hex("#4c94bc"));
-            rect(X6 - 13, y + 1, 8, h3 - 2, hex("#a8e0f0"));
-            rect(X6 - 11, y + 3, 2, h3 - 6, WH13, EM);
-            for (let i = 8; i < h3 - 4; i += 17) {
-              rect(X6 - 13, y + i, 26, 2, hex("#2c6890"));
-              rect(X6 - 3 + i % 3 * 4, y + i - 8, 3, 6, hex("#d8f4ff"));
-            }
-          }
-          rect(X6 - 17, Y6 - g2[1] - 2, 34, 3, GOLD7, EM);
-          if (g2[0]) rect(X6 - 17, Y6 - g2[0], 34, 3, GOLD7, EM);
-          light2(this.x, b.fY - (g2[0] + g2[1]) / 2, 80, [1, 0.9, 0.5], 0.9);
-        }
-      });
-    }
-    this.face = sgn(p.x - this.x) || 1;
-    if (this.s > 0.5 + n3 * 1.25 / this.spd + 2.6) this.end(0.3);
-  }, ["boom"]);
-  M25.prototype.X.push(["boom", 2.4, 0.95]);
-  sig(M36, "lift", 3.4, function(dt, p) {
-    const b = this, D_ = this.ph > 1 ? 7 : 5.4;
-    if (!this.q) {
-      this.q = 1;
-      this.k = 0;
-      this.nx = 1.3;
-      sfx("breath", 1, 0.8);
-      W.cb.toast("\uBC14\uB78C\uC744 \uD0D4\uB2E4. \uC704\uC544\uB798\uB85C \uC6C0\uC9C1\uC5EC \uD53C\uD558\uB77C", 2);
-      if (p.gr) {
-        p.vy = -420;
-        p.gr = false;
-      }
-      this.d_ = this.x < p.x ? 1 : -1;
-      this.q2 = 0;
-    }
-    if (this.s < D_) {
-      W.zone = { fx: 0, fy: 0, up: p.y < this.fY - 214 ? 60 : I.y < 0 || I.h.jump ? -185 : p.y > this.fY - 70 ? -150 : -4 };
-      for (let i = 0; i < 2; i++) part(W.cx + rnd(VW), this.fY - rnd(10), rnd(-20, 20), -rnd(260, 460), 0.8, WH13, 3);
-    } else W.zone = null;
-    if (!this.q2) {
-      this.x = damp(this.x, this.d_ > 0 ? this.L - 20 : this.R + 20, 4, dt);
-      this.y = damp(this.y, p.y - 6, 4, dt);
-      this.face = this.d_;
-      this.anim("idle", 0.6, 1);
-      if ((this.nx -= dt) < 0.8 && !this.ln && this.s < D_) {
-        const y = this.ln = clamp(p.y - 22, this.fY - 215, this.fY - 24);
-        sfx("warn", 0.5);
-        ent4({ tz() {
-          W.mk(W.cx - 20, y - 17, VW + 40, 34, clamp(this.s / 0.8, 0, 1), 1, { f: b.d_, lit: 0 });
-        }, step(dt2) {
-          this.s += dt2;
-          if (this.s > 0.82 || over(b, "lift")) this.gone = 1;
-        }, draw() {
-        } });
-      }
-      if (this.ln) this.y = damp(this.y, this.ln + 16, 14, dt);
-      if (this.nx < 0 && this.ln) {
-        this.q2 = 1;
-        this.b = 0;
-        this.anim("dive", 0.3);
-        sfx("dash", 1, 0.8);
-      } else if (this.s >= D_ && !this.ln) {
-        this.sd = -this.d_;
-        this.end(0.5);
-      }
-    } else {
-      this.x += this.d_ * 640 * this.spd * dt;
-      if (!this.b && this.atk({ x: this.x - 38, y: this.y - 30, w: 76, h: 30 }, 14, { parry: 0 })) this.b = 1;
-      if (Math.random() < 0.7) part(this.x - this.d_ * 30, this.y - rnd(4, 26), -this.d_ * 60, 0, 0.4, WH13, 3);
-      if (this.ph > 1 && !this.sh && Math.abs(this.x - p.x) > 90 && (this.x - p.x) * this.d_ > 0) {
-        this.sh = 1;
-        for (const v of [-90, 90]) shot({ x: this.x, y: this.y - 14, vx: -this.d_ * 170, vy: v, r: 8, dmg: this.dm(10), src: this, parry: 1, life: 2 });
-      }
-      if (this.d_ > 0 ? this.x > this.R + 30 : this.x < this.L - 30) {
-        this.q2 = 0;
-        this.sh = 0;
-        this.ln = 0;
-        this.nx = 1;
-        this.d_ *= -1;
-      }
-    }
-  }, ["tails"]);
-  sig(M55, "tie", 3.2, function(dt, p) {
-    const b = this, T6 = 0.62 / this.spd;
-    if (!this.q) {
-      this.q = 1;
-      this.vx = 0;
-      this.face = sgn(p.x - this.x) || 1;
-      this.anim("tell", T6);
-      sfx("charge", 0.5, 1.3);
-      const x2 = clamp(p.x, this.L + 40, this.R - 40);
-      this.tx = x2;
-      ent4({ tz() {
-        W.mk(x2 - 74, b.fY - 96, 148, 96, clamp(this.s / T6, 0, 1), 1, { up: 1, lit: 0 });
-      }, step(dt2) {
-        this.s += dt2;
-        if (over(b, "tie") || this.s > T6) this.gone = 1;
+      this.pn = this.ph > 1 ? 4 : 3;
+      gone(this, 1);
+      sfx("jump", 0.6);
+      fx("dust", this.x, this.fY - 4, { d: 0.4, s: 1.5 });
+      this.bx = this.x;
+      this.bd = p.x > (this.L + this.R) / 2 ? -1 : 1;
+      this.wT_ = 0.7;
+      this.ok_ = 0;
+      toast("\uB208\uC774 \uAE08\uBE5B\uC77C \uB54C \uB6F0\uC5B4\uB4E0\uB2E4", 1.7);
+      own(b, { die() {
+        gone(b, 0);
+      }, tz() {
+        if (b.q === 3) W.mk(b.tx - 46, b.fY - 92, 92, 92, clamp(b.s / b.jT, 0, 1), 1, { up: 1, lit: 0 });
       }, draw() {
+        const X6 = b.bx - W.cx, Y6 = b.fY - W.cy - 64, far = hex("#54648c");
+        if (b.q === 1 || b.q === 2) {
+          const n3 = b.q === 2 ? "crouch" : "walk", N11 = nf("n1", n3);
+          sprR("n1", n3, Math.floor(b.s * 14) % N11, X6, Y6, 0, 0.55, far, M0);
+          if (b.q === 2) {
+            const c2 = b.rl ? GOLD5 : WH11;
+            disc(X6 + b.bd * 17, Y6 - 20, 3 + 2 * Math.sin(b.s * 30), c2, EM);
+            light2(b.bx + b.bd * 17, b.fY - 84, b.rl ? 90 : 50, b.rl ? [1, 0.8, 0.3] : [0.8, 0.8, 0.9], 1.4);
+          }
+        } else if (b.q === 3) {
+          const u = clamp(b.s / b.jT, 0, 1), n3 = "leap", N11 = nf("n1", n3);
+          sprR("n1", n3, Math.min(N11 - 1, Math.floor(u * N11)), lerp(X6, b.tx - W.cx, u), lerp(Y6, b.fY - W.cy, u) - Math.sin(u * Math.PI) * 70, 0, lerp(0.55, 1.12, u * u), u < 0.5 ? far : WH11, M0);
+        }
       } });
     }
-    if (this.q === 1 && this.s > T6) {
-      this.q = 2;
-      this.s = 0;
-      this.anim("slash", 0.5);
-      sfx("stab", 1);
-      shake(0.5, 0, 1);
-      const x2 = this.tx, R2 = 96, got = Math.abs(p.x - x2) < 74 && p.y > b.fY - 96 && p.inv <= 0 && p.st !== "dash";
-      if (W.tied) W.tied.gone = 1;
-      W.tied = ent4({
-        x: x2,
-        y: b.fY,
-        on: got,
-        hpn: 2,
-        box() {
-          return { x: x2 - 16, y: b.fY - 74, w: 32, h: 76 };
-        },
-        hit() {
-          if (!this.on || this.gone) return;
-          this.hpn--;
-          this.sk = 0.2;
-          sfx("parry", 0.8, 1.2);
-          fx("hit", x2, b.fY - 40, { d: 0.25, s: 1.2 });
-          if (this.hpn <= 0) {
-            this.gone = 1;
-            sfx("snap", 1);
-            sfx("perfect", 0.6);
-            W.cb.pop(x2, b.fY - 90, "\uB04A\uC5C8\uB2E4!");
-            burst(x2, b.fY - 40, 20, 260, [hex("#ff6458"), WH13], { k: 3, life: 0.5 });
-            b.addPs(b.psM * 0.2, 1);
-          }
-        },
+    if (this.q === 1) {
+      this.bx += this.bd * 300 * this.spd * dt;
+      if (this.bx < this.L + 30 && this.bd < 0 || this.bx > this.R - 30 && this.bd > 0) this.bd *= -1;
+      if (this.s > this.wT_) {
+        this.q = 2;
+        this.s = 0;
+        this.rl = this.ok_ > 0 || Math.random() < 0.62;
+        if (!this.rl) this.ok_++;
+        sfx(this.rl ? "warn" : "glint", 0.8, this.rl ? 1 : 1.4);
+      }
+    } else if (this.q === 2) {
+      if (this.s > 0.34 / this.spd) {
+        this.s = 0;
+        if (this.rl) {
+          this.ok_ = 0;
+          this.q = 3;
+          this.jT = 0.56 / this.spd;
+          this.tx = clamp(p.x + p.vx * 0.22, this.L + 24, this.R - 24);
+          sfx("jump", 0.9, 0.7);
+        } else {
+          this.q = 1;
+          this.wT_ = rnd(0.22, 0.5);
+        }
+      }
+    } else if (this.q === 3) {
+      if (this.s > this.jT) {
+        this.q = 4;
+        this.s = 0;
+        this.x = this.tx;
+        this.y = this.fY;
+        gone(this, 0);
+        this.face = sgn(p.x - this.x) || 1;
+        this.anim("land", 0.5);
+        sfx("slam", 0.9);
+        sfx("growl", 0.6);
+        shake(0.7, 0, 1.4);
+        fx("dust", this.x, this.fY - 4, { d: 0.45, s: 1.7 });
+        this.atk({ x: this.x - 46, y: this.fY - 92, w: 92, h: 92 }, 16, { parry: 0 });
+      }
+    } else if (this.q === 4 && this.s > (this.pn > 1 ? 0.34 : 0.8)) {
+      if (--this.pn > 0) {
+        gone(this, 1);
+        this.bx = this.x;
+        this.bd = pick([-1, 1]);
+        this.q = 1;
+        this.s = 0;
+        this.wT_ = rnd(0.3, 0.6);
+      } else this.end(0.4);
+    }
+  } });
+  swap2(N23, ["furrow"], [["push", 3]], { p_push(dt, p) {
+    const b = this;
+    if (beat(this, this.ph > 1 ? 3 : 2, 0.35, 2.5, (k) => {
+      if (!k) toast("\uBC00\uB9AC\uAE30 \uC804\uC5D0 \uB118\uC5B4\uAC00\uB77C", 1.6);
+      const s = k % 2 ? -1 : 1, hh = k % 3 === 1 ? 86 : 50, v = 150 * b.spd;
+      b.anim("cast", 0.8);
+      sfx("step_metal", 0.9, 0.7);
+      own(b, {
+        x: s > 0 ? b.L - 10 : b.R + 10,
         step(dt2) {
-          this.s += dt2;
-          this.sk = (this.sk || 0) - dt2;
-          if (b.dying || b.st === "stun" || p.dead || this.s > (this.on ? 8 : 0.7)) {
-            this.gone = 1;
-            return;
-          }
-          if (this.on && !["cut", "tug"].includes(p.st)) {
-            const dx = p.x - x2, dy = p.y - 24 - (b.fY - 30), l = Math.hypot(dx, dy);
-            if (l > R2) {
-              const nx = x2 + dx / l * R2, ny = b.fY - 30 + dy / l * R2 + 24;
-              if (!solid(nx, p.y - 10)) p.x = nx;
-              if (p.y < ny - 2 && dy < 0) {
-                p.y = ny;
-                p.vy = Math.max(0, p.vy);
-              }
-              if (p.vx * dx > 0) p.vx = 0;
-              if (!(this.t_ > W.t)) {
-                this.t_ = W.t + 0.4;
-                sfx("reel", 0.4, 1.5);
-              }
+          if (this.s < 0.4) return;
+          this.x += s * v * dt2;
+          const f2 = this.x + s * (p.w + 7);
+          if (act(p) && p.st !== "dash" && p.y > b.fY - hh + 4 && (p.x - this.x) * s < p.w + 7 && (p.x - this.x) * s > -16) {
+            const e = s > 0 ? b.R - 4 : b.L + 4;
+            if ((e - f2) * s < 4 || moveX(p, f2 - p.x)) {
+              zapP(b, 20);
+              p.x = clamp(p.x - s * 40, b.L + 10, b.R - 10);
+              sfx("break", 0.8);
             }
+            p.vx = s * v;
           }
+          if (Math.random() < 0.5) fx("dust", this.x + s * 12, b.fY - 3, { d: 0.3, vx: s * 60 });
+          if ((this.x - (s > 0 ? b.R : b.L)) * s > 16) this.gone = 1;
+        },
+        tz() {
+          const x2 = this.x + s * 8;
+          W.mk(s > 0 ? x2 : x2 - 70, b.fY - hh, 70, hh, this.s < 0.4 ? this.s / 0.4 : 1, 0, { lit: 0, f: s });
         },
         draw() {
-          const X6 = x2 - W.cx + (this.sk > 0 ? rnd(-2, 2) : 0), Y6 = b.fY - W.cy;
-          line(X6 + 3, Y6 + 4, X6 - 5, Y6 - 72, INK6, M0, 6);
-          line(X6 + 3, Y6 + 4, X6 - 5, Y6 - 72, hex("#c8d0dc"), M0, 3);
-          line(X6 + 2, Y6, X6 - 5, Y6 - 70, WH13, EM, 1);
-          if (this.on) {
-            const a = p.x - W.cx, c2 = p.y - 24 - W.cy, l = dist(X6, Y6, a, c2), sg = Math.max(0, R2 - l) * 0.5;
-            let px2 = X6 - 5, py2 = Y6 - 66;
-            for (let i = 1; i <= 12; i++) {
-              const t = i / 12, q = lerp(X6 - 5, a, t), w3 = lerp(Y6 - 66, c2, t) + Math.sin(t * Math.PI) * sg;
-              line(px2, py2, q, w3, hex("#ff4c44"), EM, 2);
-              px2 = q;
-              py2 = w3;
-            }
-            for (let i = 0; i < 2; i++) rect(X6 - 9 + i * 9, Y6 - 88, 7, 7, i < this.hpn ? hex("#ff6458") : hex("#38202c"), EM);
-            light2(x2, b.fY - 40, 70, [1, 0.4, 0.35], 1);
+          const X6 = Math.round(this.x - W.cx), Y6 = b.fY - W.cy;
+          rect(X6 - 9, Y6 - hh - 2, 18, hh + 2, INK5);
+          rect(X6 - 8, Y6 - hh - 1, 16, hh + 1, hex("#a87440"), M0);
+          rect(X6 + (s > 0 ? 5 : -8), Y6 - hh - 1, 3, hh + 1, hex("#f0c880"), EMA(1));
+          for (let i = 0; i < hh / 14; i++) {
+            rect(X6 - 8, Y6 - hh + 4 + i * 14, 16, 1, hex("#5c3820"));
+            rect(X6 - 5 + i * 3 % 8, Y6 - hh + 9 + i * 14, 2, 2, hex("#e8e8f0"), EM);
           }
+          for (let i = 0; i < 9; i++) {
+            const w3 = 46 - i * 5 + Math.round(Math.sin(this.s * 14 + i) * 2);
+            rect(s > 0 ? X6 + 9 : X6 - 9 - w3, Y6 - 2 - i * 3, w3, 3, hex(i % 3 ? "#eef4ff" : "#c8d4f0"), i % 3 ? EM : M0);
+          }
+          for (let i = 0; i < 4; i++) rect(X6 + s * (14 + (this.s * 90 + i * 13) % 46), Y6 - 8 - Math.abs(Math.sin(this.s * 9 + i * 2)) * 22, 3, 3, WH11, EM);
+          line(X6 - s * 6, Y6 - hh * 0.6, X6 - s * 90, Y6 - hh * 0.6 - 26, hex("#8c6438"), M0, 4);
         }
       });
-      if (got) {
-        W.cb.pop(p.x, p.y - 60, "\uBB36\uC600\uB2E4!");
-        vib(30);
-      }
-    }
-    if (this.q === 2 && this.s > 0.5) this.end(0.15);
-  }, ["pins"]);
-  var BEAT = [[0, 0.75, 1.5, 1.85], [0, 0.35, 1.1, 1.45], [0, 0.7, 1.05, 1.75], [0, 0.35, 0.7, 1.6]];
-  sig(M82, "beat", 3.6, function(dt, p) {
-    const b = this, L = 1.25;
+    }, 2.5)) this.end(0.3);
+  } });
+  swap2(N32, ["butt"], [["flood", 3]], { p_flood(dt, p) {
+    const b = this, D_ = this.ph > 1 ? 8 : 6.8;
     if (!this.q) {
       this.q = 1;
       this.vx = 0;
-      this.k = 0;
-      this.face = sgn(p.x - this.x) || 1;
-      this.anim("chant", 1, 1);
-      sfx("bell", 0.6, 0.8);
-      W.cb.toast("\uCFF5 \uC18C\uB9AC\uC5D0 \uB9DE\uCDB0 \uB6F0\uC5B4\uB77C", 1.6);
-      const u = this.ph > 1 ? [pick(BEAT), pick(BEAT)] : [pick(BEAT)];
-      this.bt = u.flatMap((q, i) => q.map((t2) => L + t2 / this.spd + i * 2.5 / this.spd));
-      this.bk = 0;
-      ent4({
-        step(dt2) {
-          this.s += dt2;
-          if (over(b, "beat") || b.bk >= b.bt.length && b.s > b.bt.at(-1) + 0.3) this.gone = 1;
+      this.anim("cast", 1, 1);
+      sfx("splash", 1, 0.6);
+      sfx("breath", 0.7);
+      toast("\uAE30\uB8B0\uB97C \uCCD0\uC11C \uB3CC\uB824\uBCF4\uB0B4\uB77C", 1.8);
+      this.nx = 0.9;
+      this.lv_ = 0;
+      own(b, {
+        die() {
+          b.air = 0;
+          W.dim = 0;
         },
-        tz() {
-          const t2 = b.bt[b.bk];
-          if (t2 !== void 0 && t2 - b.s < 0.5) W.mk(b.L - 14, b.fY - 18, b.R - b.L + 28, 18, 1 - (t2 - b.s) / 0.5, 1, { up: 1, lit: 0 });
+        step(dt2) {
+          const u = this.s;
+          b.lv_ = damp(b.lv_, u > D_ - 0.6 ? 0 : 1, 3, dt2);
+          const top2 = b.fY - 196 * b.lv_;
+          if (act(p) && p.y - 20 > top2 && b.lv_ > 0.5) {
+            if (!p.gr && p.vy > 86) p.vy = damp(p.vy, 86, 14, dt2);
+            if (!p.gr && (this.j = (this.j || 0) - dt2) < 0) {
+              this.j = 0.42;
+              p.dj = 0;
+              p.adash = Math.max(1, p.adash);
+            }
+            if (Math.random() < 0.12) part(p.x, p.y - 38, rnd(-8, 8), -rnd(30, 60), 0.8, hex("#d8fff6"), 3);
+          }
         },
         draw() {
-          const X6 = p.x - W.cx, Y6 = p.y - W.cy - 74;
-          rect(X6 - 26, Y6 + 17, 52, 3, INK6, AL(0.8));
-          rect(X6 - 24, Y6 + 17, 48, 1, hex("#dce8ff"), EMA(0.9));
-          for (let i = b.bk; i < b.bt.length; i++) {
-            const u2 = b.bt[i] - b.s;
-            if (u2 > 1.25 || u2 < 0) continue;
-            const y = Y6 + 14 - u2 * 62, r5 = u2 < 0.12 ? 7 : 5;
-            for (let j = -r5; j <= r5; j++) {
-              const z5 = Math.sqrt(r5 * r5 - j * j);
-              rect(X6 - z5, y + j, z5 * 2, 1, hex(u2 < 0.12 ? "#ffffff" : "#f4e8b0"), EMA(clamp((1.25 - u2) * 4, 0, 1)));
-            }
-          }
+          W.wtS = W.t;
+          W.wtY = b.fY + 4 - 200 * b.lv_;
         }
       });
     }
-    const t = this.bt[this.bk];
-    if (t !== void 0) {
-      if (this.s > t - 0.26 && !this.pr) {
-        this.pr = 1;
-        this.anim("pound", 0.5);
+    if (this.q === 1) {
+      this.air = 1;
+      this.y = damp(this.y, this.fY - 34 * this.lv_ - Math.sin(this.s * 1.6) * 12 * this.lv_, 4, dt);
+      this.x = clamp(this.x + clamp((p.x - this.x) * 0.35, -46, 46) * dt, this.L + 30, this.R - 30);
+      this.face = sgn(p.x - this.x) || 1;
+      if ((this.nx -= dt) < 0 && this.s < D_ - 1.6) {
+        this.nx = (this.ph > 1 ? 0.62 : 0.84) / this.spd;
+        own(b, { x: clamp(p.x + rnd(-170, 170), b.L + 20, b.R - 20), y: b.fY - 206, vx: 0, vy: 46, r: 0, box() {
+          return { x: this.x - 20, y: this.y - 20, w: 40, h: 40 };
+        }, hit() {
+          if (this.r) return;
+          this.r = 1;
+          const a = Math.atan2(b.y - 44 - this.y, b.x - this.x);
+          this.vx = Math.cos(a) * 460;
+          this.vy = Math.sin(a) * 460;
+          sfx("clank", 0.9, 1.2);
+          fx("hit", this.x, this.y, { d: 0.2 });
+        }, step(dt2) {
+          if (!this.r) {
+            this.vx = damp(this.vx, clamp((p.x - this.x) * 1.2, -62, 62), 2, dt2);
+            this.vy = damp(this.vy, clamp((p.y - 24 - this.y) * 1.2, -34, 52), 2, dt2);
+          }
+          this.x += this.vx * dt2;
+          this.y += this.vy * dt2;
+          let bo = 0;
+          if (this.r) {
+            if (Math.hypot(b.x - this.x, b.y - 44 - this.y) < 38) {
+              good(b, 0.11, this.x, this.y);
+              bo = 1;
+            } else if (this.s > 12 || this.x < b.L - 30 || this.x > b.R + 30) bo = 1;
+          } else if (pdot(b, this.x, this.y, 15, 14) || this.y > b.fY - 12 || this.s > 6.5) bo = 1;
+          if (bo) {
+            this.gone = 1;
+            fx("boom", this.x, this.y, { d: 0.34, s: 0.9, l: [0.5, 1, 0.9] });
+            sfx("boom", 0.5, 1.2);
+            shake(0.25);
+            if (!this.r) pdot(b, this.x, this.y, 38, 12);
+          }
+        }, tz() {
+          if (!this.r && this.y > b.fY - 46) W.mk(this.x - 34, b.fY - 60, 68, 60, clamp((this.y - b.fY + 46) / 34, 0, 1), 1, { lit: 0 });
+        }, draw() {
+          const X6 = this.x - W.cx, Y6 = this.y - W.cy;
+          for (let i = 0; i < 8; i++) {
+            const a = i / 8 * 6.283 + this.s;
+            rect(X6 + Math.cos(a) * 16 - 2, Y6 + Math.sin(a) * 16 - 2, 4, 4, hex("#c8a040"));
+          }
+          disc(X6, Y6, 14, INK5);
+          disc(X6, Y6, 12, hex("#3c4c54"));
+          disc(X6 - 3, Y6 - 4, 4, hex("#8ca8b0"));
+          disc(X6, Y6, 3, Math.floor(W.t * 8) & 1 ? RED6 : hex("#701818"), EM);
+          light2(this.x, this.y, 54, [1, 0.4, 0.3], 0.7);
+        } });
       }
-      if (this.s >= t) {
-        this.bk++;
-        this.pr = 0;
-        sfx("slam", 1, this.bk % 2 ? 0.9 : 1.15);
-        sfx("thud", 0.8);
-        shake(0.7, 0, 1);
-        for (let x2 = b.L + 20; x2 < b.R; x2 += 70) fx("dust", x2, b.fY - 3, { d: 0.3, s: 0.9 });
-        shock(this.x + this.face * 50 - W.cx, this.fY - W.cy, 0.5);
-        const got = this.atk({ x: this.L - 14, y: this.fY - 18, w: this.R - this.L + 28, h: 18 }, 14, { parry: 0 });
-        if (!got && p.y < b.fY - 6) {
-          sfx("glint", 0.6, 1 + this.bk * 0.08);
-          this.addPs(this.psM * 0.05);
+      if (this.s > D_) {
+        this.q = 2;
+        this.s = 0;
+        this.anim("stun", 0.9, 1);
+      }
+    } else {
+      this.y = damp(this.y, this.fY, 8, dt);
+      if (this.s > 0.9) {
+        this.y = this.fY;
+        this.air = 0;
+        this.end(0.3);
+      }
+    }
+  } });
+  swap2(N42, ["top", "juggle"], [["tilt", 2.8], ["rps", 2.8]], {
+    /** 무대가 기운다. 미끄러지지 않게 높은 쪽으로 거슬러 올라간다. 낮은 쪽 절반에 무대 장치가 무너져 내린다 */
+    p_tilt(dt, p) {
+      const b = this;
+      if (beat(this, this.ph > 1 ? 4 : 3, 0.3, 2.45, (k) => {
+        const d = k ? this.td_ *= -1 : this.td_ = p.x > (b.L + b.R) / 2 ? 1 : -1, T6 = 0.45 / b.spd, E = 2.02 / Math.sqrt(b.spd), c2 = (b.L + b.R) / 2, x0 = d > 0 ? c2 - 10 : b.L - 14, w3 = d > 0 ? b.R + 14 - x0 : c2 + 10 - x0;
+        b.anim("cast", 0.6);
+        if (!k) toast("\uB192\uC740 \uCABD\uC73C\uB85C \uAC70\uC2AC\uB7EC \uC62C\uB77C\uAC00\uB77C", 1.6);
+        sfx("step_metal", 0.8, 0.6);
+        own(b, {
+          v: 0,
+          tz() {
+            const u = (this.s - T6) / (E - T6);
+            if (u > 0 && u < 1) W.mk(x0, b.fY - 200, w3, 200, u, 1, { up: 1, lit: 0 });
+          },
+          step(dt2) {
+            const on5 = this.s > T6 && this.s < E;
+            if (on5) {
+              this.v = damp(this.v, b.ph > 1 ? 132 : 112, 3, dt2);
+              if (act(p) && p.st !== "dash") {
+                moveX(p, d * this.v * dt2 * (p.gr ? 1 : 0.5));
+                p.x = clamp(p.x, b.L + 6, b.R - 6);
+              }
+              if (Math.random() < 0.6) part(rnd(b.L, b.R), b.fY - 3, d * rnd(90, 190), -rnd(5, 40), 0.4, hex("#ffe0a0"), 3);
+            }
+            if (this.s > E && !this.o) {
+              this.o = 1;
+              sfx("slam", 1);
+              sfx("break", 0.6);
+              shake(0.9, d * 0.5, 1);
+              for (let i = 0; i < w3; i += 44) fx("dust", x0 + i + 20, b.fY - 3, { d: 0.45, s: 1.6 });
+              b.atk({ x: x0, y: b.fY - 200, w: w3, h: 200 }, 16, { parry: 0 });
+            }
+            if (this.s > E + 0.42) this.gone = 1;
+          },
+          draw() {
+            const u = clamp(this.s / T6, 0, 1), m3 = VW / 2, on5 = this.s > T6;
+            if (this.s < E) for (let j = 0; j < 3; j++) for (let i = 0; i < 13; i++) {
+              const X6 = m3 - d * (j * 26 - 20 + i + (on5 ? W.t * 50 % 26 : 0));
+              rect(X6, 20 + i, 3, 3, GOLD5, EMA(u));
+              rect(X6, 44 - i, 3, 3, GOLD5, EMA(u));
+            }
+            W.roS = W.t;
+            W.roT = this.s < E ? d * 0.074 * u : 0;
+            const q = this.s < E ? 0 : Math.min(1, (this.s - E) / 0.1), n3 = Math.max(3, Math.round(w3 / 92)), sw = this.s < E && this.s > T6 ? Math.sin(this.s * 26) * 2 * clamp((this.s - T6) / (E - T6), 0, 1) : 0;
+            for (let i = 0; i < n3; i++) {
+              const X6 = x0 + w3 * (i + 0.5) / n3 - W.cx + sw + d * 8 * u, top2 = this.s < E ? lerp(-50, 52 + i % 2 * 16, clamp(this.s / T6 / 1.6, 0, 1)) : lerp(52 + i % 2 * 16, b.fY - W.cy - 34, q), Y6 = Math.round(top2);
+              if (this.s < E) line(X6, -4, X6, Y6, hex("#d8c090"), M0, 2);
+              if (i % 2) {
+                rect(X6 - 13, Y6, 26, 20, INK5);
+                rect(X6 - 12, Y6 + 1, 24, 18, hex("#4c4460"));
+                rect(X6 - 12, Y6 + 1, 24, 4, hex("#7c7498"));
+                rect(X6 - 15, Y6 + 20, 30, 6, INK5);
+                rect(X6 - 13, Y6 + 21, 26, 4, hex("#ffe8a0"), EM);
+                light2(X6 + W.cx, b.fY - 110, 60, [1, 0.85, 0.5], 0.5);
+              } else {
+                for (let j = 0; j < 17; j++) {
+                  const z5 = [7, 9, 13, 16, 18, 20, 21, 22, 22, 22, 22, 21, 20, 19, 17, 14, 9][j];
+                  rect(X6 - z5 / 2 - 1, Y6 + j * 2, z5 + 2, 2, INK5);
+                  rect(X6 - z5 / 2, Y6 + j * 2, z5, 2, hex(j < 5 ? "#d8b070" : j < 12 ? "#b88848" : "#8c6030"));
+                }
+                rect(X6 - 3, Y6 - 3, 6, 5, hex("#8c2c30"));
+                rect(X6 - 5, Y6 + 14, 10, 2, hex("#8c6030"));
+              }
+            }
+          }
+        });
+      }, 1)) this.end(0.3);
+    },
+    /** 가위바위보: 내민 손을 보고 이기는 것을 누른다. 가위엔 베기, 바위엔 줄, 보엔 점프 */
+    p_rps(dt, p) {
+      const b = this, N11 = this.ph > 1 ? 4 : 3, A3 = [["\uAC00\uC704", "\uBCA0\uAE30", "atk"], ["\uBC14\uC704", "\uB09A\uC2EF\uC904", "hook"], ["\uBCF4", "\uC810\uD504", "jump"]];
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.k = 0;
+        this.w_ = 0;
+        this.face = sgn(p.x - this.x) || 1;
+        this.anim("roar", 0.8);
+        sfx("bell", 0.7, 1.4);
+        own(b, { draw() {
+          const X6 = b.x - W.cx, Y6 = b.y - W.cy - 104, c2 = VW / 2;
+          plate(c2 - 122, 38, 244, 18);
+          A3.forEach(([a, k], i) => {
+            const on5 = b.q === 2 && i === b.hd_;
+            text(a + " \u2192 " + k, c2 - 80 + i * 80, 41, on5 ? GOLD5 : hex("#c8b8a8"), "m", 1);
+          });
+          if (b.q === 2 || b.q === 3) {
+            const t = clamp(1 - b.s / b.rT, 0, 1);
+            disc(X6, Y6, 25, INK5);
+            disc(X6, Y6, 23, hex(b.q === 3 ? b.ok ? "#2c9c84" : "#a02030" : "#fff4e0"), EM);
+            const z5 = hex("#33202c");
+            if (b.hd_ === 0) {
+              line(X6 - 3, Y6 + 8, X6 - 10, Y6 - 13, z5, EM, 5);
+              line(X6 + 3, Y6 + 8, X6 + 10, Y6 - 13, z5, EM, 5);
+              disc(X6, Y6 + 9, 8, z5, EM);
+            } else if (b.hd_ === 1) disc(X6, Y6 + 1, 12, z5, EM);
+            else {
+              disc(X6, Y6 + 6, 9, z5, EM);
+              for (let i = -2; i <= 2; i++) line(X6 + i * 4, Y6 + 4, X6 + i * 7, Y6 - 14 + Math.abs(i) * 3, z5, EM, 4);
+            }
+            if (b.q === 2) rect(X6 - 24, Y6 + 30, 48 * t, 3, t < 0.35 ? RED6 : GOLD5, EM);
+          }
+        } });
+      }
+      if (this.q === 1 && this.s > (this.k ? 0.26 : 0.7)) {
+        this.q = 2;
+        this.s = 0;
+        let h3;
+        do
+          h3 = ri(0, 2);
+        while (h3 === this.hd_ && Math.random() < 0.7);
+        this.hd_ = h3;
+        this.rT = (1.08 - this.k * 0.1) / this.spd;
+        I.p.atk = I.p.hook = I.p.jump = 0;
+        sfx("warn", 0.7, 1 + this.k * 0.12);
+        this.anim("thr", 0.5);
+      } else if (this.q === 2) {
+        let h3 = -1;
+        for (let i = 0; i < 3; i++) if (I.p[A3[i][2]]) h3 = i;
+        if (h3 >= 0 || this.s > this.rT) {
+          this.ok = h3 === this.hd_;
+          this.q = 3;
+          this.s = 0;
+          if (this.ok) {
+            this.w_++;
+            sfx("perfect", 0.7, 1 + this.k * 0.1);
+            p.inv = Math.max(p.inv, 0.3);
+            this.addPs(this.psM * 0.09);
+          } else {
+            sfx("no", 0.9);
+            this.anim("atk", 0.4);
+            fx("hitb", p.x, p.y - 24, { d: 0.3, s: 1.2 });
+            zapP(this, 15);
+          }
+        }
+      } else if (this.q === 3 && this.s > 0.36) {
+        if (++this.k < N11) {
+          this.q = 1;
+          this.s = 0;
+        } else {
+          if (this.w_ === N11) good(this, 0.22, this.x, this.y - 60, "\uB2E4 \uC774\uACBC\uB2E4");
+          this.q = 4;
+          this.s = 0;
+          this.anim(this.w_ === N11 ? "stun" : "roar", 0.9, this.w_ === N11 ? 1 : 0);
+        }
+      } else if (this.q === 4 && this.s > (this.w_ === N11 ? 1.6 : 0.6)) this.end(0.3);
+    }
+  });
+  swap2(N52, ["drill"], [["float", 2.8]], { p_float(dt, p) {
+    const b = this, N11 = this.ph > 1 ? 3 : 2, T6 = 1.75 / this.spd, gap = T6 + 0.5;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.anim("cast", 1, 1);
+      sfx("splash", 0.8);
+      toast("\uC6B0\uC0B0 \uC704\uB85C \uC62C\uB77C\uAC00\uB77C", 1.6);
+      this.k = 0;
+      const cx = clamp(p.x, this.L + 150, this.R - 150), U2 = [-1, 0, 1].map((i) => ({ x: 0, y: b.fY - 62, w: 74, h: 8, ow: 1, dx: 0, c: cx + i * 138, ph: i * 2.1 }));
+      for (const u of U2) {
+        u.x = u.c - 37;
+        W.sol.push(u);
+      }
+      own(b, { die() {
+        W.sol = W.sol.filter((q) => !U2.includes(q));
+        if (p.on && U2.includes(p.on)) p.on = null;
+      }, tz() {
+        const u = this.s % gap / T6;
+        if (u < 1 && this.s < N11 * gap) W.mk(b.L - 14, b.fY - 14, b.R - b.L + 28, 14, u, 1, { lit: 0 });
+      }, step() {
+        for (const u of U2) {
+          const x2 = clamp(u.c + Math.sin(this.s * 0.95 + u.ph) * 52, b.L + 38, b.R - 38) - 37;
+          u.dx = x2 - u.x;
+          u.x = x2;
+          u.y = b.fY - 62 + Math.round(Math.sin(this.s * 2 + u.ph) * 2);
+        }
+        const k = Math.floor((this.s - T6) / gap);
+        if (this.s > T6 && k !== this.kk && k < N11) {
+          this.kk = k;
+          this.z = this.s;
+          sfx("zap", 1, 0.7);
+          sfx("boom", 0.5);
+          shake(0.7, 0, 1);
+          W.flash = 0.12;
+          if (p.y > b.fY - 24) zapP(b, 18);
+        }
+      }, draw() {
+        const Y6 = b.fY - W.cy;
+        for (const u of U2) {
+          const X6 = Math.round(u.x + 37 - W.cx), y = u.y - W.cy, on5 = p.on === u ? 2 : 0;
+          for (let i = 0; i < 13; i++) {
+            const w3 = [12, 30, 44, 54, 62, 68, 72, 76, 78, 80, 80, 80, 78][i], yy = y + i * 2 + on5;
+            rect(X6 - w3 / 2 - 1, yy, w3 + 2, 2, INK5);
+            for (let k = -3; k <= 3; k++) {
+              const a = X6 + k * w3 / 7 - w3 / 14, ww = Math.ceil(w3 / 7);
+              rect(Math.round(a), yy, ww, 2, hex(k & 1 ? i < 4 ? "#fff8dc" : "#f0dcb0" : i < 4 ? "#ff9c50" : i < 9 ? "#e86030" : "#b83c28"));
+            }
+          }
+          for (let k = -3; k <= 3; k++) rect(Math.round(X6 + k * 80 / 7) - 4, y + 26 + on5, 8, 2, hex(k & 1 ? "#d8c090" : "#8c2c20"));
+          rect(X6 - 1, y - 5 + on5, 3, 5, hex("#8c5a3c"));
+          rect(X6 - 1, y + 28, 3, Y6 - y - 34, hex("#6c4838"));
+          rect(X6, y + 28, 1, Y6 - y - 34, hex("#c89068"));
+          light2(u.x + 37, u.y + 10, 80, [1, 0.75, 0.45], 0.5);
+        }
+        if (this.z && this.s - this.z < 0.22) for (let x2 = 0; x2 < VW; x2 += 8) line(x2, Y6 - 3 - rnd(0, 9), x2 + 8, Y6 - 3 - rnd(0, 9), hex(x2 & 8 ? "#ffffff" : "#7cf0ff"), EM, 3);
+      } });
+      this.eT = N11 * gap + 0.2;
+    }
+    if (this.s > this.eT) this.end(0.3);
+  } });
+  swap2(N62, ["vault", "orbit"], [["wrap", 3], ["turn", 2.6]], {
+    /** 이어진 하늘: 왼쪽 끝과 오른쪽 끝이 붙는다. 별빛 벽에 쫓기면 가장자리로 뛰어들어 반대편으로 나온다 */
+    p_wrap(dt, p) {
+      const b = this, N11 = this.ph > 1 ? 5 : 4;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.k = 0;
+        this.pc_ = 0;
+        this.anim("cast", 1, 1);
+        sfx("skill", 0.7, 0.8);
+        toast("\uAC00\uC7A5\uC790\uB9AC\uB85C \uB4E4\uC5B4\uAC00\uBA74 \uBC18\uB300\uD3B8\uC73C\uB85C \uB098\uC628\uB2E4", 2);
+        own(b, { draw() {
+          const Y6 = b.fY - W.cy;
+          for (const [x2, s] of [[b.L + 6, 1], [b.R - 6, -1]]) {
+            const X6 = x2 - W.cx, u = clamp(this.s * 2, 0, 1);
+            rect(X6 - 3, Y6 - 190 * u, 6, 190 * u, WH11, EM);
+            rect(X6 + (s > 0 ? 3 : -9), Y6 - 190 * u, 6, 190 * u, hex("#8c9cff"), EMA(0.75));
+            rect(X6 + (s > 0 ? 9 : -21), Y6 - 190 * u, 12, 190 * u, hex("#5c6ce0"), EMA(0.35));
+            for (let i = 0; i < 9; i++) {
+              const q = (W.t * 0.55 + i * 0.111) % 1;
+              starS(X6 + s * (8 + q * 34), Y6 - 14 - i * 53 % 170, 4 * (1 - q) + 1, W.t * 3 + i, i % 2 ? GOLD5 : WH11, EM);
+            }
+            for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) {
+              const h3 = X6 + s * (44 - (W.t * 36 + i * 13) % 39) - s * j;
+              rect(h3, Y6 - 34 - j, 3, 2, GOLD5, EM);
+              rect(h3, Y6 - 34 + j, 3, 2, GOLD5, EM);
+            }
+            light2(x2, b.fY - 60, 130, [0.6, 0.65, 1], 1.2);
+          }
+        } });
+      }
+      this.pc_ -= dt;
+      if (act(p) && this.pc_ < 0) {
+        const lo = p.x < this.L + 34 && (p.vx < -10 || p.face < 0 && p.st === "dash"), hi2 = p.x > this.R - 34 && (p.vx > 10 || p.face > 0 && p.st === "dash");
+        if (lo || hi2) {
+          this.pc_ = 0.3;
+          fx("ring", p.x, p.y - 22, { d: 0.25 });
+          const nx = lo ? this.R - 40 : this.L + 40;
+          p.unhook && p.unhook();
+          p.x = nx;
+          if (boxHit(p.x - p.w, p.y - p.h, p.x + p.w, p.y - 0.1)) p.y = this.fY;
+          W.cam.x = clamp(W.cam.x + (lo ? 1 : -1) * (this.R - this.L - 80), Math.min(W.cam.x, this.L - 40), Math.max(W.cam.x, this.R - VW + 40));
+          fx("ring", p.x, p.y - 22, { d: 0.25 });
+          burst(p.x, p.y - 22, 10, 180, [GOLD5, WH11], { k: 3, life: 0.35 });
+          sfx("glint", 0.9, 1.2);
+          p.inv = Math.max(p.inv, 0.12);
+          W.ca = 1.5;
         }
       }
-    } else if (this.s > this.bt.at(-1) + 0.7) this.end(0.35);
-  }, ["rain"]);
-  B3.prototype.SIG = "swit";
-  M46.prototype.SIG = "swing";
-  M62.prototype.SIG = "weave";
-  M72.prototype.SIG = "signal";
-
-  // web/src/pc.js
-  var ACT = [["atk", "\uBCA0\uAE30 \xB7 \uB9D0 \uAC78\uAE30"], ["jump", "\uC810\uD504"], ["dash", "\uB300\uC2DC"], ["hook", "\uB09A\uC2EF\uC904"], ["s1", "\uAE30\uC220 1"], ["s2", "\uAE30\uC220 2"], ["heal", "\uAD6D\uBB3C"], ["use", "\uC0B4\uD3B4\uBCF4\uAE30"], ["pause", "\uC26C\uAE30"]];
-  var al = 0;
-  function hints(p, dt) {
-    const o2 = S.o, first = /^(0a|1a|1e)$/.test(W.lv.id), on5 = o2.hint === void 0 ? first : o2.hint;
-    al = damp(al, on5 && !p.role ? 1 : 0, 5, dt);
-    if (al < 0.03) return;
-    const L = [["atk", "\uBCA0\uAE30"], ["jump", "\uC810\uD504"], ["dash", "\uB300\uC2DC"], ["hook", "\uB09A\uC2EF\uC904"], ["heal", "\uAD6D\uBB3C"]];
-    if (S.v.sk[0] || S.v.sk[1]) L.push(["s1", "\uAE30\uC220"]);
-    let x2 = 14;
-    const y = VH - 20;
-    for (const [a, s] of L) {
-      const k = keyName(a), w3 = Math.max(15, tw(k, "s") + 8), h3 = I.h[a] ? 1 : 0;
-      rect(x2, y + h3, w3, 14 - h3, K2.ink, AL(0.82 * al));
-      rect(x2 + 1, y + h3, w3 - 2, 12 - h3, h3 ? K2.verd : K2.ink2, AL(0.95 * al));
-      rect(x2 + 1, y + 12, w3 - 2, 1, K2.line, AL(al));
-      if (al > 0.6) {
-        text(k, x2 + w3 / 2, y + 1 + h3, h3 ? K2.gold : K2.pap, "s", 1);
-        text(s, x2 + w3 + 4, y + 1, K2.pap, "s", 0, K2.ink);
-      }
-      x2 += w3 + tw(s, "s") + 14;
-    }
-  }
-  var bar = (v) => "\u25A0".repeat(Math.round(v * 5)) + "\u25A1".repeat(5 - Math.round(v * 5));
-  function pcOpts(g2, X6, w3, bk) {
-    const o2 = S.o, V3 = [0, 0.2, 0.4, 0.6, 0.8, 1];
-    if (g2.keys) {
-      text("\uD0A4 \uBC14\uAFB8\uAE30", VW / 2, 24, K2.pap, "x", 1);
-      ACT.forEach(([a, n3], i) => item(X6, 48 + i * 18, w3, n3, () => {
-        I.p.ok = I.p.atk = I.p.jump = 0;
-        g2.ask = a;
-        PC.ask = (c2) => {
-          g2.ask = null;
-          if (c2 !== "Escape" || a === "pause") {
-            const q = o2.keys = { ...o2.keys || {} };
-            for (const k in q) if (q[k] === c2) delete q[k];
-            q[a] = c2;
-            saveOpt();
-            sfx("ok");
+      if (this.q === 1 && this.s > (this.k ? 0.25 : 0.9)) {
+        this.q = 2;
+        this.s = 0;
+        const c2 = (this.L + this.R) / 2, d = p.x < c2 ? -1 : 1, T6 = 0.62 / this.spd, v = (250 + this.k * 26) * this.spd, x0 = d > 0 ? this.L - 6 : this.R + 6;
+        this.face = d;
+        sfx("charge", 0.6, 1 + this.k * 0.1);
+        own(b, { x: x0, tz() {
+          const w3 = 70;
+          W.mk(d > 0 ? this.x + 8 : this.x - 8 - w3, b.fY - 196, w3, 196, clamp(this.s / T6, 0, 1), 1, { lit: 0, f: d });
+        }, step(dt2) {
+          if (this.s < T6) return;
+          if (!this.o) {
+            this.o = 1;
+            sfx("beam", 0.7, 0.9);
           }
-        };
-      }, { r: g2.ask === a ? "\uC0C8 \uD0A4\uB97C \uB204\uB974\uC138\uC694" : keyName(a) }));
-      item(X6, 48 + 9 * 18 + 4, w3, "\uCC98\uC74C\uB300\uB85C", () => {
-        o2.keys = null;
-        saveOpt();
-        sfx("ok");
-      }, { f: "b" });
-      item(X6, 48 + 10 * 18 + 4, w3, "\uB3CC\uC544\uAC00\uAE30", () => {
-        g2.keys = 0;
-        g2.ask = null;
-        PC.ask = null;
-        U.sel = 0;
-      }, { f: "b" });
-      text("\uC6C0\uC9C1\uC774\uAE30\uB294 \uBC29\uD5A5\uD0A4\uB098 W A S D. \uB9C8\uC6B0\uC2A4\uC640 \uAC8C\uC784\uD328\uB4DC\uB3C4 \uBC14\uB85C \uC4F8 \uC218 \uC788\uC2B5\uB2C8\uB2E4.", VW / 2, VH - 14, K2.dim, "t", 1);
-      return;
+          this.x += d * v * dt2;
+          shake(0.08);
+          if (!this.b && b.atk({ x: this.x - 9, y: b.fY - 196, w: 18, h: 196 }, 16, { parry: 0 })) this.b = 1;
+          if ((this.x - (d > 0 ? b.R : b.L)) * d > 4) {
+            this.gone = 1;
+            if (b.q === 2) {
+              b.q = 1;
+              b.s = 0;
+              if (++b.k >= N11) {
+                b.q = 3;
+              }
+            }
+          }
+        }, draw() {
+          const X6 = this.x - W.cx, Y6 = b.fY - W.cy, u = clamp(this.s / T6, 0, 1);
+          for (let i = 0; i < 14; i++) {
+            const y = Y6 - 7 - i * 14, w3 = (i % 2 ? 8 : 11) * u;
+            starS(X6 + Math.sin(W.t * 9 + i) * 3, y, w3, W.t * 4 * d + i, i % 3 ? GOLD5 : WH11, EM);
+          }
+          rect(X6 - 2, Y6 - 196, 4, 196, WH11, EMA(u));
+          for (let i = 0; i < 5; i++) rect(X6 - d * (8 + i * 7), Y6 - 196, 5, 196, hex("#a8b0ff"), EMA(0.4 * u * (1 - i / 5)));
+          light2(this.x, b.fY - 70, 150, [1, 0.9, 0.6], 1.4);
+        } });
+      }
+      if (this.q === 3 && this.s > 0.5) this.end(0.3);
+    },
+    /** 한 박자에 한 칸: 별들이 박자마다 한 칸씩 다가온다. 다음 칸이 미리 보인다 */
+    p_turn(dt, p) {
+      const b = this, C5 = 46, B = 0.66 / this.spd, N11 = this.ph > 1 ? 12 : 10, ys = [b.fY - 22, b.fY - 66, b.fY - 110], nxt = (s) => {
+        const dx = p.x - s.x, py2 = ys.reduce((a, y, i) => Math.abs(y - p.y + 22) < Math.abs(ys[a] - p.y + 22) ? i : a, 0);
+        if (Math.abs(dx) > C5 * 0.6 && (Math.abs(dx) > C5 || s.l === py2 || s.k % 2)) return [s.x + clamp(dx, -C5, C5), s.l];
+        if (s.l !== py2) return [s.x, s.l + sgn(py2 - s.l)];
+        return [p.x, s.l];
+      };
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.anim("cast", 1, 1);
+        this.bt = 0;
+        toast("\uBCC4\uC740 \uBC15\uC790\uB9C8\uB2E4 \uD55C \uCE78 \uC6C0\uC9C1\uC778\uB2E4", 1.7);
+        this.S_ = [];
+        const n3 = this.ph > 1 ? 7 : 5;
+        for (let i = 0; i < n3; i++) {
+          const s = i % 2 ? 1 : -1;
+          const e = own(b, {
+            x: clamp(p.x + s * (150 + Math.floor(i / 2) * C5), b.L + 10, b.R - 10),
+            l: i % 3,
+            k: i,
+            m: 1,
+            box() {
+              return { x: this.x - 17, y: ys[this.l] - 17, w: 34, h: 34 };
+            },
+            hit() {
+              if (this.gone) return;
+              this.gone = 1;
+              sfx("coin", 0.8, 1 + b.S_.filter((q) => q.gone).length * 0.1);
+              burst(this.x, ys[this.l], 12, 220, [GOLD5, WH11], { k: 3, life: 0.4 });
+              b.addPs(b.psM * 0.03);
+            },
+            tz() {
+              if (this.n && b.bt > 0.45) W.mk(this.n[0] - 17, ys[this.n[1]] - 17, 34, 34, (b.bt - 0.45) / 0.55, 1, { lit: 0, q: 1 });
+            },
+            draw() {
+              const o2 = this.o || [this.x, this.l], u = clamp(this.m, 0, 1), X6 = lerp(o2[0], this.x, u) - W.cx, Y6 = lerp(ys[o2[1]], ys[this.l], u) - Math.sin(u * Math.PI) * 12 - W.cy;
+              starS(X6, Y6, 15, this.k + Math.floor(this.s / B) * 0.6, INK5, M0);
+              starS(X6, Y6, 12, this.k + Math.floor(this.s / B) * 0.6, GOLD5, EM);
+              if (this.n && b.bt > 0.45) hoop(this.n[0] - W.cx, ys[this.n[1]] - W.cy, 13, RED6, EMA(0.9), 2);
+              light2(this.x, ys[this.l], 50, [1, 0.9, 0.5], 0.8);
+            },
+            step(dt2) {
+              this.m += dt2 / 0.11;
+            }
+          });
+          this.S_.push(e);
+        }
+        this.nb_ = 0;
+      }
+      if (this.q === 1) {
+        this.bt += dt / B;
+        for (const e of this.S_) if (!e.gone && !e.n && this.bt > 0.45) e.n = nxt(e);
+        if (this.bt >= 1) {
+          this.bt = 0;
+          this.nb_++;
+          sfx("land", 0.5, 1.3 + this.nb_ % 2 * 0.3);
+          for (const e of this.S_) if (!e.gone && e.n) {
+            e.o = [e.x, e.l];
+            [e.x, e.l] = e.n;
+            e.n = null;
+            e.m = 0;
+            if (pdot(this, e.x, ys[e.l], 14, 12)) e.gone = 1;
+          }
+        }
+        const lf = this.S_.filter((e) => !e.gone).length;
+        if (!lf) {
+          good(this, 0.18, this.x, this.y - 60, "\uB2E4 \uAED0\uB2E4");
+          this.q = 2;
+          this.s = 0;
+          this.anim("stun", 0.9, 1);
+        } else if (this.nb_ >= N11) {
+          this.q = 2;
+          this.s = 0;
+          for (const e of this.S_) e.gone = 1;
+        }
+      } else if (this.s > 0.8) this.end(0.3);
     }
-    text("\uC124\uC815", VW / 2, 28, K2.pap, "x", 1);
-    const cy = (k, l, d) => () => {
-      const c2 = o2[k] ?? d, i = (l.indexOf(l.find((q) => Math.abs(q - c2) < 0.01)) + 1) % l.length;
-      o2[k] = l[i];
-      A.vol();
-      layout();
-      saveOpt();
-    }, first = o2.hint === void 0;
-    const L = [["\uC74C\uC545", cy("bgm", V3), bar(o2.bgm)], ["\uD6A8\uACFC\uC74C", cy("sfx", V3), bar(o2.sfx)], ["\uC804\uCCB4 \uD654\uBA74", () => PC.full(), "F11 \xB7 Alt+Enter"], ["\uD0A4 \uBC14\uAFB8\uAE30", () => {
-      g2.keys = 1;
-      U.sel = 0;
-    }, "\u203A"], ["\uD0A4 \uC548\uB0B4", () => {
-      o2.hint = first ? 1 : o2.hint ? 0 : void 0;
-      saveOpt();
-    }, first ? "\uCC98\uC74C\uC5D0\uB9CC" : o2.hint ? "\uB298 \uBCF4\uAE30" : "\uB054"], ["\uB9C8\uC6B0\uC2A4\uB85C \uC2F8\uC6B0\uAE30", cy("mouse", [1, 0], 1), o2.mouse ?? 1 ? "\uCF2C" : "\uB054"], ["\uB450 \uBC88 \uB20C\uB7EC \uB300\uC2DC", cy("flick", [1, 0]), o2.flick ? "\uCF2C" : "\uB054"], ["\uD654\uBA74 \uD754\uB4E4\uB9BC", cy("shake", [0, 0.5, 1]), ["\uB054", "\uC57D\uD558\uAC8C", "\uBCF4\uD1B5"][o2.shake * 2]], ["\uD328\uB4DC \uC9C4\uB3D9", cy("vib", [0, 1]), o2.vib ? "\uCF2C" : "\uB054"], ["\uC904 \uC6B0\uC120\uC21C\uC704", cy("hk", [0, 1, 2]), ["\uC54C\uC544\uC11C", "\uACE0\uB9AC \uBA3C\uC800", "\uC801 \uBA3C\uC800"][o2.hk || 0]], ["\uD53C\uD574 \uC22B\uC790", cy("num", [0, 1]), o2.num ? "\uCF2C" : "\uB054"], ["\uD504\uB808\uC784 \uD45C\uC2DC", cy("fps", [0, 1]), o2.fps ? "\uCF2C" : "\uB054"]];
-    L.forEach(([s, f2, r5], i) => item(X6, 50 + i * 15, w3, s, f2, { r: r5, h: 15 }));
-    item(X6, 50 + L.length * 15 + 4, w3, "\uB3CC\uC544\uAC00\uAE30", bk, { f: "b" });
+  });
+  swap2(N72, ["drop"], [["seesaw", 3]], { p_seesaw(dt, p) {
+    const b = this, L = 96, N11 = this.ph > 1 ? 5 : 4;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.anim("point", 0.7);
+      const c3 = clamp(p.x, this.L + L + 34, this.R - L - 34);
+      this.sc_x = c3;
+      this.an_ = 0;
+      this.at_ = 0;
+      this.lc = 0;
+      toast("\uC885\uC774 \uB5A8\uC5B4\uC9C0\uB294 \uBC18\uB300\uCABD \uB05D\uC5D0 \uD0C0\uB77C", 2);
+      sfx("step_metal", 0.8, 0.8);
+      own(b, { draw() {
+        b.an_ = damp(b.an_, b.at_, b.lc > 0 ? 26 : 7, 1 / 60);
+        const X6 = c3 - W.cx, Y6 = b.fY - W.cy - 15, a = b.an_ * 0.17 * clamp(this.s * 4, 0, 1);
+        for (let i = 0; i < 8; i++) rect(X6 - 3 - i * 2.2, Y6 + i * 2, 6 + i * 4.4, 2, i ? hex(i & 1 ? "#c83c48" : "#a02838") : INK5);
+        rot(X6, Y6 - 1, a, [[-L - 4, -7, L + 4, 5, INK5], [-L - 3, -6, L + 3, 4, hex("#e8e0d0"), 1], ...[-3, -2, -1, 0, 1, 2].map((i) => [i * 32 + 4, -6, i * 32 + 22, 4, hex("#e04840"), 1]), [-L - 3, -6, L + 3, -4, WH11, 1], [-L - 3, 3, L + 3, 4, hex("#8c3830")], ...[-1, 1].flatMap((s) => [[s * L - 20, -6, s * L + 20, -4, INK5], [s * L - 19, -6, s * L + 19, -4, GOLD5, 1], [s * (L - 26) - 1, -15, s * (L - 26) + 2, -4, hex("#e8c050")], [s * (L - 26) - 6, -17, s * (L - 26) + 6, -14, hex("#ffe890"), 1]])]);
+        disc(X6, Y6, 4, hex("#ffe890"), EM);
+      } });
+    }
+    this.lc -= dt;
+    const c2 = this.sc_x;
+    if (!this.sq_ || this.sq_.s0 !== this.q) {
+      this.sq_ = { s0: this.q };
+    }
+    if (this.q === 1 && this.s > (this.i ? 0.5 : 0.8)) {
+      this.q = 2;
+      this.s = 0;
+      const e = this.i && Math.random() < 0.3 ? -this.sd_ : pick([-1, 1]);
+      this.sd_ = e;
+      this.at_ = -e;
+      const T6 = 1 / this.spd;
+      sfx("bell", 0.7, 0.8);
+      own(b, { tz() {
+        if (this.s < T6) {
+          W.mk(b.L - 14, b.fY - 18, b.R - b.L + 28, 18, this.s / T6, 1, { lit: 0 });
+          W.mk(c2 + e * L - 32, b.fY - 170, 64, 152, this.s / T6, 1, { up: 1, lit: 0 });
+        }
+      }, step() {
+        if (this.s > T6 && !this.o) {
+          this.o = 1;
+          b.at_ = e;
+          b.lc = 0.3;
+          sfx("slam", 1);
+          sfx("bell", 1, 0.5);
+          shake(1, 0, 1.3);
+          W.flash = 0.08;
+          for (let x2 = b.L; x2 < b.R; x2 += 46) fx("dust", x2, b.fY - 3, { d: 0.4, s: 1.2 });
+          if (act(p) && Math.abs(p.x - (c2 - e * L)) < 34 && p.y > b.fY - 44) {
+            p.unhook && p.unhook();
+            p.y -= 6;
+            p.vy = -690;
+            p.gr = 0;
+            p.on = null;
+            p.dj = 0;
+            p.adash = Math.max(1, p.adash);
+            p.inv = Math.max(p.inv, 0.45);
+            sfx("jump", 1, 1.4);
+            fx("ring", p.x, p.y, { d: 0.3 });
+            b.addPs(b.psM * 0.07);
+            W.cb.pop(p.x, p.y - 60, "\uB5B4\uB2E4!");
+          } else {
+            b.atk({ x: c2 + e * L - 32, y: b.fY - 150, w: 64, h: 150 }, 17, { parry: 0 });
+            if (p.y > b.fY - 20) zapP(b, 15);
+          }
+        }
+        if (this.s > T6 + 0.75) {
+          this.gone = 1;
+        }
+      }, draw() {
+        const u = clamp(this.s / T6, 0, 1), X6 = c2 + e * L - W.cx, up = clamp((this.s - T6 - 0.4) / 0.35, 0, 1), Y6 = b.fY - W.cy - 20 - (this.o ? up * up * 260 : 230 * (1 - u * u * u));
+        const s = this.o ? 1 - up : 1;
+        line(X6, -4, X6, Y6 - 46, hex("#c8a878"), M0, 2);
+        for (let i = 0; i < 22; i++) {
+          const w3 = [8, 16, 22, 26, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 42, 45, 48, 52, 56, 58, 58][i], y = Y6 - 44 + i * 2;
+          rect(X6 - w3 / 2 - 1, y, w3 + 2, 2, INK5);
+          rect(X6 - w3 / 2, y, w3, 2, hex(i > 18 ? "#8c5c20" : "#d8a038"), M0);
+          rect(X6 - w3 / 2 + 3, y, Math.max(2, w3 * 0.16), 2, hex("#fff0a0"), EM);
+          rect(X6 + w3 / 2 - w3 * 0.2, y, w3 * 0.18, 2, hex("#a06c24"));
+        }
+        disc(X6, Y6 + 2, 5, INK5);
+        disc(X6, Y6 + 2, 4, hex("#e8b850"));
+        if (this.o && this.s < T6 + 0.4) for (let i = 0; i < 3; i++) hoop(X6, Y6 - 16, 34 + ((this.s - T6) * 260 + i * 26) % 90, hex("#ffe8a0"), EMA(0.6 * s), 2);
+      } });
+    } else if (this.q === 2 && this.s > 1 / this.spd + 0.62) {
+      this.i = (this.i || 0) + 1;
+      this.at_ = 0;
+      this.q = this.i >= N11 ? 3 : 1;
+      this.s = 0;
+    } else if (this.q === 3 && this.s > 0.4) this.end(0.4);
+  } });
+  swap2(N82, ["belly"], [["hug", 3]], { p_hug(dt, p) {
+    const b = this, R2 = 62, N11 = this.ph > 1 ? 2 : 1, T6 = 1.02 / this.spd, T22 = 0.5 / this.spd;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.k ?? (this.k = 0);
+      this.hn = 0;
+      toast("\uD488\uC73C\uB85C \uD30C\uACE0\uB4E4\uC5B4\uB77C", 1.5);
+    }
+    if (this.q === 1) {
+      this.q = 2;
+      this.s = 0;
+      this.anim("heave", T6);
+      sfx("charge", 0.8, 0.7);
+      own(b, { tz() {
+        if (b.q === 2) {
+          const u = b.s / T6;
+          W.mk(b.L - 14, b.fY - 190, b.x - R2 - b.L + 14, 190, u, 1, { lit: 0 });
+          W.mk(b.x + R2, b.fY - 190, b.R + 14 - b.x - R2, 190, u, 1, { lit: 0 });
+        } else if (b.q === 3) W.mk(b.x - R2, b.fY - 100, R2 * 2, 100, b.s / T22, 1, { lit: 0 });
+      }, step() {
+        if (b.q > 3) this.gone = 1;
+      }, draw() {
+        const X6 = b.x - W.cx, Y6 = b.fY - W.cy;
+        if (b.q === 2) for (let i = 0; i < 4; i++) {
+          const s = i < 2 ? -1 : 1, d = R2 + 20 + (1 - (W.t * 2 + i * 0.5) % 1) * 70;
+          for (let j = 0; j < 7; j++) {
+            rect(X6 + s * (d + j), Y6 - 40 - j, 3, 3, GOLD5, EM);
+            rect(X6 + s * (d + j), Y6 - 40 + j, 3, 3, GOLD5, EM);
+          }
+        }
+        hoop(X6, Y6 - 34, R2, b.q === 2 ? hex("#7cf0c8") : RED6, EMA(0.55), 2);
+      } });
+    }
+    if (this.q === 2 && this.s > T6) {
+      this.q = 3;
+      this.s = 0;
+      sfx("slam", 1);
+      sfx("boom", 0.8);
+      shake(1, 0, 1.4);
+      W.flash = 0.1;
+      for (let x2 = this.L; x2 < this.R; x2 += 34) if (Math.abs(x2 - this.x) > R2) fx("dust", x2, this.fY - 3, { d: 0.5, s: 1.7 });
+      if (Math.abs(p.x - this.x) > R2 - 4) zapP(this, 20);
+      this.anim("tell2", T22);
+    } else if (this.q === 3 && this.s > T22) {
+      this.q = 4;
+      this.s = 0;
+      this.anim("atk2", 0.4);
+      sfx("swingh", 1);
+      shake(0.5);
+      this.atk({ x: this.x - R2, y: this.fY - 100, w: R2 * 2, h: 100 }, 14, { parry: 0 });
+    } else if (this.q === 4 && this.s > 0.5) {
+      if (++this.hn < N11) this.q = 1;
+      else this.end(0.45);
+    }
+  } });
+  swap2(N92, ["press", "roll"], [["pol", 3], ["rewind", 2.8]], {
+    /** 몸에 색이 감긴다. 같은 색은 먹고, 다른 색은 아프다. 대시하면 색이 바뀐다 */
+    p_pol(dt, p) {
+      const b = this, C5 = [hex("#ff4c5c"), hex("#4c8cff")], CL = [[1, 0.3, 0.35], [0.3, 0.55, 1]], D_ = this.ph > 1 ? 6.4 : 5.4;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.c_ = ri(0, 1);
+        this.ds = 0;
+        this.nx = 0.8;
+        this.eat = 0;
+        this.anim("cast", 1, 1);
+        toast("\uAC19\uC740 \uC0C9\uC740 \uBA39\uACE0, \uB300\uC2DC\uB85C \uC0C9\uC744 \uBC14\uAFD4\uB77C", 2);
+        own(b, { draw() {
+          const X6 = p.x - W.cx, Y6 = p.y - 24 - W.cy, r5 = 27 + Math.sin(W.t * 8) * 1.5;
+          hoop(X6, Y6, r5 + 2, INK5, M0, 5, 64);
+          hoop(X6, Y6, r5, C5[b.c_], EM, 4, 64);
+          for (let i = 0; i < 3; i++) {
+            const a = W.t * 3 + i * 2.094;
+            disc(X6 + Math.cos(a) * r5, Y6 + Math.sin(a) * r5, 4, WH11, EM);
+            disc(X6 + Math.cos(a) * r5, Y6 + Math.sin(a) * r5, 3, C5[b.c_], EM);
+          }
+          light2(p.x, p.y - 24, 84, CL[b.c_], 1.3);
+        } });
+      }
+      if (this.q === 1) {
+        const d = p.st === "dash";
+        if (d && !this.ds) {
+          this.c_ ^= 1;
+          sfx("glint", 0.8, this.c_ ? 1.4 : 1);
+          fx("ring", p.x, p.y - 24, { d: 0.25, s: 0.8 });
+        }
+        this.ds = d;
+        if ((this.nx -= dt) < 0 && this.s < D_ - 1) {
+          this.nx = (this.ph > 1 ? 0.2 : 0.27) / this.spd;
+          const c2 = Math.floor(this.s / 1.15) % 2 ^ (Math.random() < 0.22 ? 1 : 0), x2 = clamp(p.x + rnd(-190, 190), this.L, this.R), v = rnd(120, 168) * this.spd;
+          own(b, { x: x2, y: W.cam.y - 14, step(dt2) {
+            this.y += v * dt2;
+            this.x += Math.sin(this.s * 3 + x2) * 22 * dt2;
+            const h3 = Math.hypot(p.x - this.x, (p.y - 24 - this.y) * 0.8);
+            if (h3 < 25 && act(p)) {
+              if (c2 === b.c_) {
+                this.gone = 1;
+                b.eat++;
+                sfx("coin", 0.5, 1 + Math.min(1, b.eat * 0.05));
+                p.en = Math.min(p.enM, p.en + 3);
+                b.addPs(b.psM * 0.022);
+                burst(this.x, this.y, 6, 130, [C5[c2], WH11], { k: 3, life: 0.3 });
+              } else if (p.st !== "dash" && p.inv <= 0 && zapP(b, 11)) {
+                this.gone = 1;
+              }
+            }
+            if (this.y > b.fY - 6) {
+              this.gone = 1;
+              fx("hit", this.x, b.fY - 5, { d: 0.16, s: 0.7 });
+            }
+          }, draw() {
+            const X6 = this.x - W.cx, Y6 = this.y - W.cy;
+            line(X6, Y6 - 26, X6, Y6, C5[c2], EMA(0.45), 2);
+            disc(X6, Y6, 9, INK5);
+            disc(X6, Y6, 7, C5[c2], EM);
+            if (c2) rect(X6 - 3, Y6 - 1, 7, 3, WH11, EM);
+            else {
+              rect(X6 - 3, Y6 - 1, 7, 3, WH11, EM);
+              rect(X6 - 1, Y6 - 3, 3, 7, WH11, EM);
+            }
+            light2(this.x, this.y, 40, CL[c2], 0.8);
+          } });
+        }
+        if (this.s > D_) {
+          this.q = 2;
+          this.s = 0;
+        }
+      } else if (this.s > 0.5) this.end(0.3);
+    },
+    /** 되감기: 지금 이 자리로 곧 되돌아온다. 돌아오자마자 터지니 바로 빠져라 */
+    p_rewind(dt, p) {
+      const b = this, T6 = 1.15 / this.spd, B = 0.46 / this.spd;
+      if (beat(this, this.ph > 1 ? 5 : 4, 0.35, 1.72, (k) => {
+        if (!k) toast("\uB418\uAC10\uAE30\uBA74 \uACE7\uC7A5 \uBE60\uC838\uB098\uAC00\uB77C", 1.7);
+        b.anim("cast", 0.8);
+        sfx("reel", 0.8, 1.5);
+        const x2 = clamp(p.x, b.L + 14, b.R - 14), y = p.y, f2 = p.face;
+        own(b, { tz() {
+          W.mk(x2 - 44, b.fY - 96, 88, 96, clamp(this.s / (T6 + B), 0, 1), 1, { lit: 0 });
+        }, step() {
+          if (this.s > T6 && !this.o) {
+            this.o = 1;
+            if (act(p) && !p.dead) {
+              fx("ring", p.x, p.y - 22, { d: 0.25 });
+              p.unhook();
+              p.atk = null;
+              p.st = "free";
+              p.x = x2;
+              p.y = boxHit(x2 - p.w, y - p.h, x2 + p.w, y - 0.1) ? b.fY : y;
+              p.vx = p.vy = 0;
+              p.dcd = 0;
+              p.dn = Math.max(1, p.dn);
+              p.adash = Math.max(1, p.adash);
+              sfx("reel", 1, 0.7);
+              W.ca = 2;
+              stop2(0.05);
+            }
+          }
+          if (this.s > T6 + B && !this.z) {
+            this.z = 1;
+            sfx("boom", 0.7, 1.3);
+            shake(0.5);
+            fx("boom", x2, b.fY - 34, { d: 0.36, s: 1.3, l: [0.9, 0.6, 1] });
+            b.atk({ x: x2 - 44, y: b.fY - 96, w: 88, h: 96 }, 16, { parry: 0 });
+          }
+          if (this.s > T6 + B + 0.1) this.gone = 1;
+        }, draw() {
+          const X6 = x2 - W.cx, Y6 = y - W.cy;
+          if (!this.o) {
+            hero(X6, Y6, hex("#c088ff", 0), EMA(0.6 + 0.3 * Math.sin(W.t * 14)), f2);
+            line(X6, Y6 - 24, p.x - W.cx, p.y - 24 - W.cy, hex("#e0b0ff"), EMA(0.5), 2);
+            const u = clamp(1 - this.s / T6, 0, 1);
+            for (let i = 0; i < 24 * u; i++) {
+              const a = -1.57 + i / 24 * 6.283;
+              rect(X6 + Math.cos(a) * 24 - 1, Y6 - 24 + Math.sin(a) * 24 - 1, 3, 3, WH11, EM);
+            }
+          }
+        } });
+      }, 1.7)) this.end(0.3);
+    }
+  });
+  swap2(NA2, ["ceil", "moons"], [["mirror", 3], ["stretch", 2.8]], {
+    /** 반대편에 비친 나도 나다. 둘 다 안 맞을 자리에 서야 한다 */
+    p_mirror(dt, p) {
+      const b = this, cx = (this.L + this.R) / 2, D_ = this.ph > 1 ? 7 : 5.8;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.anim("cast", 1, 1);
+        this.nx = 0.9;
+        this.n = 0;
+        toast("\uBE44\uCE5C \uB098\uB3C4 \uB9DE\uC73C\uBA74 \uC544\uD504\uB2E4", 1.8);
+        sfx("skill", 0.6, 0.7);
+        own(b, { draw() {
+          const X6 = 2 * cx - p.x - W.cx, Y6 = p.y - W.cy;
+          rect(cx - W.cx - 1, Y6 - 150, 2, 150, hex("#a0a0ff"), EMA(0.35));
+          hero(X6, Y6, hex("#20204c"), M0, -p.face);
+          for (let i = 0; i < 3; i++) hoop(X6, Y6 - 24, 26 + i, hex("#a8a8ff"), EMA(0.45), 1);
+          light2(2 * cx - p.x, p.y - 24, 70, [0.6, 0.6, 1], 1);
+        } });
+      }
+      if (this.q === 1) {
+        if ((this.nx -= dt) < 0 && this.s < D_ - 0.9) {
+          this.nx = (this.ph > 1 ? 0.5 : 0.62) / this.spd;
+          this.n++;
+          const m3 = this.n % 3, X6 = [m3 === 0 ? p.x : m3 === 1 ? 2 * cx - p.x : p.x + pick([-1, 1]) * 62, ...this.ph > 1 || this.n % 4 === 0 ? [clamp(rnd(this.L, this.R), this.L, this.R)] : []], T6 = 0.64 / this.spd;
+          for (const x2 of X6) own(b, { tz() {
+            if (this.s < T6) W.mk(x2 - 22, b.fY - 160, 44, 160, this.s / T6, 1, { up: 1, lit: 0 });
+          }, step() {
+            if (this.s > T6 && !this.o) {
+              this.o = 1;
+              sfx("stab", 0.6, 0.8);
+              fx("hit", x2, b.fY - 8, { d: 0.25, s: 1.2 });
+              const h3 = (q) => Math.abs(q - x2) < 26;
+              if (h3(p.x)) zapP(b, 13);
+              else if (h3(2 * cx - p.x) && p.y > b.fY - 150 && zapP(b, 13)) W.cb.pop(2 * cx - p.x, p.y - 60, "\uAC70\uC6B8!");
+            }
+            if (this.s > T6 + 0.22) this.gone = 1;
+          }, draw() {
+            if (this.o) {
+              const X_ = x2 - W.cx, Y6 = b.fY - W.cy, w3 = 16 * (1 - (this.s - T6) / 0.22);
+              rect(X_ - w3, Y6 - 160, w3 * 2, 160, hex("#141040"));
+              rect(X_ - w3 * 0.5, Y6 - 160, w3, 160, hex("#c8c8ff"), EM);
+            }
+          } });
+        }
+        if (this.s > D_) {
+          this.q = 2;
+          this.s = 0;
+        }
+      } else if (this.s > 0.4) this.end(0.3);
+    },
+    /** 그림자 밟기: 달이 기울면 내 그림자가 길어지고, 그림자 아이들이 그걸 밟으러 뛰어온다. 밟히기 직전에 뛰면 그림자가 발에서 떨어진다 */
+    p_stretch(dt, p) {
+      const b = this, D_ = this.ph > 1 ? 8.4 : 7;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.anim("cast", 1, 1);
+        this.nx = 0.45;
+        this.dr = pick([-1, 1]);
+        this.sl = 0;
+        this.ct = 0;
+        toast("\uADF8\uB9BC\uC790\uB97C \uBC1F\uD788\uAE30 \uC804\uC5D0 \uB6F0\uC5B4\uB77C", 1.8);
+        own(b, { draw() {
+          const Y6 = b.fY - W.cy, [a, c2] = b.sh_(), w3 = c2 - a, s = sgn(b.sl || 1), X0 = p.x - W.cx;
+          if (p.gr && w3 > 8) {
+            for (let i = 0; i < w3; i += 3) {
+              const u = i / w3, h3 = u < 0.7 ? 3 + u * 2 : u < 0.86 ? 8 : 4;
+              rect(X0 + s * i - 1, Y6 - h3 / 2 - 1, 4, h3, hex("#0c0a28"), M0);
+              if (i % 6 === 0) rect(X0 + s * i, Y6 - h3 / 2 - 2, 2, 1, hex("#9890ff"), EM);
+            }
+            hoop(X0 + s * w3, Y6 - 2, 8, hex("#c0b8ff"), EM, 2, 16);
+          }
+          const X6 = VW / 2 - b.sl * 1.5;
+          disc(X6, 34, 13, hex("#fff8d8"), EM);
+          disc(X6 + 4, 31, 10, hex("#141040"));
+        } });
+      }
+      this.sh_ = () => {
+        const e = p.x + this.sl;
+        return this.sl > 0 ? [p.x, e] : [e, p.x];
+      };
+      if (this.q === 1) {
+        this.sl = this.dr * (Math.cos(this.s * 0.95) > 0 ? 1 : -1) * (46 + 118 * Math.abs(Math.cos(this.s * 0.95)));
+        if ((this.nx -= dt) < 0 && this.s < D_ - 1.4) {
+          this.nx = (this.ph > 1 ? 0.66 : 0.86) / this.spd * rnd(0.8, 1.2);
+          const d = Math.random() < 0.72 ? -sgn(this.sl) : sgn(this.sl), v = (d < 0 === this.sl < 0 ? 1 : 1) * rnd(205, 250) * this.spd;
+          own(b, { x: d > 0 ? b.L - 20 : b.R + 20, box() {
+            return { x: this.x - 13, y: b.fY - 38, w: 26, h: 38 };
+          }, hit() {
+            if (this.gone) return;
+            this.gone = 1;
+            sfx("hit", 0.7, 1.4);
+            burst(this.x, b.fY - 20, 12, 190, [hex("#8078ff"), hex("#1c1850")], { k: 4, life: 0.4 });
+            b.addPs(b.psM * 0.025);
+          }, step(dt2) {
+            this.x += d * v * dt2;
+            const [a, c2] = b.sh_();
+            const on5 = this.x > a - 2 && this.x < c2 + 2;
+            if (!this.st && on5 && !p.gr && act(p)) {
+              this.gone = 1;
+              sfx("no", 0.4, 1.8);
+              W.cb.pop(this.x, b.fY - 46, "\uC557");
+              burst(this.x, b.fY - 14, 8, 120, [hex("#8078ff"), hex("#2c2478")], { k: 3, life: 0.35 });
+              b.addPs(b.psM * 0.02);
+            } else if (!this.st && act(p) && p.gr && on5) {
+              this.st = 1;
+              if (zapP(b, 13)) {
+                W.cb.pop(this.x, b.fY - 46, "\uBC1F\uC558\uB2E4!");
+                b.ct++;
+              }
+              fx("hit", this.x, b.fY - 4, { d: 0.25 });
+              this.gone = 1;
+            }
+            if ((this.x - (d > 0 ? b.R : b.L)) * d > 26) this.gone = 1;
+          }, tz() {
+            const [a, c2] = b.sh_(), t = d > 0 ? a : c2, z5 = (t - this.x) * d;
+            if (z5 > 0 && z5 < v * 0.42) W.mk(t - 15, b.fY - 22, 30, 22, 1 - z5 / (v * 0.42), 1, { lit: 0 });
+          }, draw() {
+            const N11 = nf("act", "kid_run"), i = Math.floor(this.s * 17) % N11, X6 = this.x - W.cx, Y6 = b.fY - W.cy;
+            for (let k = 2; k > 0; k--) spr("act", "kid_run", (i + N11 - k) % N11, X6 - d * k * 9, Y6, d < 0 ? 1 : 0, hex("#4840a0"), EMA(0.3));
+            for (const o2 of [-1, 1]) spr("act", "kid_run", i, X6 + o2, Y6, d < 0 ? 1 : 0, hex("#b8b0ff"), rgb(1, 1, 0, 1));
+            spr("act", "kid_run", i, X6, Y6 - 1, d < 0 ? 1 : 0, hex("#b8b0ff"), rgb(1, 1, 0, 1));
+            spr("act", "kid_run", i, X6, Y6, d < 0 ? 1 : 0, hex("#2c2478"), rgb(1, 1, 0, 1));
+            rect(X6 + d * 3 - 1, Y6 - 29, 3, 3, WH11, EM);
+            light2(this.x, b.fY - 20, 46, [0.6, 0.55, 1], 0.8);
+          } });
+        }
+        if (this.s > D_) {
+          this.q = 2;
+          this.s = 0;
+          if (!this.ct) good(this, 0.16, this.x, this.y - 60, "\uD55C \uBC88\uB3C4 \uC548 \uBC1F\uD614\uB2E4");
+        }
+      } else if (this.s > 0.5) this.end(0.3);
+    }
+  });
+  var parcel = (X6, Y6, w3, h3) => {
+    X6 = Math.round(X6);
+    Y6 = Math.round(Y6);
+    rect(X6 - w3 / 2 - 1, Y6 - h3 - 1, w3 + 2, h3 + 2, INK5);
+    rect(X6 - w3 / 2, Y6 - h3, w3, h3, hex("#b48450"));
+    rect(X6 - w3 / 2, Y6 - h3, w3, 5, hex("#e8c088"));
+    rect(X6 - w3 / 2, Y6 - h3 + 5, 2, h3 - 5, hex("#d0a068"));
+    rect(X6 + w3 / 2 - 4, Y6 - h3 + 5, 4, h3 - 5, hex("#8c6038"));
+    rect(X6 - w3 / 2, Y6 - 4, w3, 4, hex("#7c5430"));
+    rect(X6 - 3, Y6 - h3, 6, h3, hex("#c02838"));
+    rect(X6 - 3, Y6 - h3, 2, h3, hex("#ff6c64"));
+    const k = Math.round(h3 * 0.52);
+    rect(X6 - w3 / 2, Y6 - k, w3, 5, hex("#c02838"));
+    rect(X6 - w3 / 2, Y6 - k, w3, 1, hex("#ff6c64"));
+    rect(X6 - 6, Y6 - h3 - 5, 5, 5, hex("#e04048"));
+    rect(X6 + 1, Y6 - h3 - 5, 5, 5, hex("#a01c2c"));
+    rect(X6 - 1, Y6 - h3 - 4, 2, 4, hex("#ff9c8c"));
+    rect(X6 + 5, Y6 - h3 + 8, 8, 9, hex("#f8f0dc"));
+    rect(X6 + 7, Y6 - h3 + 10, 4, 4, hex("#3c80a0"));
+  };
+  var letter = (X6, Y6, a) => rot(X6, Y6, a, [[-8, -6, 8, 6, INK5], [-7, -5, 7, 5, hex("#fff6e0"), 1], [-7, -5, 0, 1, hex("#d8c8a8"), 1], [0, -5, 7, 1, hex("#e8dcc0"), 1], [-2, -1, 2, 3, hex("#e04048"), 1]]);
+  swap2(NB2, ["hop", "roll", "three", "stamp"], [["cover", 2.8], ["potato", 2.8], ["lid", 2.6], ["ticket", 2.6]], {
+    /** 편지 폭풍이 분다. 떨어진 상자 뒤에 숨는다 */
+    p_cover(dt, p) {
+      const b = this, N11 = this.ph > 1 ? 2 : 1;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.n = 0;
+        this.go1 = 1;
+        toast("\uC0C1\uC790 \uB4A4\uC5D0 \uC228\uC5B4\uB77C", 1.6);
+      }
+      if (this.go1) {
+        this.go1 = 0;
+        this.anim("cast", 0.8);
+        const f2 = this.f_ = p.x >= this.x ? 1 : -1;
+        this.face = f2;
+        const T6 = 0.62 / this.spd, T1 = T6 + 1.15 / this.spd, E = T1 + 1.25, X6 = [86, 190, 300].slice(0, this.n ? 2 : 3).map((d) => clamp(this.x + f2 * (d + rnd(-14, 14)), this.L + 24, this.R - 24)).filter((x2, i, a) => !a.slice(0, i).some((q) => Math.abs(q - x2) < 50));
+        const S3 = X6.map((x2) => ({ x: x2 - 17, y: b.fY - 42, w: 34, h: 42 }));
+        own(b, {
+          die() {
+            W.sol = W.sol.filter((q) => !S3.includes(q));
+          },
+          tz() {
+            if (this.s < T6) for (const x2 of X6) W.mk(x2 - 19, b.fY - 150, 38, 150, this.s / T6, 1, { up: 1, lit: 0 });
+            else if (this.s < T1) {
+              const u = (this.s - T6) / (T1 - T6);
+              W.mk(f2 > 0 ? b.x + 20 : b.L - 14, b.fY - 120, f2 > 0 ? b.R + 14 - b.x - 20 : b.x - 20 - b.L + 14, 120, u, 1, { lit: 0, f: f2 });
+            }
+          },
+          step() {
+            if (this.s > T6 && !this.o) {
+              this.o = 1;
+              sfx("slam", 0.9);
+              shake(0.5, 0, 1);
+              for (const s of S3) {
+                const x2 = s.x + 17;
+                fx("dust", x2, b.fY - 3, { d: 0.4, s: 1.4 });
+                if (Math.abs(p.x - x2) < 17 + p.w + 1 && p.y > b.fY - 46) {
+                  zapP(b, 12);
+                  p.x = x2 + (p.x >= x2 ? 1 : -1) * (18 + p.w);
+                }
+                W.sol.push(s);
+              }
+              b.anim("open", 0.6);
+            }
+            if (this.s > T1 && this.s < E) {
+              if (!this.w) {
+                this.w = 1;
+                b.anim("inh", 0.4, 1);
+                sfx("breath", 1, 0.7);
+                sfx("swing3", 1, 0.6);
+              }
+              for (let i = 0; i < 3; i++) part(b.x + f2 * 24, b.fY - rnd(6, 118), f2 * rnd(500, 760), rnd(-20, 20), 0.7, hex(i ? "#f4ecd8" : "#ff8c68"), rnd(4, 7));
+              shake(0.12, f2, 0);
+              const hid = S3.some((s) => {
+                const d = (p.x - (s.x + 17)) * f2;
+                return d > 0 && d < 74 && p.y > b.fY - 24;
+              });
+              if (!hid && (p.x - b.x) * f2 > 0 && p.y > b.fY - 128) zapP(b, 16);
+            }
+            if (this.s > E && !this.x_) {
+              this.x_ = 1;
+              W.sol = W.sol.filter((q) => !S3.includes(q));
+              for (const x2 of X6) for (let i = 0; i < 9; i++) part(x2 + rnd(-16, 16), b.fY - rnd(4, 40), rnd(-120, 160) * f2, -rnd(40, 200), 0.7, hex(i % 2 ? "#b08050" : "#e0b880"), 5, 500);
+              sfx("break", 0.7);
+            }
+            if (this.s > E + 0.2) this.gone = 1;
+          },
+          draw() {
+            if (this.s > T1 - 0.1 && this.s < E + 0.1) for (let i = 0; i < 30; i++) {
+              const q = ((this.s - T1) * (1.5 + i % 5 * 0.22) + i * 0.137) % 1;
+              if (this.s - T1 < q * 0.5) continue;
+              const hx = b.x + f2 * (24 + q * 620), hy = b.fY - 12 - i * 37 % 104 + Math.sin(this.s * 8 + i) * 7;
+              if (S3.some((z5) => hy > b.fY - 46 && (hx - z5.x - 17) * f2 > 0 && (hx - z5.x - 17) * f2 < 80)) continue;
+              letter(hx - W.cx, hy - W.cy, this.s * 9 * f2 + i);
+            }
+            if (this.x_) return;
+            const u = clamp(this.s / T6, 0, 1), Y6 = b.fY - W.cy - (1 - u * u) * 230;
+            for (const x2 of X6) parcel(x2 - W.cx, Y6, 34, 42);
+          }
+        });
+        this.eT = E + 0.35;
+      }
+      if (this.s > this.eT) {
+        if (++this.n < N11) {
+          this.s = 0;
+          this.go1 = 1;
+        } else this.end(0.3);
+      }
+    },
+    /** 몸에 폭탄 우표가 붙었다. 대시로 우체통을 뚫고 지나가면 저쪽으로 옮겨 붙는다 */
+    p_potato(dt, p) {
+      const b = this, T6 = (this.ph > 1 ? 3.2 : 3.9) / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.anim("spit", 0.5);
+        sfx("spit", 0.9);
+        this.on_ = 1;
+        toast("\uB300\uC2DC\uB85C \uB6AB\uACE0 \uC9C0\uB098\uAC00 \uB5A0\uB118\uACA8\uB77C", 2);
+        own(b, { draw() {
+          const t = b.on_ === 1 ? p : b, X6 = t.x - W.cx, Y6 = t.y - (b.on_ === 1 ? 62 : 104) - W.cy, u = clamp(1 - b.s / T6, 0, 1), r5 = 11 + (1 - u) * 4 * Math.sin(W.t * (12 + 30 * (1 - u)));
+          if (b.q !== 1) return;
+          const on5 = Math.floor(W.t * (4 + 14 * (1 - u))) & 1, z5 = Math.round(r5 + 3);
+          rect(X6 - z5 - 2, Y6 - z5 - 3, z5 * 2 + 4, z5 * 2 + 6, INK5);
+          for (let i = -z5; i < z5; i += 5) {
+            rect(X6 + i, Y6 - z5 - 2, 3, z5 * 2 + 4, hex("#fff4dc"), EM);
+            rect(X6 - z5 - 1, Y6 + i, z5 * 2 + 2, 3, hex("#fff4dc"), EM);
+          }
+          rect(X6 - z5 + 1, Y6 - z5, z5 * 2 - 2, z5 * 2, on5 ? hex("#ffe0c0") : RED6, EM);
+          rect(X6 - z5 + 3, Y6 - z5 + 2, z5 * 2 - 6, 2, on5 ? RED6 : hex("#ffb090"), EM);
+          say3(X6, Y6 - 8, Math.ceil(T6 - b.s));
+          sag(X6 + z5 - 2, Y6 - z5, X6 + z5 + 11, Y6 - z5 - 9, -5, hex("#c8a070"), M0, 2);
+          disc(X6 + z5 + 11, Y6 - z5 - 9, 3 + (on5 ? 2 : 0), GOLD5, EM);
+          light2(t.x, t.y - 50, 100 * (1.3 - u), [1, 0.35, 0.25], 1.4);
+          if (b.on_ === 1) for (let i = 0; i < 3; i++) {
+            const d = sgn(b.x - p.x) * (30 + i * 12 + W.t * 40 % 12);
+            for (let j = 0; j < 5; j++) {
+              rect(X6 + d + sgn(d) * j, Y6 + 22 - 5 + j, 2, 2, GOLD5, EM);
+              rect(X6 + d + sgn(d) * j, Y6 + 22 + 5 - j, 2, 2, GOLD5, EM);
+            }
+          }
+        } });
+      }
+      if (this.q === 1) {
+        const d = this.x - p.x;
+        if (this.on_ === 1) {
+          if (this.s > 0.6 && Math.abs(d) < 210) {
+            this.vx = sgn(d || 1) * 128 * this.spd;
+            this.anim("walk", 0.4, 1);
+          } else {
+            this.vx = 0;
+            this.anim("idle", 1, 1);
+          }
+          this.face = sgn(p.x - this.x) || 1;
+          if (this.x < this.L + 34 || this.x > this.R - 34) this.vx = 0;
+          if (p.st === "dash" && Math.abs(d) < 36 && p.y > this.fY - 90) {
+            this.on_ = 2;
+            sfx("latch", 1);
+            stop2(0.06);
+            W.cb.pop(this.x, this.y - 120, "\uB124 \uAC70\uC57C!");
+            this.s = Math.max(this.s, T6 - 0.7);
+          }
+        } else this.vx = 0;
+        if (Math.floor(this.s * 2) !== this.tk_) {
+          this.tk_ = Math.floor(this.s * 2);
+          sfx("ui", 0.7, 0.9 + this.s * 0.15);
+        }
+        if (this.s > T6) {
+          this.q = 2;
+          this.s = 0;
+          this.vx = 0;
+          const t = this.on_ === 1 ? p : this;
+          fx("boom", t.x, t.y - 28, { d: 0.45, s: 1.8, l: [1, 0.5, 0.3] });
+          sfx("boom", 1);
+          shake(1);
+          W.flash = 0.15;
+          if (this.on_ === 2) {
+            good(this, 0.32, this.x, this.y - 50, "\uBC18\uC1A1 \uC644\uB8CC");
+            this.anim("stun", 0.9, 1);
+          } else zapP(this, 22, { force: 0 });
+        }
+      } else if (this.s > (this.on_ === 2 ? 1.5 : 0.6)) this.end(0.3);
+    },
+    /** 하늘에서 뚜껑이 내려온다. 뛸 수 없으니 대시로만 지나 보낸다 */
+    p_lid(dt, p) {
+      const b = this, D_ = this.ph > 1 ? 6 : 5;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.anim("cast", 1, 1);
+        this.nx = 1.15;
+        this.n = 0;
+        this.ly = 0;
+        toast("\uB6F0\uC9C0 \uB9C8\uB77C. \uB300\uC2DC\uB85C \uB6AB\uC5B4\uB77C", 1.8);
+        sfx("step_metal", 1, 0.6);
+        own(b, { step(dt2) {
+          b.ly = damp(b.ly, b.s > D_ - 0.5 && b.q === 1 || b.q === 2 ? 0 : 1, 3.2, dt2);
+          const y = b.fY - 250 + 178 * b.ly;
+          this.yy = y;
+          if (act(p) && p.y - 40 < y && b.ly > 0.4) {
+            p.vy = Math.max(p.vy, 240);
+            p.buf = 0;
+            if (p.inv <= 0 && zapP(b, 9)) sfx("clank", 0.8);
+          }
+        }, draw() {
+          const y = Math.round((this.yy ?? b.fY - 250) - W.cy);
+          rect(0, -10, VW, Math.max(0, y + 10), hex("#5a1020"));
+          rect(0, y - 14, VW, 8, hex("#a02030"));
+          rect(0, y - 6, VW, 4, hex("#ff8c68"));
+          for (let x2 = -((W.cx | 0) % 16); x2 < VW; x2 += 16) for (let i = 0; i < 5; i++) rect(x2 + i, y - 2 + i, 16 - i * 2 - 4, 1, hex(i < 2 ? "#ffd8c0" : "#c04040"), EM);
+        } });
+      }
+      if (this.q === 1) {
+        if ((this.nx -= dt) < 0 && this.s < D_ - 1.2) {
+          this.nx = (this.ph > 1 ? 0.78 : 0.98) / this.spd;
+          const d = Math.random() < 0.5 ? 1 : -1, x0 = d > 0 ? this.L - 16 : this.R + 16, T6 = 0.5 / this.spd, v = 430 * this.spd;
+          own(b, { x: x0, tz() {
+            W.mk(d > 0 ? this.x : this.x - (this.s < T6 ? 230 : 80), b.fY - 44, this.s < T6 ? 230 : 80, 44, clamp(this.s / T6, 0, 1), 1, { lit: 0, f: d });
+          }, step(dt2) {
+            if (this.s < T6) return;
+            if (!this.o) {
+              this.o = 1;
+              sfx("dash", 0.8);
+            }
+            this.x += d * v * dt2;
+            if (!this.b && b.atk({ x: this.x - 20, y: b.fY - 42, w: 40, h: 42 }, 13, { parry: 0 })) this.b = 1;
+            if ((this.x - (d > 0 ? b.R : b.L)) * d > 30) this.gone = 1;
+          }, draw() {
+            const X6 = this.x - W.cx, Y6 = b.fY - W.cy;
+            parcel(X6, Y6 - 6, 40, 34);
+            for (const s of [-1, 1]) disc(X6 + s * 12, Y6 - 4, 4, INK5);
+          } });
+        }
+        if (this.s > D_) {
+          this.q = 2;
+          this.s = 0;
+        }
+      } else if (this.s > 0.7) this.end(0.3);
+    },
+    /** 번호표: 내 번호가 불릴 때만 벤다. 먼저 치면 새치기다 */
+    p_ticket(dt, p) {
+      const b = this, N11 = this.ph > 1 ? 3 : 2;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.k = 0;
+        this.anim("open", 0.6);
+        toast("\uB0B4 \uBC88\uD638\uAC00 \uBD88\uB9B4 \uB54C \uBCA0\uC5B4\uB77C", 1.4);
+        own(b, { draw() {
+          if (b.q !== 1 && b.q !== 3) return;
+          const X6 = b.x - W.cx, Y6 = b.y - W.cy - 128, on5 = b.no === b.my;
+          rect(X6 - 30, Y6 - 4, 60, 30, INK5);
+          rect(X6 - 28, Y6 - 2, 56, 26, on5 ? RED6 : hex("#103028"), on5 ? EM : M0);
+          text(b.no, X6, Y6, on5 ? WH11 : hex("#5cf4d0"), "x", 1);
+          const hx = p.x - W.cx, hy = p.y - W.cy - 74;
+          rect(hx - 17, hy - 2, 34, 21, INK5);
+          rect(hx - 16, hy - 1, 32, 19, hex("#fff4dc"));
+          text(b.my, hx, hy, hex("#a02030"), "b", 1);
+        } });
+        this.set_ = 1;
+      }
+      if (this.set_) {
+        this.set_ = 0;
+        this.q = 1;
+        this.s = 0;
+        this.my = ri(12, 88);
+        this.no = this.my - ri(5, 9);
+        this.nT = this.k ? 0.5 : 1.2;
+        this.wn = 0;
+        I.p.atk = 0;
+      }
+      if (this.q === 1) {
+        this.nT -= dt;
+        if (this.no === this.my) {
+          this.wn += dt;
+          if (I.p.atk) {
+            good(this, 0.14, this.x, this.y - 70, "\uC811\uC218");
+            this.q = 3;
+            this.s = 0;
+            this.ok = 1;
+          } else if (this.wn > 0.46 / this.spd) {
+            this.q = 3;
+            this.s = 0;
+            this.ok = 0;
+          }
+        } else {
+          if (I.p.atk && this.s > 0.3) {
+            this.q = 3;
+            this.s = 0;
+            this.ok = 0;
+            W.cb.pop(this.x, this.y - 150, "\uC0C8\uCE58\uAE30!");
+          } else if (this.nT < 0) {
+            this.no++;
+            this.nT = pick([0.16, 0.24, 0.36, 0.62]) / this.spd;
+            sfx(this.no === this.my ? "warn" : "ui", this.no === this.my ? 1 : 0.6, this.no === this.my ? 1.5 : 1);
+            if (this.no === this.my) this.anim("point", 0.3);
+          }
+        }
+        if (this.q === 3 && !this.ok) {
+          sfx("no", 0.9);
+          this.anim("atk3", 0.4);
+          fx("hitb", p.x, p.y - 24, { d: 0.3, s: 1.2 });
+          shake(0.5);
+          zapP(this, 17);
+        }
+      } else if (this.q === 3 && this.s > 0.75) {
+        if (++this.k < N11) this.set_ = 1;
+        else this.end(0.35);
+      }
+    }
+  });
+  swap2(NC2, ["flop", "ram"], [["ride", 3], ["fuse", 2.8]], {
+    /** 뼈 물결을 끌고 건너온다. 등에 올라타면 물결에 안 닿는다 */
+    p_ride(dt, p) {
+      const b = this, v = 205 * this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.n = this.ph > 1 ? 2 : 1;
+        this.d_ = p.x > this.x ? -1 : 1;
+        toast("\uB4F1\uC5D0 \uC62C\uB77C\uD0C0\uB77C", 1.6);
+      }
+      if (this.q === 1) {
+        const e = this.d_ > 0 ? this.L + 60 : this.R - 60;
+        if (!this.mv_) {
+          this.mv_ = 1;
+          this.face = sgn(e - this.x) || 1;
+          this.anim("walk", 0.3, 1);
+        }
+        const dx = e - this.x;
+        this.vx = clamp(dx * 7, -520, 520);
+        if (Math.abs(dx) < 14 || this.s > 1.1) {
+          this.vx = 0;
+          this.q = 2;
+          this.s = 0;
+          this.mv_ = 0;
+          this.face = this.d_;
+          this.anim("tell3", 0.7);
+          sfx("warn", 0.9);
+          const s = this.pl_ = { x: this.x - 50, y: this.fY - 46, w: 100, h: 8, ow: 1, dx: 0 };
+          const d = this.d_;
+          W.sol.push(s);
+          own(b, { die() {
+            W.sol = W.sol.filter((q) => q !== s);
+            if (p.on === s) p.on = null;
+          }, tz() {
+            if (b.q === 2 || b.q === 3) {
+              const x2 = b.x + d * 54, w3 = b.q === 2 ? 260 : 120;
+              W.mk(d > 0 ? x2 : x2 - w3, b.fY - 30, w3, 30, b.q === 2 ? clamp(b.s / 0.7, 0, 1) : 1, 1, { lit: 0, f: d });
+            }
+          }, step() {
+            const x2 = b.x - 50;
+            s.dx = x2 - s.x;
+            s.x = x2;
+            s.y = b.fY - 46;
+            if (b.q > 3 && !this.o) {
+              this.o = 1;
+              s.off = 1;
+            }
+          }, draw() {
+            if (b.q !== 3) return;
+            const Y6 = b.fY - W.cy;
+            for (let i = -3; i < 17; i++) {
+              const X6 = b.x - d * (i * 13) - W.cx, h3 = 22 + 10 * Math.sin(W.t * 16 + i * 0.9) - Math.max(0, i - 11) * 4;
+              rect(X6 - 3, Y6 - h3, 6, h3, INK5);
+              rect(X6 - 2, Y6 - h3 + 1, 4, h3, hex(i % 2 ? "#dcd8c8" : "#a8a094"));
+              disc(X6, Y6 - h3, 4, hex("#f4f0e0"));
+            }
+          } });
+        }
+      } else if (this.q === 2) {
+        if (this.s > 0.72) {
+          this.q = 3;
+          this.s = 0;
+          this.anim("atk3", 0.5, 1);
+          sfx("dash", 1, 0.7);
+        }
+      } else if (this.q === 3) {
+        this.vx = this.d_ * v;
+        if (Math.random() < 0.5) fx("dust", this.x + this.d_ * 50, this.fY - 3, { d: 0.3 });
+        const rd = p.on === this.pl_ || p.y <= this.fY - 44;
+        if (!rd && (p.x - this.x) * this.d_ < 56 && (p.x - this.x) * this.d_ > -190 && p.y > this.fY - 32) zapP(this, 16);
+        if (this.d_ > 0 ? this.x > this.R - 60 : this.x < this.L + 60) {
+          this.vx = 0;
+          this.s = 0;
+          shake(0.5, this.d_, 0);
+          sfx("slam", 0.7);
+          if (--this.n > 0) {
+            this.q = 1;
+            this.d_ *= -1;
+            this.st_ = 0;
+            W.sol = W.sol.filter((q) => q !== this.pl_);
+          } else {
+            this.q = 4;
+            this.anim("stun", 1, 1);
+          }
+        }
+      } else if (this.s > 1.2) this.end(0.3);
+    },
+    /** 심지: 불똥이 폭탄에 닿기 전에 매듭을 베어 끊는다 */
+    p_fuse(dt, p) {
+      const b = this, n3 = this.ph > 1 ? 3 : 2, T6 = (this.ph > 1 ? 4.4 : 4.1) / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.anim("cast", 1, 1);
+        toast("\uBD88\uB625\uC774 \uB2FF\uAE30 \uC804\uC5D0 \uB9E4\uB4ED\uC744 \uB04A\uC5B4\uB77C", 1.8);
+        sfx("charge", 0.7);
+        this.lf = n3;
+        const cx = clamp((this.L + this.R) / 2, this.L + 80, this.R - 80), cy = this.fY - 26;
+        this.cx_ = cx;
+        const A3 = [[-1, 1], [1, 1], [-1, 0]].slice(0, n3);
+        A3.forEach(([s, lo], i) => {
+          const x1 = clamp(cx + s * rnd(170, 235), b.L + 20, b.R - 20), y1 = lo ? b.fY - 14 : b.fY - 120, kx = lerp(cx, x1, lo ? 0.62 : 0.5), ky = lo ? b.fY - 32 - i * 8 : b.fY - 86, Q3 = (u) => {
+            const a = 1 - u;
+            return [a * a * x1 + 2 * a * u * kx + u * u * cx, a * a * y1 + 2 * a * u * (ky - 26) + u * u * cy];
+          }, ku = 0.42, K4 = Q3(ku);
+          own(b, { x: K4[0], y: K4[1], box() {
+            return this.c ? { x: -999, y: -999, w: 1, h: 1 } : { x: K4[0] - 20, y: K4[1] - 22, w: 40, h: 44 };
+          }, hit() {
+            if (this.c || b.q !== 1) return;
+            const u = b.s / T6;
+            if (u > ku) {
+              W.cb.pop(K4[0], K4[1] - 26, "\uB2A6\uC5C8\uB2E4");
+              this.c = 2;
+              return;
+            }
+            this.c = 1;
+            b.lf--;
+            sfx("snap", 1, 1.2);
+            burst(K4[0], K4[1], 12, 220, [GOLD5, WH11], { k: 3, life: 0.4 });
+            stop2(0.04);
+          }, draw() {
+            if (b.q !== 1 && this.c !== 1) return;
+            const u = clamp(b.s / T6, 0, 1);
+            let q = Q3(0);
+            for (let j = 1; j <= 18; j++) {
+              const v = j / 18, r5 = Q3(v);
+              if (v >= u && !(this.c === 1 && Math.abs(v - ku) < 0.09)) {
+                line(q[0] - W.cx, q[1] - W.cy, r5[0] - W.cx, r5[1] - W.cy, INK5, M0, 5);
+                line(q[0] - W.cx, q[1] - W.cy, r5[0] - W.cx, r5[1] - W.cy, hex("#d8c8a0"), M0, 3);
+              }
+              q = r5;
+            }
+            if (this.c !== 1) {
+              const [x2, y] = Q3(u);
+              disc(x2 - W.cx, y - W.cy, 5, GOLD5, EM);
+              disc(x2 - W.cx, y - W.cy, 3, WH11, EM);
+              if (Math.random() < 0.8) part(x2, y, rnd(-60, 60), -rnd(20, 90), 0.3, GOLD5, 3, 200);
+              light2(x2, y, 70, [1, 0.8, 0.4], 1.2);
+              if (!this.c) {
+                const Z = Math.floor(W.t * 8) & 1;
+                disc(K4[0] - W.cx, K4[1] - W.cy, 9, INK5);
+                disc(K4[0] - W.cx, K4[1] - W.cy, 7, Z ? RED6 : hex("#ffb0a0"), EM);
+                hoop(K4[0] - W.cx, K4[1] - W.cy, 15, WH11, EMA(0.8), 2);
+              }
+            }
+          } });
+        });
+        own(b, { tz() {
+          const u = (b.s - T6 + 0.85) / 0.85;
+          if (b.q === 1 && b.lf > 0 && u > 0) W.mk(cx - 190, b.fY - 200, 380, 200, u, 1, { lit: 0 });
+        }, draw() {
+          if (b.q !== 1) return;
+          const X6 = cx - W.cx, Y6 = cy - W.cy, z5 = 1 + 0.08 * Math.sin(b.s * (6 + b.s * 5));
+          disc(X6, Y6, 24 * z5 + 2, INK5);
+          disc(X6, Y6, 24 * z5, hex("#4c4458"));
+          disc(X6 - 7, Y6 - 8, 8, hex("#8c84a0"));
+          rect(X6 - 5, Y6 - 30 * z5, 10, 8, hex("#c8b890"));
+          say3(X6, Y6 - 10, b.lf, b.lf ? RED6 : WH11);
+        } });
+      }
+      if (this.q === 1) {
+        if (this.lf <= 0) {
+          good(this, 0.26, this.cx_, this.fY - 40, "\uBD88\uBC1C");
+          this.q = 2;
+          this.s = 0;
+          this.w_ = 1;
+          this.anim("stun", 0.9, 1);
+        } else if (this.s > T6) {
+          this.q = 2;
+          this.s = 0;
+          this.w_ = 0;
+          fx("boom", this.cx_, this.fY - 40, { d: 0.5, s: 2.6, l: [1, 0.6, 0.3] });
+          sfx("boom", 1, 0.7);
+          shake(1, 0, 1.4);
+          W.flash = 0.3;
+          if (Math.abs(p.x - this.cx_) < 190) zapP(this, 22);
+        }
+      } else if (this.s > (this.w_ ? 1.6 : 0.7)) this.end(0.3);
+    }
+  });
+  var Mid2 = Object.getPrototypeOf(M54.prototype);
+  var bs = Boss.prototype.base;
+  Boss.prototype.base = function(dt) {
+    bs.call(this, dt);
+    if (S.v.diff && this.st === "idle" && this.cd > 0) this.cd -= dt * 0.28;
+  };
+  for (const Q3 of [B1, B2, B3, B4, B5].map((c2) => c2.prototype).concat(Mid2)) {
+    const e = Q3.end;
+    Q3.end = function(c2) {
+      const open = this.an === "stun", r5 = this.st === "roar";
+      e.call(this, c2);
+      if (S.v.diff && this.ph > 1 && !open && !r5 && !this.ch_ && Math.random() < (S.v.diff === 2 ? 0.42 : 0.28)) {
+        this.ch_ = 1;
+        this.cd = 0.06;
+      } else this.ch_ = 0;
+    };
   }
 
   // web/src/cine.js
@@ -22578,183 +22306,6 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
   };
   W.C = C4;
-
-  // web/src/rope.js
-  var N10 = { "4a": 1, "4e": 1, "4i": 1, "4b": 1, "4k": 1, "4f": 1, "4j": 1, "4d": 1, "4g": 2, "4c": 2, "4l": 3, "4h": 3 };
-  var FL = ["#d8503c", "#f0c048", "#4c9cb8", "#f4ecd8", "#6cb068"].map((c2) => hex(c2));
-  var COL = [null, "#b8a480", "#8ca0a8"];
-  function trace(x0, y0, x1, y1) {
-    const w3 = W.lv.w, h3 = W.lv.h, S3 = (x2, y) => at(x2, y) === 1, n3 = w3 * h3, hg = new Uint8Array(n3);
-    for (let x2 = 0; x2 < w3; x2++) {
-      let k = 14;
-      for (let y = h3 - 1; y >= 0; y--) {
-        const c2 = at(x2, y);
-        k = c2 === 1 || c2 === 2 ? 0 : Math.min(14, k + 1);
-        hg[y * w3 + x2] = k;
-      }
-    }
-    const ok = (x2, y) => x2 > 0 && y > 2 && x2 < w3 - 1 && y < h3 - 1 && !S3(x2, y) && !S3(x2, y - 1) && !S3(x2 - 1, y) && !S3(x2 + 1, y), pen = (i) => {
-      const k = hg[i];
-      return k < 2 ? 5 : k === 2 ? 1.6 : k < 6 ? 0 : k < 10 ? 0.5 : 1.3;
-    };
-    const near3 = (x2, y) => {
-      for (let r5 = 0; r5 < 9; r5++) for (let a = -r5; a <= r5; a++) for (const [p, q] of [[x2 + a, y - r5], [x2 + r5, y + a], [x2 - r5, y + a], [x2 + a, y + r5]]) if (ok(p, q)) return q * w3 + p;
-      return -1;
-    };
-    const s = near3(x0, y0), e = near3(x1, y1);
-    if (s < 0 || e < 0) return null;
-    const g2 = new Float32Array(n3).fill(1e9), fr = new Int32Array(n3).fill(-1), H4 = [], K4 = [];
-    const push = (i, k) => {
-      let c2 = H4.length;
-      H4.push(i);
-      K4.push(k);
-      while (c2) {
-        const p = c2 - 1 >> 1;
-        if (K4[p] <= k) break;
-        H4[c2] = H4[p];
-        K4[c2] = K4[p];
-        c2 = p;
-      }
-      H4[c2] = i;
-      K4[c2] = k;
-    }, pop2 = () => {
-      const r5 = H4[0], i = H4.pop(), k = K4.pop(), m3 = H4.length;
-      if (m3) {
-        let c2 = 0;
-        for (; ; ) {
-          let q = 2 * c2 + 1;
-          if (q >= m3) break;
-          if (q + 1 < m3 && K4[q + 1] < K4[q]) q++;
-          if (K4[q] >= k) break;
-          H4[c2] = H4[q];
-          K4[c2] = K4[q];
-          c2 = q;
-        }
-        H4[c2] = i;
-        K4[c2] = k;
-      }
-      return r5;
-    };
-    const ex = e % w3, ey = e / w3 | 0;
-    g2[s] = 0;
-    push(s, 0);
-    const dn = new Uint8Array(n3);
-    while (H4.length) {
-      const i = pop2();
-      if (dn[i]) continue;
-      dn[i] = 1;
-      if (i === e) break;
-      const x2 = i % w3, y = i / w3 | 0;
-      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
-        if (!a && !b) continue;
-        const X6 = x2 + a, Y6 = y + b;
-        if (!ok(X6, Y6) || a && b && (!ok(X6, y) || !ok(x2, Y6))) continue;
-        const j = Y6 * w3 + X6, v = g2[i] + Math.hypot(a, b) * (1 + pen(j));
-        if (v < g2[j]) {
-          g2[j] = v;
-          fr[j] = i;
-          push(j, v + Math.hypot(ex - X6, ey - Y6));
-        }
-      }
-    }
-    if (!dn[e]) return null;
-    const o2 = [];
-    for (let i = e; i >= 0; i = fr[i]) o2.push([(i % w3 + 0.5) * TS, ((i / w3 | 0) + 0.5) * TS]);
-    return o2.reverse();
-  }
-  var clear = (a, b) => {
-    const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n3 = Math.ceil(d / 7);
-    for (let i = 0; i <= n3; i++) {
-      const t = i / n3, x2 = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t), s = Math.sin(t * Math.PI) * d * 0.09;
-      for (const q of [-6, s + 7]) if (at(Math.floor(x2 / TS), Math.floor((y + q) / TS)) === 1) return false;
-    }
-    return true;
-  };
-  function rope(id) {
-    const n3 = N10[id];
-    if (!n3) return null;
-    const E = W.lv.E, s = (id === "4a" ? E.find((e) => e.t === "house") : null) || E.find((e) => e.t === "start"), x2 = E.filter((e) => e.t === "exit").sort((a, b) => Math.abs(b.x - s.x) - Math.abs(a.x - s.x))[0];
-    if (!s || !x2) return null;
-    const P2 = trace(s.x / TS | 0, (s.y / TS | 0) - 3, x2.x / TS | 0, (x2.y / TS | 0) - 3);
-    if (!P2) return null;
-    const K4 = [id === "4a" ? [s.x + 34, s.y - 30] : P2[0]];
-    let i = 0;
-    while (i < P2.length - 1) {
-      let j = i + 1;
-      for (let k = i + 2; k < P2.length && k - i <= 15; k++) if (clear(K4[K4.length - 1], P2[k])) j = k;
-      i = j;
-      K4.push([...P2[i]]);
-    }
-    if (id !== "4a") K4.unshift([K4[0][0] - 260, K4[0][1] - 10]);
-    const l = K4[K4.length - 1];
-    K4.push([l[0] + (l[0] > s.x ? 260 : -260), l[1] - 6]);
-    const L = [0];
-    for (let i2 = 1; i2 < K4.length; i2++) L.push(L[i2 - 1] + Math.hypot(K4[i2][0] - K4[i2 - 1][0], K4[i2][1] - K4[i2 - 1][1]));
-    const flag = id === "4e" || id === "4d";
-    const Y6 = (i2, o2) => K4[i2][1] + Math.sin(W.t * 1.25 + i2 * 1.7) * 2.6 + o2;
-    const pt = (i2, t, o2) => {
-      const d = L[i2 + 1] - L[i2];
-      return [lerp(K4[i2][0], K4[i2 + 1][0], t), lerp(Y6(i2, o2), Y6(i2 + 1, o2), t) + Math.sin(t * Math.PI) * d * (0.055 + 0.02 * Math.sin(W.t * 0.9 + i2)) + Math.sin(t * 9 - W.t * 2.1 + i2) * 1.1];
-    };
-    return { t: "rope", x: K4[0][0], y: K4[0][1], K: K4, step() {
-    }, draw() {
-      const a = W.cx - 40, b = W.cx + VW + 40, ink = hex("#2c1c18");
-      for (let c2 = n3 - 1; c2 >= 0; c2--) {
-        const o2 = c2 * 9 * (c2 & 1 ? 1 : -1) * 0.8, lt = c2 ? hex(COL[c2]) : hex("#f4e2b4"), dk = c2 ? hex("#5c5448") : hex("#b8804c");
-        for (let i2 = 0; i2 < K4.length - 1; i2++) {
-          const x0 = Math.min(K4[i2][0], K4[i2 + 1][0]), x1 = Math.max(K4[i2][0], K4[i2 + 1][0]);
-          if (x1 < a || x0 > b || Math.max(K4[i2][1], K4[i2 + 1][1]) < W.cy - 60 || Math.min(K4[i2][1], K4[i2 + 1][1]) > W.cy + VH + 60) continue;
-          const d = L[i2 + 1] - L[i2], m3 = Math.max(3, Math.ceil(d / 4));
-          let [px2, py2] = pt(i2, 0, o2);
-          px2 -= W.cx;
-          py2 -= W.cy;
-          for (let q = 1; q <= m3; q++) {
-            let [X6, Z] = pt(i2, q / m3, o2);
-            X6 -= W.cx;
-            Z -= W.cy;
-            if (X6 > -8 && X6 < VW + 8) {
-              line(px2, py2 + 1, X6, Z + 1, ink, M0, c2 ? 2 : 4);
-              line(px2, py2, X6, Z, ((L[i2] + d * q / m3) / 4 | 0) & 1 ? lt : dk, rgb(0, 0.3, 0, 1), c2 ? 1 : 2);
-            }
-            if (!c2 && flag && q % 6 === 3) {
-              const f2 = FL[(i2 * 7 + q / 6 | 0) % 5], sw = Math.sin(W.t * 2.4 + q * 0.5 + i2) * 2;
-              for (let r5 = 0; r5 < 9; r5++) rect(Math.round(X6 - (4.5 - r5 * 0.5) + sw * r5 / 9), Math.round(Z + 2 + r5), Math.max(1, Math.round(9 - r5)), 1, f2);
-            }
-            px2 = X6;
-            py2 = Z;
-          }
-        }
-      }
-      for (let i2 = id === "4a" ? 0 : 1; i2 < K4.length - 1; i2++) {
-        const X6 = K4[i2][0] - W.cx, Z = Y6(i2, 0) - W.cy;
-        if (X6 < -30 || X6 > VW + 30 || Z < -40 || Z > VH + 40) continue;
-        if (i2 || id !== "4a") {
-          line(X6, Z - 13, X6, Z, hex("#c09058"), M0, 2);
-          spr("misc", "taewak", 0, Math.round(X6), Math.round(Z - 20 + Math.sin(W.t * 1.25 + i2 * 1.7 + 0.4)));
-        }
-        for (const [u, v, w_, h3] of [[-4, -3, 8, 6], [-6, -1, 3, 3], [3, -1, 3, 3]]) {
-          rect(X6 + u - 1, Z + v - 1, w_ + 2, h3 + 2, ink);
-          rect(X6 + u, Z + v, w_, h3, hex("#f4e2b4"));
-        }
-        rect(X6 - 2, Z - 3, 1, 6, hex("#b8804c"));
-        rect(X6 + 1, Z - 3, 1, 6, hex("#b8804c"));
-        light2(K4[i2][0], Y6(i2, 0) - 14, 46, [1, 0.8, 0.5], 0.35);
-      }
-      const T6 = L[L.length - 1];
-      for (let u = W.t * 120 % 260; u < T6; u += 260) {
-        let i2 = 0;
-        while (i2 < L.length - 2 && L[i2 + 1] < u) i2++;
-        if (Math.abs(K4[i2][0] - W.cx - VW / 2) > VW) continue;
-        for (let q = 0; q < 7; q++) {
-          const v = u - q * 5;
-          if (v < L[i2]) break;
-          const [X6, Z] = pt(i2, (v - L[i2]) / (L[i2 + 1] - L[i2]), 0);
-          rect(Math.round(X6 - W.cx) - 1, Math.round(Z - W.cy) - 1, 3, 2, hex("#fff8d8"), EMA(1 - q / 7));
-          if (!q) light2(X6, Z, 52, [1, 0.9, 0.6], 0.9);
-        }
-      }
-    } };
-  }
 
   // web/src/film.js
   var el = null;
@@ -23388,7 +22939,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   };
 
   // web/src/tense.js
-  var [M1, M26, M37, M47, M56] = MIDS;
+  var [M1, M25, M36, M46, M55] = MIDS;
   var F = [
     [B1, { at: 0.3, q: ["tower", "dark"], fl: 0.06, s: "\uB4F1\uB300\uAC00 \uB9C8\uC9C0\uB9C9 \uBD88\uC744 \uC0BC\uD0A8\uB2E4" }],
     [B2, { at: 0.3, q: ["coins", "count"], fl: 0.06, s: "\uB0A8\uC740 \uBB3C\uAC74, \uC804\uBD80 \uB5A8\uC774!" }],
@@ -23396,10 +22947,10 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     [B4, { at: 0.3, q: ["line", "sink"], fl: 0.06, s: "\uC228\uC774 \uB05D\uAE4C\uC9C0 \uCC28\uC624\uB978\uB2E4" }],
     [B5, { at: 0.32, q: ["drum", "halo"], fl: 0.215, s: "\uD558\uB098\uB9CC, \uB531 \uD558\uB098\uB9CC \uB354" }],
     [M1, { at: 0.24, q: ["cross", "leap"], fl: 0.05, s: "\uD615\uC81C\uAC00 \uB208\uC744 \uB9DE\uCD98\uB2E4" }],
-    [M26, { at: 0.24, q: ["slide", "frost"], fl: 0.05, s: "\uBB38\uC774 \uB2EB\uD78C\uB2E4" }],
-    [M37, { at: 0.24, q: ["twist", "dive"], fl: 0.05, s: "\uBC14\uB78C\uC774 \uD55C\uACF3\uC73C\uB85C \uBAA8\uC778\uB2E4" }],
-    [M47, { at: 0.24, q: ["sew", "echo"], fl: 0.05, s: "\uC774\uBC88\uC5D4 \uC548 \uC838" }],
-    [M56, { at: 0.24, q: ["orbit", "spin"], fl: 0.05, s: "\uC190\uB4E4\uC774 \uC804\uBD80 \uBED7\uB294\uB2E4" }],
+    [M25, { at: 0.24, q: ["slide", "frost"], fl: 0.05, s: "\uBB38\uC774 \uB2EB\uD78C\uB2E4" }],
+    [M36, { at: 0.24, q: ["twist", "dive"], fl: 0.05, s: "\uBC14\uB78C\uC774 \uD55C\uACF3\uC73C\uB85C \uBAA8\uC778\uB2E4" }],
+    [M46, { at: 0.24, q: ["sew", "echo"], fl: 0.05, s: "\uC774\uBC88\uC5D4 \uC548 \uC838" }],
+    [M55, { at: 0.24, q: ["orbit", "spin"], fl: 0.05, s: "\uC190\uB4E4\uC774 \uC804\uBD80 \uBED7\uB294\uB2E4" }],
     [M6, { at: 0.24, q: ["weave", "drop"], fl: 0.05, s: "\uADF8\uBB3C\uCF54\uAC00 \uD558\uB098\uB3C4 \uB0A8\uC9C0 \uC54A\uB294\uB2E4" }],
     [M7, { at: 0.24, q: ["signal", "dive"], fl: 0.05, s: "\uD45C \uAC80\uC0AC\uB294 \uC774\uBC88\uC774 \uB9C8\uC9C0\uB9C9\uC785\uB2C8\uB2E4" }],
     [M8, { at: 0.24, q: ["phase", "tri"], fl: 0.05, s: "\uB2EC\uC774 \uBC18\uC73C\uB85C \uCABC\uAC1C\uC9C4\uB2E4" }]
@@ -23420,9 +22971,9 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
   for (const [C5, f2] of F) {
     const p = C5.prototype;
     p.F = f2;
-    const step = p.step, brk = p.breakP, ph = p.phase, lose = p.lose, chk = p.chk, add4 = p.addPs;
+    const step = p.step, brk = p.breakP, ph = p.phase, lose = p.lose, chk = p.chk, add5 = p.addPs;
     p.addPs = function(v, big2) {
-      return add4.call(this, this.FQ && !big2 ? v * 0.3 : v, big2);
+      return add5.call(this, this.FQ && !big2 ? v * 0.3 : v, big2);
     };
     p.breakP = function() {
       off2(this);
@@ -23534,6 +23085,2817 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
   }
 
+  // web/src/crown.js
+  var RED7 = hex("#ff5040");
+  var zapP2 = (b, d, o2) => b.atk({ x: W.P.x - 9, y: W.P.y - 46, w: 18, h: 46 }, d, { parry: 0, ...o2 });
+  var add3 = (C5, n3, w3, P2) => {
+    C5.prototype.X = [...C5.prototype.X || [], [n3, w3, 2]];
+    Object.assign(C5.prototype, P2);
+  };
+  add3(B1, "morse", 7, { p_morse(dt, p) {
+    const b = this, Z = 3, w3 = (this.R - this.L + 40) / Z, x0 = this.L - 20, n3 = this.ph > 1 ? 4 : 3, A3 = 0.52 / this.spd, B = 1.26 / this.spd, T0 = 0.7, T1 = T0 + n3 * A3 + 0.35;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.anim("idle", 1.4, 1);
+      this.sq = [ri(0, 2)];
+      while (this.sq.length < n3) {
+        const l = this.sq[this.sq.length - 1];
+        this.sq.push(l === 1 ? pick([0, 2]) : 1);
+      }
+      this.wn = 0;
+      this.ok_ = 1;
+      sfx("charge", 0.7);
+      toast("\uBD88\uBE5B\uC774 \uC9DA\uC740 \uC21C\uC11C\uB300\uB85C \uC11C\uB77C", 2);
+      own(b, {
+        tz() {
+          const k2 = Math.floor((b.s - T1) / B), u = (b.s - T1) % B / B;
+          if (b.s > T1 && k2 < n3 && u > 0.58) {
+            for (let i = 0; i < Z; i++) if (i !== b.sq[k2]) W.mk(x0 + i * w3, b.fY - 190, w3, 190, (u - 0.58) / 0.42, 1, { up: 1, lit: 0 });
+          }
+        },
+        draw() {
+          const Y6 = b.fY - W.cy, [lx, ly] = b.lamp();
+          for (let i = 1; i < Z; i++) for (let j = 0; j < 7; j++) rect(x0 + i * w3 - W.cx - 1, Y6 - 6 - j * 12, 2, 5, hex("#ffe8a0"), EMA(0.35));
+          const k2 = Math.floor((b.s - T0) / A3), u = (b.s - T0) % A3 / A3;
+          if (b.s > T0 && k2 < n3) {
+            const cx = x0 + (b.sq[k2] + 0.5) * w3, on5 = u < 0.72;
+            if (on5) {
+              const X6 = cx - W.cx, q = Math.min(1, u * 6);
+              quad4("white", lx - W.cx - 3, ly - W.cy, lx - W.cx + 3, ly - W.cy, X6 + w3 * 0.42 * q, Y6, X6 - w3 * 0.42 * q, Y6, 0, 0, 1, 1, hex("#fff0b8"), EMA(0.36));
+              rect(X6 - w3 * 0.42 * q, Y6 - 4, w3 * 0.84 * q, 4, WH11, EM);
+              text(k2 + 1, X6, Y6 - 86, WH11, "x", 1, INK5);
+              light2(cx, b.fY - 30, 150, [1, 0.95, 0.65], 1.6);
+            }
+          }
+          const g3 = Math.floor((b.s - T1) / B);
+          if (b.s > T1 - 0.3) for (let i = 0; i < n3; i++) {
+            const X6 = VW / 2 + (i - (n3 - 1) / 2) * 18, d = g3 > i;
+            disc(X6, 40, 7, INK5);
+            disc(X6, 40, 5, d ? hex("#5c6478") : i === g3 ? GOLD5 : WH11, EM);
+          }
+          if (b.fz && b.s - b.fz < 0.24) {
+            const q = 1 - (b.s - b.fz) / 0.24;
+            for (let i = 0; i < Z; i++) if (i !== b.sf) {
+              const X6 = x0 + i * w3 - W.cx;
+              for (let j = 0; j < w3; j += 6) {
+                const h3 = 190 * q * (0.75 + 0.25 * Math.sin(j * 1.7 + i));
+                rect(X6 + j, Y6 - h3, 5, h3, j % 12 ? hex("#ffe8a0") : WH11, EMA(0.75 * q));
+              }
+            }
+          }
+        }
+      });
+      this.fz = 0;
+    }
+    const k = Math.floor((this.s - T0) / A3);
+    if (this.s > T0 && k < n3 && k !== this.k1) {
+      this.k1 = k;
+      sfx("bell", 0.7, 1 + this.sq[k] * 0.25);
+    }
+    const g2 = Math.floor((this.s - T1) / B);
+    if (this.s > T1 && g2 > this.wn && this.wn < n3) {
+      const s = this.sq[this.wn++], cx = x0 + (s + 0.5) * w3;
+      this.fz = this.s;
+      this.sf = s;
+      sfx("beam", 0.8, 1.2);
+      sfx("slam", 0.6);
+      shake(0.6, 0, 1);
+      W.flash = 0.08;
+      if (Math.abs(p.x - cx) > w3 / 2 + 2) {
+        this.ok_ = 0;
+        zapP2(this, 12);
+      } else {
+        fx("ring", p.x, p.y - 20, { d: 0.25 });
+        sfx("coin", 0.6, 1 + this.wn * 0.12);
+      }
+      if (this.wn >= n3) {
+        this.q = 2;
+        this.eT = this.s + 0.6;
+        if (this.ok_) good(this, 0.2, this.x, this.y - 120, "\uB2E4 \uC678\uC6E0\uB2E4");
+      }
+    }
+    if (this.q === 2 && this.s > this.eT) this.end(0.4);
+  } });
+  var sack = (X6, Y6, r5 = 9) => {
+    disc(X6, Y6 - r5, r5 + 1, INK5);
+    disc(X6, Y6 - r5, r5, hex("#b88038"));
+    disc(X6 - 3, Y6 - r5 - 3, r5 * 0.35, hex("#f0c878"));
+    rect(X6 - 3, Y6 - r5 * 2 - 4, 6, 5, hex("#8c5a28"));
+    rect(X6 - 2, Y6 - r5 - 3, 4, 6, GOLD5);
+  };
+  var hat = (X6, Y6, r5) => {
+    for (let i = 0; i < 6; i++) {
+      const w3 = (4 + i * 4) * (0.6 + 0.4 * r5);
+      rect(X6 - w3 / 2 - 1, Y6 - 22 * r5 + i * 2 - 1, w3 + 2, 3, INK5);
+      rect(X6 - w3 / 2, Y6 - 22 * r5 + i * 2, w3, 2, hex(i < 3 ? "#d0e8a8" : "#88a868"), EM);
+    }
+    rect(X6 - 5, Y6 - 22 * r5 + 12, 10, 22 * r5 - 12, hex("#2c7468"), EM);
+  };
+  add3(B2, "scale", 7, { p_scale(dt, p) {
+    const b = this, c2 = (this.L + this.R) / 2, hf = (this.R - this.L) / 2, D_ = this.ph > 1 ? 8 : 6.8;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.anim("idle", 1.4, 1);
+      this.th_ = 0;
+      this.thv = 0;
+      this.nx = 0.8;
+      this.sk_ = [];
+      this.ok_ = 1;
+      this.sd = pick([-1, 1]);
+      sfx("step_metal", 1, 0.7);
+      toast("\uC790\uB8E8 \uBC18\uB300\uCABD\uC5D0 \uC11C\uC11C \uC800\uC6B8\uC744 \uB9DE\uCDB0\uB77C", 1.4);
+      own(b, { draw() {
+        const X6 = VW / 2, Y6 = 46, a = clamp(b.th_, -1.1, 1.1) * 0.34, L = 98, bad = Math.abs(b.th_) > 0.62, bl = bad && Math.floor(W.t * 12) & 1, c1 = bl ? RED7 : hex("#f0c050"), c22 = bl ? hex("#ffb0a0") : hex("#fff0a8"), c3 = bl ? hex("#a02020") : hex("#a06c28");
+        rect(X6 - 5, Y6, 10, 46, INK5);
+        rect(X6 - 4, Y6, 8, 46, c3);
+        rect(X6 - 3, Y6, 3, 46, c1, EM);
+        for (let i = 0; i < 3; i++) {
+          rect(X6 - 7, Y6 + 12 + i * 13, 14, 4, INK5);
+          rect(X6 - 6, Y6 + 13 + i * 13, 12, 2, c22, EM);
+        }
+        for (let i = 0; i < 4; i++) {
+          rect(X6 - 13 - i * 5, Y6 + 45 + i * 2, 26 + i * 10, 3, INK5);
+          rect(X6 - 12 - i * 5, Y6 + 45 + i * 2, 24 + i * 10, 2, i ? c1 : c22, i ? M0 : EM);
+        }
+        rot(X6, Y6, a, [[-L - 6, -5, L + 6, 5, INK5], [-L - 5, -4, L + 5, 4, c3], [-L - 5, -4, L + 5, 1, c1, 1], [-L - 5, -4, L + 5, -2, c22, 1], ...[-70, -42, 42, 70].flatMap((o2) => [[o2 - 4, -6, o2 + 4, 6, INK5], [o2 - 3, -5, o2 + 3, 5, c1, 1]])]);
+        disc(X6, Y6, 11, INK5);
+        disc(X6, Y6, 9, c1, EM);
+        disc(X6, Y6, 6, hex("#2c2040"));
+        rot(X6, Y6, a * 2.2, [[-1, -8, 1, 2, WH11, 1]]);
+        for (const s of [-1, 1]) {
+          const PX2 = X6 + s * Math.cos(a) * L, PY = Y6 + s * Math.sin(a) * L, by = PY + 32;
+          disc(PX2, PY, 4, INK5);
+          disc(PX2, PY, 3, c22, EM);
+          for (const o2 of [-21, 0, 21]) for (let j = 2; j < 9; j++) rect(PX2 + o2 * j / 9 - 1, PY + j * 32 / 9, 2, 2, j & 1 ? c22 : c3, EM);
+          for (let j = 0; j < 5; j++) {
+            const w3 = 52 - j * j * 2;
+            rect(PX2 - w3 / 2 - 1, by + j * 2, w3 + 2, 3, INK5);
+            rect(PX2 - w3 / 2, by + j * 2, w3, 2, j ? j < 3 ? c1 : c3 : c22, j < 3 ? EM : M0);
+          }
+          b.sk_.filter((q) => q.s === s && q.dn).forEach((q, i) => sack(PX2 - 11 + i * 13, by + 1, 6));
+          if (sgn(p.x - c2 || 1) === s) {
+            const r5 = clamp(Math.abs(p.x - c2) / hf * 1.3, 0.25, 1);
+            hat(PX2, by + 1, r5);
+          }
+        }
+        rect(c2 - W.cx - 1, b.fY - W.cy - 26, 2, 26, GOLD5, EMA(0.6));
+      } });
+    }
+    if (this.q === 1) {
+      if ((this.nx -= dt) < 0 && this.s < D_ - 1.3) {
+        this.nx = (this.ph > 1 ? 1 : 1.2) / this.spd;
+        if (Math.random() < 0.68) this.sd *= -1;
+        const s = this.sd, x2 = clamp(c2 + s * rnd(0.25, 0.9) * hf, this.L + 16, this.R - 16), T6 = 0.75 / this.spd, q = { s, dn: 0 };
+        this.sk_.push(q);
+        if (nf("b2", "gavel")) this.anim("gavel", 0.6);
+        own(b, { tz() {
+          if (this.s < T6) W.mk(x2 - 20, b.fY - 170, 40, 170, this.s / T6, 1, { up: 1, lit: 0 });
+        }, step() {
+          if (this.s > T6 && !q.dn) {
+            q.dn = 1;
+            sfx("slam", 0.7, 1.2);
+            sfx("coin", 0.8);
+            shake(0.35, 0, 1);
+            fx("dust", x2, b.fY - 3, { d: 0.35 });
+            b.atk({ x: x2 - 20, y: b.fY - 46, w: 40, h: 46 }, 13, { parry: 0 });
+          }
+          if (this.s > T6 + 2.5) {
+            this.gone = 1;
+            b.sk_ = b.sk_.filter((z5) => z5 !== q);
+            for (let i = 0; i < 7; i++) part(x2, b.fY - 8, rnd(-90, 90), -rnd(80, 200), 0.5, GOLD5, 3, 500);
+          }
+        }, draw() {
+          const u = clamp(this.s / T6, 0, 1);
+          sack(x2 - W.cx, b.fY - W.cy - (1 - u * u) * 220, 13);
+        } });
+      }
+      const tq = this.sk_.reduce((a, q) => a + (q.dn ? q.s * 0.62 : 0), 0) + clamp((p.x - c2) / hf * 1.5, -1.15, 1.15);
+      this.th_ = clamp(this.th_ + tq * dt * 0.85 * this.spd, -1.2, 1.2);
+      if (Math.abs(tq) < 0.22) this.th_ = damp(this.th_, 0, 1.1, dt);
+      if (Math.abs(this.th_) > 0.62 && Math.floor(this.s * 5) !== this.tk_) {
+        this.tk_ = Math.floor(this.s * 5);
+        sfx("ui", 0.6, 1.5);
+      }
+      if (Math.abs(this.th_) >= 1) {
+        this.ok_ = 0;
+        this.th_ *= -0.15;
+        sfx("break", 1);
+        sfx("coin", 1);
+        shake(1);
+        W.flash = 0.15;
+        for (let i = 0; i < 22; i++) part(p.x + rnd(-70, 70), p.y - rnd(60, 170), rnd(-60, 60), rnd(60, 260), 0.8, GOLD5, 4, 500);
+        zapP2(this, 18);
+      }
+      if (this.s > D_) {
+        this.q = 2;
+        this.s = 0;
+        if (this.ok_) good(this, 0.22, this.x, this.y - 110, "\uAC12\uC774 \uB9DE\uC558\uB2E4");
+      }
+    } else if (this.s > 0.6) this.end(0.4);
+  } });
+  add3(B3, "rider", 7, { p_rider(dt, p) {
+    const b = this, n3 = this.ph > 1 ? 6 : 5, T6 = 6.6 / this.spd;
+    if (!this.q) {
+      this.q = 1;
+      this.park && this.park();
+      this.lf = n3;
+      sfx("horn", 0.8, 1.2);
+      toast("\uB9C9\uCC28\uAC00 \uB5A0\uB098\uAE30 \uC804\uC5D0 \uC190\uB2D8\uC744 \uD0DC\uC6CC\uB77C", 2);
+      const w3 = (this.R - this.L - 60) / n3;
+      for (let i = 0; i < n3; i++) {
+        let y = this.fY - [24, 88, 24, 112, 64][i % 5];
+        const x2 = this.L + 30 + w3 * (i + 0.5) + rnd(-w3 * 0.25, w3 * 0.25);
+        while (y < this.fY - 16 && boxHit(x2 - 8, y - 14, x2 + 8, y + 14)) y += 16;
+        own(b, {
+          x: x2,
+          y,
+          k: i,
+          step(dt2) {
+            if (this.up) {
+              this.y -= this.up * dt2;
+              this.up += 420 * dt2;
+              if (Math.random() < 0.6) part(this.x, this.y, rnd(-14, 14), rnd(20, 60), 0.5, hex("#a8f0ff"), 3);
+              if (this.y < W.cam.y - 40) this.gone = 1;
+              return;
+            }
+            if (b.q === 2) {
+              if (!this.a) this.a = 0.45 + this.k * 0.16;
+              if ((this.a -= dt2) < 0) {
+                const dx2 = p.x - this.x, dy = p.y - 22 - this.y, l = Math.hypot(dx2, dy) || 1;
+                this.vx = damp(this.vx || 0, dx2 / l * 250, 3.2, dt2);
+                this.vy = damp(this.vy || 0, dy / l * 250, 3.2, dt2);
+                this.x += this.vx * dt2;
+                this.y += this.vy * dt2;
+                if (pdot(b, this.x, this.y, 10, 13) || (this.f_ = (this.f_ || 0) + dt2) > 2.1) {
+                  this.gone = 1;
+                  burst(this.x, this.y, 12, 190, [RED7, WH11], { k: 3, life: 0.4 });
+                }
+              }
+              return;
+            }
+            const q = this.k % 3, dx = this.x - p.x;
+            this.y0 ?? (this.y0 = this.y);
+            if (q === 1) {
+              const f2 = Math.abs(dx) < 120 ? sgn(dx || 1) * (118 + 20 * Math.sin(this.s * 3)) : Math.sin(this.s * 1.3) * 30;
+              this.v_ = damp(this.v_ || 0, f2, 4, dt2);
+              this.x += this.v_ * dt2;
+              if (this.x < b.L + 30 || this.x > b.R - 30) {
+                this.x = clamp(this.x, b.L + 30, b.R - 30);
+                if (Math.abs(dx) < 70) {
+                  this.jp = 1;
+                }
+              }
+              if (this.jp) {
+                this.x = clamp(this.x - sgn(dx || 1) * 300 * dt2, b.L + 30, b.R - 30);
+                this.y = damp(this.y, this.y0 - 74, 7, dt2);
+                if ((this.jt = (this.jt || 0) + dt2) > 0.5) {
+                  this.jp = 0;
+                  this.jt = 0;
+                }
+              } else this.y = damp(this.y, this.y0, 3, dt2);
+            } else if (q === 2) this.y = this.y0 - 20 - Math.sin(this.s * 2.1 + this.k) * 34;
+            else this.x = clamp(this.x + Math.sin(this.s * 1.1 + this.k) * 36 * dt2, b.L + 30, b.R - 30);
+            if (Math.abs(p.x - this.x) < 21 && Math.abs(p.y - 24 - this.y) < 34) {
+              this.up = 60;
+              b.lf--;
+              sfx("coin", 0.8, 1 + (n3 - b.lf) * 0.14);
+              sfx("glint", 0.5, 1.3);
+              fx("ring", this.x, this.y, { d: 0.3 });
+            }
+          },
+          box() {
+            return b.q === 2 && !this.up ? { x: this.x - 14, y: this.y - 14, w: 28, h: 28 } : { x: -9999, y: -9999, w: 1, h: 1 };
+          },
+          hit() {
+            if (b.q === 2) {
+              this.gone = 1;
+              burst(this.x, this.y, 12, 190, [hex("#a8f0ff"), WH11], { k: 3, life: 0.4 });
+              sfx("clank", 0.6, 1.4);
+            }
+          },
+          draw() {
+            const bad = b.q === 2 && !this.up, X6 = this.x - W.cx, Y6 = this.y - W.cy + Math.sin(W.t * 2.4 + this.k * 1.7) * 3, n4 = ["granny", "dalsu", "sora", "seon", "vendor"][this.k % 5], N11 = nf("npc", n4) || 1, c2 = bad ? hex("#ff6858") : hex("#b8f0ff"), R2 = bad ? 17 : 23;
+            disc(X6, Y6, R2, bad ? hex("#3c1020", 0.4) : hex("#3c88b8", 0.4), EMA(0.45));
+            sprR("npc", n4, Math.floor(W.t * 6 + this.k) % N11, X6, Y6 + (bad ? 13 : 17), this.up ? Math.sin(W.t * 9) * 0.2 : 0, bad ? 0.55 : 0.74, c2, EM);
+            hoop(X6, Y6, R2, bad ? RED7 : WH11, EM, 2, 40);
+            rect(X6 - R2 * 0.55, Y6 - R2 * 0.6, 5, 2, WH11, EM);
+            rect(X6 - R2 * 0.65, Y6 - R2 * 0.6 + 3, 2, 4, WH11, EM);
+            if (!bad && !this.up) hoop(X6, Y6, R2 + 5 + Math.sin(W.t * 5 + this.k) * 2, hex("#8ce8ff"), EMA(0.5), 2, 16);
+            light2(this.x, this.y, 70, bad ? [1, 0.3, 0.3] : [0.5, 0.9, 1], 1.1);
+          }
+        });
+      }
+      own(b, { draw() {
+        if (b.q !== 1) return;
+        const u = clamp(1 - b.s / T6, 0, 1), X6 = VW / 2;
+        plate(X6 - 84, 34, 168, 22);
+        rect(X6 - 80, 51, 160 * u, 3, u < 0.3 ? RED7 : GOLD5, EM);
+        text(`\uB9C9\uCC28\uAE4C\uC9C0 ${Math.ceil(T6 - b.s)}\uCD08   \uB0A8\uC740 \uC190\uB2D8 ${b.lf}`, X6, 36, WH11, "m", 1);
+      } });
+    }
+    if (this.q === 1) {
+      if (this.lf <= 0) {
+        this.q = 3;
+        this.s = 0;
+        sfx("horn", 0.9, 1.5);
+        good(this, 0.24, p.x, p.y - 70, "\uBAA8\uB450 \uD0D4\uB2E4");
+      } else if (this.s > T6) {
+        this.q = 2;
+        this.s = 0;
+        sfx("horn", 1, 0.7);
+        sfx("growl", 0.6);
+        W.cb.pop(p.x, p.y - 70, "\uB9C9\uCC28\uAC00 \uB5A0\uB0AC\uB2E4");
+      }
+    } else if (this.s > (this.q === 2 ? 2.9 + n3 * 0.16 : 1)) this.end(0.5);
+  } });
+  add3(B4, "flip", 6, { p_flip(dt, p) {
+    const b = this, D_ = this.ph > 1 ? 7.4 : 6.2;
+    W.flipS = W.t;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.nx = 1.35;
+      this.n = 0;
+      this.d1 = pick([-1, 1]);
+      this.anim("tellU", 1);
+      sfx("breath", 1, 0.6);
+      sfx("splash", 1, 0.5);
+      toast("\uD558\uB298\uACFC \uBC14\uB2E4\uAC00 \uB4A4\uC9D1\uD78C\uB2E4", 1.8);
+    }
+    this.face = sgn(p.x - this.x) || 1;
+    if (this.s > 1.1 && this.an === "tellU") this.anim("idle", 1.4, 1);
+    if ((this.nx -= dt) < 0 && this.s < D_ - 1.3) {
+      this.nx = (this.ph > 1 ? 0.86 : 1.04) / this.spd;
+      const k = this.n++;
+      if (k % 3 === 2) {
+        const x2 = clamp(p.x + p.vx * 0.25, this.L + 20, this.R - 20), T6 = 0.66 / this.spd;
+        this.anim("throw", 0.5);
+        for (const o2 of this.ph > 1 ? [-70, 0, 70] : [0]) own(b, { tz() {
+          if (this.s < T6) W.mk(x2 + o2 - 22, b.fY - 170, 44, 170, this.s / T6, 1, { up: 1, lit: 0 });
+        }, step() {
+          if (this.s > T6 && !this.o) {
+            this.o = 1;
+            sfx("splash", 0.8);
+            shake(0.3, 0, -1);
+            fx("splash", x2 + o2, b.fY - 4, { d: 0.4, s: 1.6 });
+            b.atk({ x: x2 + o2 - 22, y: b.fY - 170, w: 44, h: 170 }, 14, { parry: 0 });
+          }
+          if (this.s > T6 + 0.3) this.gone = 1;
+        }, draw() {
+          if (this.o) {
+            const q = 1 - (this.s - T6) / 0.3, X6 = x2 + o2 - W.cx, Y6 = b.fY - W.cy;
+            for (let i = -20; i < 20; i += 5) rect(X6 + i, Y6 - 170 * (1 - Math.abs(i) / 40), 5, 170 * (1 - Math.abs(i) / 40), hex(i % 2 ? "#a8f4ff" : "#3ca8c8"), EMA(0.8 * q));
+          }
+        } });
+      } else {
+        const d = this.d1 *= -1, x2 = d > 0 ? this.L - 4 : this.R + 4, T6 = 0.5 / this.spd;
+        own(b, { tz() {
+          if (this.s < T6) W.mk(d > 0 ? x2 : x2 - 150, b.fY - 26, 150, 26, this.s / T6, 1, { lit: 0, f: d });
+        }, step() {
+          if (this.s > T6) {
+            this.gone = 1;
+            sfx("splash", 0.6, 1.2);
+            wave(x2, b.fY, d, { v: 290 * b.spd, h: 26, dmg: 13, life: 3 });
+          }
+        } });
+      }
+    }
+    if (this.s > D_) this.end(0.7);
+  } });
+  var SH2 = hex("#7088d0");
+  var RIM = hex("#b8d0ff");
+  var ghost = (a, n3, u, x2, y, f2) => {
+    const N11 = nf(a, n3);
+    if (!N11 || !tex[a]) return;
+    const i = Math.min(N11 - 1, Math.floor(clamp(u, 0, 0.999) * N11)), X6 = x2 - W.cx, Y6 = y - W.cy;
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1]]) spr(a, n3, i, X6 + dx, Y6 + dy, f2 < 0 ? 1 : 0, RIM, rgb(1, 1, 0, 1));
+    spr(a, n3, i, X6, Y6, f2 < 0 ? 1 : 0, SH2, EMA(1));
+    light2(x2, y - 50, 150, [0.5, 0.65, 1], 1);
+  };
+  var string = (x2, y) => line(x2 - W.cx, -4, x2 - W.cx, y - W.cy, hex("#e8f4ff"), EMA(0.7), 1);
+  add3(B5, "past", 8, { p_past(dt, p) {
+    const b = this, T6 = 0.86 / this.spd, Gp = 1.62 / this.spd, L = this.ph > 2 ? 6 : this.ph > 1 ? 5 : 4;
+    if (!this.q) {
+      this.q = 1;
+      this.k = 0;
+      this.or = [0, 1, 2, 3];
+      if (this.ph > 1) this.or.push(...[0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, 2));
+      sfx("reel", 1, 0.6);
+      toast("\uB09A\uC600\uB358 \uAC83\uB4E4\uC774 \uC62C\uB77C\uC628\uB2E4", 1.8);
+    }
+    if (this.k < L && this.s > 0.6 + this.k * Gp) {
+      const w3 = this.or[this.k++], d = p.x > this.cx ? -1 : 1;
+      sfx("reel", 0.7, 0.9);
+      if (w3 === 0) {
+        const x2 = clamp(p.x, b.L + 50, b.R - 50);
+        own(b, { tz() {
+          if (this.s < T6) W.mk(x2 - 54, b.fY - 130, 108, 130, this.s / T6, 1, { up: 1, lit: 0 });
+        }, step() {
+          if (this.s > T6 && !this.o) {
+            this.o = 1;
+            sfx("slam", 1);
+            shake(0.8, 0, 1);
+            fx("dust", x2, b.fY - 4, { d: 0.45, s: 1.9 });
+            b.atk({ x: x2 - 54, y: b.fY - 130, w: 108, h: 130 }, 17, { parry: 0 });
+            for (const s of [-1, 1]) wave(x2 + s * 50, b.fY, s, { v: 270, dmg: 12 });
+          }
+          if (this.s > T6 + 0.7) this.gone = 1;
+        }, draw() {
+          const u = clamp(this.s / T6, 0, 1), y = this.s > T6 + 0.35 ? b.fY - (this.s - T6 - 0.35) * 900 : b.fY - (1 - u * u * u) * 240;
+          string(x2, y - 120);
+          ghost("b1", this.o ? "slamB" : "roar", this.o ? (this.s - T6) / 0.7 : u, x2, y, p.x > x2 ? 1 : -1);
+        } });
+      } else if (w3 === 1) {
+        const x2 = clamp(p.x - d * 44, b.L - 10, b.R + 10), e = d > 0 ? b.R + 14 : b.L - 14, a = Math.min(x2, e), wd = Math.abs(e - x2), gx2 = clamp(x2 + d * wd * 0.5, b.L + 40, b.R - 40);
+        own(b, { tz() {
+          if (this.s < T6 * 1.15) W.mk(a, b.fY - 180, wd, 180, this.s / T6 / 1.15, 1, { up: 1, lit: 0 });
+        }, step() {
+          if (this.s > T6 * 1.15 && !this.o) {
+            this.o = 1;
+            sfx("slam", 1, 0.8);
+            sfx("gavel", 1);
+            shake(1, 0, 1);
+            for (let i = 0; i < wd; i += 40) fx("dust", a + i + 16, b.fY - 3, { d: 0.4, s: 1.4 });
+            b.atk({ x: a, y: b.fY - 180, w: wd, h: 180 }, 17, { parry: 0 });
+          }
+          if (this.s > T6 * 1.15 + 0.5) this.gone = 1;
+        }, draw() {
+          const u = clamp(this.s / T6 / 1.15, 0, 1), y = b.fY - Math.max(0, 0.35 - u) * 500 - (this.s > T6 * 1.15 + 0.25 ? (this.s - T6 * 1.15 - 0.25) * 900 : 0);
+          string(gx2, y - 100);
+          ghost("b2", "gavel", this.o ? 0.75 + (this.s - T6 * 1.15) * 0.5 : u * 0.7, gx2, y, -d);
+        } });
+      } else if (w3 === 2) {
+        const s = -d, x0 = s > 0 ? b.L - 60 : b.R + 60, v = 640 * b.spd;
+        own(b, { x: x0, tz() {
+          if (this.s < T6) W.mk(b.L - 14, b.fY - 58, b.R - b.L + 28, 58, this.s / T6, 1, { lit: 0, f: s });
+        }, step(dt2) {
+          if (this.s < T6) return;
+          if (!this.o) {
+            this.o = 1;
+            sfx("train", 1);
+            sfx("horn", 0.7, 0.8);
+          }
+          this.x += s * v * dt2;
+          shake(0.14);
+          if (!this.b && b.atk({ x: s > 0 ? this.x - 190 : this.x - 34, y: b.fY - 54, w: 224, h: 54 }, 17, { parry: 0 })) this.b = 1;
+          if ((this.x - (s > 0 ? b.R : b.L)) * s > 330) this.gone = 1;
+        }, draw() {
+          if (this.s < T6 || !tex.b3) return;
+          const fr = s > 0 ? 0 : 12;
+          for (let i = 4; i >= 0; i--) ghostR(i ? "body" : "head", fr, this.x - s * i * 42, b.fY - 27);
+        } });
+      } else for (let i = 0; i < 4; i++) {
+        const T22 = T6 * 0.8 + i * 0.26 / b.spd;
+        let x2 = null;
+        own(b, { tz() {
+          if (x2 !== null && this.s < T22) W.mk(x2 - 20, b.fY - 160, 40, 160, clamp((this.s - T22 + 0.52) / 0.52, 0, 1), 1, { up: 1, lit: 0 });
+        }, step() {
+          if (x2 === null && this.s > T22 - 0.52) x2 = clamp(p.x + p.vx * 0.2, b.L + 12, b.R - 12);
+          if (this.s > T22 && !this.o) {
+            this.o = 1;
+            sfx("swing3", 0.9, 1 + i * 0.08);
+            fx("hit", x2, b.fY - 10, { d: 0.2, s: 1.2 });
+            b.atk({ x: x2 - 20, y: b.fY - 160, w: 40, h: 160 }, 13, { parry: 0 });
+          }
+          if (this.s > T22 + 0.3) this.gone = 1;
+        }, draw() {
+          if (x2 === null) return;
+          const u = clamp((this.s - T22 + 0.3) / 0.3, 0, 1), y = b.fY - (1 - u * u) * 190;
+          string(x2, y - 50);
+          ghost("b4", this.o ? "land" : "leap", this.o ? (this.s - T22) / 0.3 : u, x2, y, i % 2 ? 1 : -1);
+        } });
+      }
+    }
+    this.home(this.h1, dt);
+    this.home(this.h2, dt);
+    this.h1.y -= 26 * dt;
+    if (this.k >= L && this.s > 0.6 + L * Gp + 0.5) this.end(0.5);
+  } });
+  function ghostR(n3, i, x2, y) {
+    const X6 = x2 - W.cx, Y6 = y - W.cy;
+    for (const [dx, dy] of [[0, -1], [0, 1]]) spr("b3", n3, i, X6 + dx, Y6 + dy, 0, RIM, rgb(1, 1, 0, 1));
+    spr("b3", n3, i, X6, Y6, 0, SH2, EMA(1));
+  }
+  for (const C5 of [B1, B2, B3, B4, B5, ...MIDS, ...NS]) {
+    const Q3 = C5.prototype, F2 = Q3.F;
+    if (!F2 || !F2.q || !Q3.DROP) continue;
+    const nw = Q3.key === "nb" || C5 === NS[10] ? "cover" : (Q3.X || []).map((q) => q[0]).filter((n3) => Q3["p_" + n3] && !Q3.DROP.includes(n3)).pop();
+    F2.q = F2.q.map((n3) => Q3.DROP.includes(n3) && nw ? nw : n3);
+  }
+
+  // web/src/links.js
+  var P = Player.prototype;
+  var HC2 = ["#ffffff", "#7cf0e0", "#1c98a8"].map((x2) => hex(x2));
+  var GD3 = 1900;
+  var LINKS = [["\uC19F\uAD6C\uCE58\uAE30", "\uB300\uC2DC\uD558\uBA74\uC11C \u2191 + \uBCA0\uAE30", "\uC544\uB798\uC5D0\uC11C \uC704\uB85C \uAC00\uB974\uBA70 \uD568\uAED8 \uB5A0\uC624\uB978\uB2E4"], ["\uB418\uBCA0\uAE30", "\uAFF4 \uC904\uC744 \uCC48 \uC9C1\uD6C4 \uBCA0\uAE30", "\uB4F1 \uB4A4\uB85C \uC9C0\uB098\uAC00\uBA70 \uD55C \uBC88 \uB354 \uAC00\uB978\uB2E4"], ["\uC794\uBB3C\uACB0", "\uB450 \uBC88 \uBCA0\uACE0 \uD55C \uBC15\uC790 \uC26C\uC5C8\uB2E4 \uBCA0\uAE30 (\uB2FB\uC740 \uD55C \uBC88)", "\uC9E7\uAC8C \uB2E4\uC12F \uBC88, \uB9C8\uC9C0\uB9C9\uC740 \uAE4A\uAC8C (\uC791\uC0B4\uC740 \uC81C\uC678)"], ["\uB3C4\uB9C8\uCE58\uAE30", "\uB09A\uC2EF\uC904\uB85C \uB04C\uC5B4\uC628 \uC9C1\uD6C4 \uBCA0\uAE30", "\uBA38\uB9AC \uC704\uC5D0\uC11C \uD1B5\uC9F8\uB85C \uB0B4\uB824\uCC0D\uB294\uB2E4"], ["\uBA54\uCE58\uAE30", "\uACF5\uC911\uC5D0\uC11C \u2193 + \uB09A\uC2EF\uC904", "\uAC00\uAE4C\uC6B4 \uC801\uC744 \uC548\uACE0 \uBC14\uB2E5\uC5D0 \uAF42\uB294\uB2E4"], ["\uBB3C\uB808 \uBCA0\uAE30", "\uB0B4\uB824\uCC0D\uACE0 \uCC29\uC9C0\uD55C \uC9C1\uD6C4 \uBCA0\uAE30", "\uBC14\uB2E5\uC5D0 \uBD99\uC5B4 \uB450 \uBC14\uD034 \uB3C8\uB2E4 (\uC791\uC0B4\uC740 \uC81C\uC678)"], ["\uC1A1\uACF3", "\uBCBD\uC744 \uCC28\uACE0 \uB098\uC628 \uC9C1\uD6C4 \uBCA0\uAE30", "\uC628\uBAB8\uC744 \uB215\uD600 \uB3CC\uBA70 \uAFF0\uB6AB\uB294\uB2E4"]];
+  var T4 = { back: { n: "\uB418\uBCA0\uAE30", d: 0.46 }, chop: { n: "\uB3C4\uB9C8\uCE58\uAE30", d: 0.44 }, whl: { n: "\uBB3C\uB808 \uBCA0\uAE30", d: 0.5 }, rise: { n: "\uC19F\uAD6C\uCE58\uAE30", d: 0.42 }, flur: { n: "\uC794\uBB3C\uACB0", d: 0.74 }, drl: { n: "\uC1A1\uACF3", d: 0.36 }, grb: { n: "\uBA54\uCE58\uAE30", d: 9 } };
+  Object.assign(P, {
+    /** 기술 시작 */
+    tech(k) {
+      const s = RIG[this.rig].s, d = T4[k];
+      if (W.t - (this.lkA || -9) > 2.8) {
+        this.lkN = 0;
+        this.lkS = [];
+      }
+      this.lkA = W.t;
+      const nw = !(this.lkS ?? (this.lkS = [])).includes(k);
+      if (nw) {
+        this.lkS.push(k);
+        this.lkN = (this.lkN || 0) + 1;
+      }
+      this.st = "tech";
+      this.atk = null;
+      this.ab = 0;
+      this.chg = 0;
+      this.chR = 0;
+      this.combo = 0;
+      this.tk = { k, t: 0, n: 0, m: 1 + 0.12 * Math.min(5, this.lkN - 1) };
+      this.set = /* @__PURE__ */ new Set();
+      this.an = "";
+      this.anim(k + s, k === "drl" ? 0.2 : k === "grb" ? 0.42 : d.d, k === "drl" ? 1 : 0);
+      this.link = Math.max(this.link, 1);
+      num(this.x, this.y - 60, this.lkN > 1 ? d.n + " \xB7 " + this.lkN + "\uC5F0\uACC4" : d.n, this.lkN > 2 ? 1 : 3);
+      if (this.lkN > 1) {
+        sfx("perfect", 0.3, 1 + 0.08 * this.lkN);
+        this.en = Math.min(this.enM, this.en + 3 * this.lkN);
+      }
+      const q = this.near(150, 80);
+      if (q && k !== "rise" && k !== "drl" && k !== "grb" && (!I.x || sgn(q.x - this.x) === sgn(I.x))) this.face = sgn(q.x - this.x) || this.face;
+      W.stat.link = (W.stat.link || 0) + 1;
+    },
+    tkHit(b, o2) {
+      const a = this.tk;
+      return hit({ ...b, pos: 10, ky: -60, tag: "melee", col: RIG[this.rig].col, ...o2, kx: (o2.kx || 0) * this.face, dmg: this.dmg(o2.dmg * a.m) }, o2.set || this.set);
+    },
+    tkFx(n3, x2, y, o2) {
+      const A3 = RIG[this.rig].s === "a";
+      fx(n3 + (n3 === "th_" ? "k" : A3 ? "a" : "k"), x2, y, { f: this.face < 0 ? 1 : 0, l: A3 ? [1, 0.6, 0.25] : [0.3, 0.9, 0.8], m: EM, ox: this.x, oy: this.y, ...o2 });
+    },
+    s_tech(dt) {
+      const a = this.tk;
+      if (!a) {
+        this.st = "free";
+        return;
+      }
+      const f2 = this.face, d = T4[a.k].d;
+      a.t += dt;
+      const t = a.t, A3 = RIG[this.rig].s === "a";
+      let end = t >= d;
+      if (a.k === "back") {
+        const go = t > 0.05 && t < 0.17;
+        this.inv = Math.max(this.inv, go ? 0.1 : 0);
+        this.vx = go ? f2 * 780 : damp(this.vx, 0, 15, dt);
+        this.vy = Math.min(this.vy, 40);
+        this.move(dt, { g: this.gr ? GD3 : 200 });
+        if (go) {
+          this.ghost(0.012);
+          this.tkHit({ x: this.x - 28, y: this.y - 50, w: 56, h: 50 }, { dmg: 28, pos: 20, kx: -90, ky: -170, tag: "iai", fin: 1 });
+        }
+        if (!a.n && t > 0.17) {
+          a.n = 1;
+          this.tkFx("th_", this.x - f2 * 44, this.y - 26, { d: 0.28, s: 1.3, f: f2 < 0 ? 0 : 1 });
+          sfx("swing3", 0.9);
+          if (this.set.size) {
+            stop2(0.08);
+            shake(0.4, f2 * 2, 0);
+          }
+        }
+      } else if (a.k === "chop") {
+        this.vx = damp(this.vx, 0, 14, dt);
+        this.move(dt);
+        if (!a.n && t > 0.2) {
+          a.n = 1;
+          const x2 = this.x + f2 * 34;
+          this.tkFx("sl_d", this.x + f2 * 8, this.y - 28, { d: 0.28, s: 1.35 });
+          sfx("swingh", 0.9);
+          sfx("slam", 0.7);
+          this.tkHit({ x: f2 > 0 ? this.x - 6 : this.x - 74, y: this.y - 72, w: 80, h: 74 }, { dmg: 40, pos: 26, kx: 60, ky: -280, tag: "slam", fin: 1, hv: 1 });
+          shock(x2 - W.cx, this.y - 4 - W.cy, 0.45);
+          shake(0.7, 0, 1);
+          stop2(0.06);
+          vib(28);
+          for (let i = 0; i < 7; i++) fx("dust", x2 + rnd(-26, 26), this.y - 2, { d: 0.42, vx: rnd(-90, 90) });
+        }
+      } else if (a.k === "whl") {
+        this.vx = damp(this.vx, (I.x || 0) * 150, 8, dt);
+        this.move(dt);
+        const n3 = Math.floor(t / 0.1);
+        if (n3 !== a.w && n3 < 4) {
+          a.w = n3;
+          this.tkFx("sl_c", this.x, this.y - 16, { d: 0.22, s: 1.15, f: n3 % 2 ? 1 : 0 });
+          sfx(A3 ? "swingh" : "swing2", 0.55, 1 + 0.1 * n3);
+          this.tkHit({ x: this.x - 66, y: this.y - 40, w: 132, h: 40 }, { dmg: n3 === 3 ? 18 : 9, pos: n3 === 3 ? 16 : 6, kx: 0, ky: n3 === 3 ? -230 : -50, fin: n3 === 3 ? 1 : 0, set: /* @__PURE__ */ new Set() });
+          for (const s of [-1, 1]) fx("dust", this.x + s * 34, this.y - 2, { d: 0.32, vx: s * 60 });
+        }
+      } else if (a.k === "rise") {
+        if (t < 0.06) {
+          this.vx = f2 * 200;
+          this.move(dt);
+        } else {
+          if (!a.n) {
+            a.n = 1;
+            this.vy = -455;
+            this.vx = f2 * 96;
+            this.gr = false;
+            this.coy = 0;
+            this.inv = Math.max(this.inv, 0.16);
+            this.dj = 1;
+            this.adash = Math.max(1, this.adash);
+            this.tkFx("sl_v", this.x + f2 * 8, this.y - 30, { d: 0.3, s: 1.35 });
+            sfx(A3 ? "swingh" : "swing3", 0.9);
+            this.tkHit({ x: this.x - 22 + f2 * 20, y: this.y - 86, w: 62, h: 88 }, { dmg: 24, pos: 14, kx: 24, ky: -450, lau: 1 });
+            for (let i = 0; i < 4; i++) fx("dust", this.x + rnd(-14, 14), this.y - 2, { d: 0.36, vx: rnd(-50, 50) });
+          } else if (a.n === 1 && t > 0.17) {
+            a.n = 2;
+            this.tkFx("sl_c", this.x, this.y - 30, { d: 0.24, s: 1 });
+            this.tkHit({ x: this.x - 44, y: this.y - 70, w: 88, h: 70 }, { dmg: 12, pos: 8, kx: 10, ky: -260, set: /* @__PURE__ */ new Set() });
+          }
+          this.ghost(0.02);
+          this.move(dt);
+          if (this.gr && t > 0.2) end = true;
+        }
+      } else if (a.k === "flur") {
+        const n3 = t < 0.41 ? Math.floor(t / 0.082) : t > 0.52 ? 6 : 5;
+        if (n3 < 5 && n3 !== a.w) {
+          a.w = n3;
+          const up = n3 % 2;
+          this.vx = f2 * 110;
+          this.tkFx(n3 === 4 ? "th_" : up ? "sl_u" : "sl_d", this.x + f2 * (10 + n3 * 2), this.y - 26 + rnd(-5, 5), { d: 0.18, s: 0.95 });
+          sfx("swing" + (1 + n3 % 3), 0.5, 1.1 + n3 * 0.06);
+          if (this.tkHit({ x: f2 > 0 ? this.x - 8 : this.x - 62, y: this.y - 50, w: 70, h: 48 }, { dmg: 7, pos: 3, kx: 16, ky: -20, set: /* @__PURE__ */ new Set() })) stop2(0.012);
+        }
+        if (n3 === 6 && !a.n) {
+          a.n = 1;
+          this.vx = f2 * 360;
+          this.tkFx("th_", this.x + f2 * 16, this.y - 25, { d: 0.28, s: 1.45 });
+          sfx("swing3", 1);
+          shake(0.4, f2 * 2, 0);
+          if (this.tkHit({ x: f2 > 0 ? this.x - 8 : this.x - 100, y: this.y - 44, w: 108, h: 34 }, { dmg: 28, pos: 16, kx: 280, ky: -120, fin: 1 })) stop2(0.07);
+        }
+        this.vx = damp(this.vx, 0, a.n ? 7 : 12, dt);
+        this.move(dt);
+      } else if (a.k === "drl") {
+        this.vx = f2 * 590;
+        this.vy = damp(this.vy, 30, 14, dt);
+        this.inv = Math.max(this.inv, 0.05);
+        this.move(dt, { g: 0 });
+        this.ghost(0.014);
+        const n3 = Math.floor(t / 0.09);
+        if (n3 !== a.w) {
+          a.w = n3;
+          this.tkFx("th_", this.x + f2 * 18, this.y - 24, { d: 0.16, s: 0.9 });
+          sfx("swing2", 0.4, 1.2 + n3 * 0.1);
+          this.tkHit({ x: this.x - 26, y: this.y - 46, w: 52, h: 44 }, { dmg: 13, pos: 7, kx: 90, ky: -70, set: /* @__PURE__ */ new Set() });
+        }
+        if (this.wallHit || this.gr && t > 0.1) end = true;
+        if (end) {
+          this.vx *= 0.45;
+          this.vy = Math.min(this.vy, -120);
+        }
+      } else if (a.k === "grb") {
+        const m3 = a.m_;
+        if (!a.done) {
+          if (!m3 || m3.dead) {
+            this.st = "free";
+            this.anim("flip", 0.3);
+            return;
+          }
+          this.inv = Math.max(this.inv, 0.08);
+          if (t < 0.2) {
+            this.vy = -210;
+            this.vx = damp(this.vx, 0, 8, dt);
+            this.move(dt, { g: 0 });
+          } else {
+            this.vy = 680;
+            this.vx = 0;
+            this.move(dt, { g: 0, max: 760 });
+            this.ghost(0.02);
+          }
+          m3.stun(0.3);
+          m3.vx = m3.vy = 0;
+          const X6 = this.x + f2 * 12, Y6 = this.y - 2 + (t < 0.2 ? -10 * Math.sin(t * 15) : 0);
+          if (!boxHit(X6 - m3.w * 0.6, Y6 - m3.h * 0.8, X6 + m3.w * 0.6, Y6 - 3)) {
+            m3.x = X6;
+            m3.y = Y6;
+          }
+          if (this.gr && t > 0.1) {
+            a.done = 1;
+            a.t = 1e-4;
+            this.vx = 0;
+            this.anim("grl" + RIG[this.rig].s, 0.36);
+            sfx("slam", 1);
+            sfx("thud", 0.9);
+            shake(0.9, 0, 1.4);
+            stop2(0.09);
+            vib(40);
+            shock(this.x - W.cx, this.y - W.cy, 0.6);
+            W.cam.z = 1.04;
+            burst(this.x + f2 * 12, this.y - 4, 14, 260, HC2, { k: 3, life: 0.45, dir: -Math.PI / 2, spr: 2.4 });
+            for (let i = 0; i < 10; i++) fx("dust", this.x + rnd(-44, 44), this.y - 2, { d: 0.45, vx: rnd(-120, 120), vy: -20 });
+            this.tkHit({ x: this.x - 66, y: this.y - 46, w: 132, h: 50 }, { dmg: 36, pos: 24, kx: 0, ky: -300, tag: "slam", fin: 1, hv: 1 });
+          } else if (t > 1.1) {
+            this.st = "free";
+            this.anim("fall", 0.4, 1);
+          }
+          return;
+        }
+        this.move(dt);
+        end = t > 0.32 || t > 0.18 && (this.ab > 0 || I.x);
+      }
+      if (this.buf > 0 && this.gr && t > 0.2 && !(a.k === "flur" && !a.n) && !(a.k === "grb" && !a.done)) {
+        this.st = "free";
+        this.jump();
+        this.cT = W.t;
+        return;
+      }
+      const L = { back: 0.24, chop: 0.32, whl: 0.4, rise: 0.3, flur: 0.62, drl: 0.3 }[a.k];
+      if (L && t > L && (this.ab > 0 || I.x && this.gr)) end = true;
+      if (end) {
+        this.st = "free";
+        this.cT = W.t;
+        if (a.k === "rise" || a.k === "drl") this.anim("apex", 0.24);
+      }
+    }
+  });
+  var at0 = P.attack;
+  P.attack = function(fd) {
+    if (this.role || this.th.length || this.ctr > 0 && I.y >= 0) return at0.call(this, fd);
+    const t = W.t, up = I.y < 0, dn = I.y > 0 && !this.gr;
+    if (up && (fd || this.dsT > t)) {
+      this.dsT = 0;
+      return this.tech("rise");
+    }
+    if (this.ykT > t && !up && !dn) {
+      this.ykT = 0;
+      return this.tech("back");
+    }
+    if (this.plT > t && this.gr && !up) {
+      this.plT = 0;
+      return this.tech("chop");
+    }
+    if (this.wjA > t && !this.gr && !up && !dn) {
+      this.wjA = 0;
+      return this.tech("drl");
+    }
+    if (this.dlT > t && this.gr && !up) {
+      this.dlT = 0;
+      return this.tech("whl");
+    }
+    const e = t - this.cT;
+    if (this.gr && !up && this.combo === (RIG[this.rig].s === "a" ? 1 : 2) && e > 0.17 && e < 0.62) return this.tech("flur");
+    return at0.call(this, fd);
+  };
+  var wrap2 = (k, a) => {
+    const o2 = P[k];
+    P[k] = function(...q) {
+      return a.call(this, o2, q);
+    };
+  };
+  wrap2("yank", function(o2, q) {
+    const r5 = o2.apply(this, q);
+    if (r5) this.ykT = W.t + 0.75;
+    return r5;
+  });
+  wrap2("wallJump", function(o2, q) {
+    o2.apply(this, q);
+    this.wjA = W.t + 0.42;
+  });
+  wrap2("s_dash", function(o2, q) {
+    o2.apply(this, q);
+    if (this.st === "free") this.dsT = W.t + 0.12;
+  });
+  wrap2("s_pull", function(o2, q) {
+    const p = this.pl && this.pl.pull;
+    if (p && p.t > 0.5) this.plT = W.t + 0.6;
+    o2.apply(this, q);
+  });
+  wrap2("s_atk", function(o2, q) {
+    const a = this.atk, w3 = a && a.dive && !a.done;
+    o2.apply(this, q);
+    if (w3 && a.done) this.dlT = W.t + 0.55;
+  });
+  wrap2("hook", function(o2, q) {
+    if (!this.gr && I.y > 0 && !this.role && !(W.B && W.B.can) && ["free", "atk", "dash"].includes(this.st) && !(this.gbT > W.t)) {
+      const s = sense(this);
+      if (!s.drop && !s.trv) {
+        let b = null, bd = 74;
+        for (const m3 of W.mobs) {
+          if (m3.dead || m3.boss || m3.heavy || m3.shut || m3.inv > 0 || m3.hookable === false || m3.st === "pop" || m3.st === "wait" || !m3.stun) continue;
+          const d = Math.hypot(m3.x - this.x, m3.y - m3.h / 2 - (this.y - 22));
+          if (d < bd) {
+            bd = d;
+            b = m3;
+          }
+        }
+        if (b && ground(this.x, this.y, 360) !== null) {
+          this.unhook();
+          this.face = sgn(b.x - this.x) || this.face;
+          this.gbT = W.t + 1.4;
+          this.tech("grb");
+          this.tk.m_ = b;
+          sfx("grab", 0.8);
+          sfx("latch", 0.5);
+          return true;
+        }
+      }
+    }
+    return o2.apply(this, q);
+  });
+
+  // web/src/arenas.js
+  var near2 = (A3, T6) => A3.slice().sort((a, b) => Math.abs(a.x + a.w / 2 - T6[2] - T6[3] / 2) - Math.abs(b.x + b.w / 2 - T6[2] - T6[3] / 2))[0];
+  var K3 = null;
+  var route = () => ORDER.filter((k) => D.lv[k]);
+  var plan = () => {
+    if (K3) return K3;
+    K3 = { keep: /* @__PURE__ */ new Set(), boss: {}, all: 0 };
+    let i = 0, j = 0;
+    for (const id of route()) {
+      const E = D.lv[id].E, A3 = E.filter((e) => e.t === "arena");
+      K3.all += A3.length;
+      const T6 = TRIO[id], b = T6 && near2(A3, T6);
+      if (b) K3.boss[id] = b;
+      const L = A3.filter((e) => e !== b), own2 = T6 || E.some((e) => e.t === "mid");
+      if (!L.length) continue;
+      if (own2) {
+        if (j++ % 2 === 0) K3.keep.add(id + ":" + E.indexOf(L[0]));
+      } else {
+        const n3 = i % 2 ? 1 : Math.min(2, L.length);
+        for (let q = 0; q < n3; q++) K3.keep.add(id + ":" + E.indexOf(n3 === 1 ? L[i % 4 === 1 ? 0 : L.length - 1] : L[q]));
+        i++;
+      }
+    }
+    return K3;
+  };
+  var waves = (w3) => w3.length > 2 ? [w3[0], w3[w3.length - 1]] : w3;
+
+  // web/src/more.js
+  var [Bro6, M26, M37, M47, M56] = MIDS;
+  var WH12 = hex("#ffffff");
+  var GOLD6 = hex("#ffd84c");
+  for (const C5 of [B1, B2, B4, B5, Bro6, M26, M37, M56]) for (const k in MOVES) if (!(k in C5.prototype)) C5.prototype[k] = MOVES[k];
+  var add4 = (C5, L, P2) => {
+    C5.prototype.X = [...(C5.prototype.X || []).map(([n3, w3, h3]) => [n3, w3, Math.max(h3, 0.95)]), ...L];
+    Object.assign(C5.prototype, P2);
+  };
+  var disc2 = (x2, y, r5, c2, m3) => {
+    for (let j = -Math.ceil(r5); j <= r5; j += 2) {
+      const z5 = Math.sqrt(Math.max(0, r5 * r5 - j * j));
+      if (z5 > 0.5) rect(Math.round(x2 - z5), Math.round(y + j), Math.round(z5 * 2), 2, c2, m3);
+    }
+  };
+  var slide = (b, dt) => {
+    b.x = clamp(b.x + (b.vx || 0) * dt, b.L + 40, b.R - 40);
+  };
+  var beat2 = (b, n3, t0, gap, f2, tail = 0.8) => {
+    b.k ?? (b.k = 0);
+    if (!b.q) {
+      b.q = 1;
+      b.k = 0;
+      b.vx = 0;
+    }
+    if (b.k < n3 && b.s > t0 + b.k * gap / b.spd) f2(b.k++);
+    return b.k >= n3 && b.s > t0 + n3 * gap / b.spd + tail;
+  };
+  add4(B1, [["snap", 3, 0.99], ["search", 3, 0.99], ["shell", 2.8, 0.99], ["shard", 2.6, 0.99]], {
+    p_snap(dt) {
+      const L = [{ T: 0.5, tell: "tellR", an: "slamR", ad: 0.44, box: [8, -72, 112, 0], dmg: 13, rec: 0.2, sfx: "slam", on: () => shake(0.4, 0, 1) }, { T: 0.28, tell: "tellR", an: "slamR", ad: 0.44, box: [8, -72, 112, 0], dmg: 13, dash: 260, rec: 0.2, sfx: "slam", on: () => shake(0.4, 0, 1) }, { T: 0.68, tell: "tellB", an: "slamB", ad: 0.62, box: [-10, -82, 130, 0], dmg: 20, red: 1, dash: 180, rec: 0.8, sfx: "slam", on: () => {
+        shake(0.9, 0, 1);
+        shock(this.x + this.face * 60 - W.cx, this.y - W.cy, 0.6);
+        wave(this.x + this.face * 70, this.fY, this.face, { v: 270 });
+      } }];
+      this.chain(dt, L, 0.55);
+      slide(this, dt);
+    },
+    /** 탐조등: 빛 기둥이 발걸음을 뒤쫓는다 */
+    p_search(dt, p) {
+      const n3 = this.ph > 1 ? 9 : 6;
+      if (!this.q) {
+        this.anim("roar", 0.9);
+        sfx("charge", 0.7, 0.8);
+      }
+      const b = this;
+      if (beat2(this, n3, 0.45, 0.3, (k) => {
+        const x2 = clamp(p.x + p.vx * (k % 3 === 2 ? 0.5 : 0.12), this.L + 16, this.R - 16);
+        sfx("ui", 0.4, 0.7);
+        col2(this, x2, 0.66, { w: 20, h: 210, dmg: 14, sfx: "beam", vol: 0.25, sh: 0.12, life: 0.36, l: [1, 0.95, 0.7], pic(X6, Y6, w3, h3, q) {
+          for (let i = 0; i < h3; i += 5) {
+            const e = w3 * (1.25 - 0.75 * i / h3);
+            rect(X6 - e, Y6 - i - 5, e * 2, 5, hex("#fff0b8"), EMA(0.55 * q));
+            rect(X6 - e * 0.45, Y6 - i - 5, e * 0.9, 5, WH12, EMA(0.8 * q));
+          }
+          const [lx, ly] = b.lamp();
+          line(lx - W.cx, ly - W.cy, X6, Y6 - h3, hex("#ffe8a0"), EMA(0.5 * q), 3);
+        } });
+      })) this.end(0.5);
+    },
+    /** 소라 굴리기 */
+    p_shell(dt, p) {
+      const n3 = this.ph > 1 ? 5 : 3;
+      if (!this.q) {
+        this.anim("tellB", 0.6);
+        this.face = sgn(p.x - this.x);
+      }
+      if (beat2(this, n3, 0.4, 0.62, (k) => {
+        const d = k % 2 ? -this.face : this.face;
+        if (k % 2 === 0) this.anim("slamB", 0.5);
+        sfx("thud", 0.7);
+        lane2(this, this.fY - 17, 32, d, 0.62, 330 + k * 20, { w: 34, dmg: 14, sfx: "slam", vol: 0.4, l: [1, 0.8, 0.5], pic(X6, Y6, d2, u) {
+          const a = u * 9 * d2;
+          for (let r5 = 16; r5 > 1; r5 -= 3) {
+            const c2 = ["#5a1a0c", "#a8401c", "#f08c30", "#ffd070", "#fff0b8", "#ffffff"][5 - Math.floor(r5 / 3)] || "#ffffff";
+            for (let y = -r5; y <= r5; y += 2) {
+              const w3 = Math.sqrt(r5 * r5 - y * y);
+              rect(X6 + Math.cos(a) * (16 - r5) * 0.4 - w3, Y6 + Math.sin(a) * (16 - r5) * 0.4 + y, w3 * 2, 2, hex(c2));
+            }
+          }
+          for (let i = 0; i < 4; i++) {
+            const q = a + i * 1.57;
+            rect(X6 + Math.cos(q) * 17 - 2, Y6 + Math.sin(q) * 17 - 2, 4, 4, hex("#fff0b8"));
+          }
+        } });
+      }, 1)) this.end(0.4);
+    },
+    /** 깨진 등갓: 등에서 유리 조각이 솟구쳤다가 쏟아진다 */
+    p_shard(dt, p) {
+      const T6 = 0.6 / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.anim("roar", 0.8);
+        sfx("snap", 0.8);
+      }
+      if (this.q === 1 && this.s > T6) {
+        this.q = 2;
+        this.s = 0;
+        const [x2, y] = this.lamp(), n3 = this.ph > 1 ? 13 : 9;
+        sfx("break", 0.6, 1.3);
+        shake(0.5);
+        for (let i = 0; i < n3; i++) {
+          const t = 1.2 + i % 3 * 0.18, tx = lerp(this.L + 20, this.R - 20, (i + 0.5) / n3) + rnd(-14, 14), g2 = 620;
+          shot({ x: x2, y, vx: (tx - x2) / t, vy: -g2 * t / 2 + (this.fY - y) / t, g: g2, r: 7, dmg: this.dm(12), src: this, parry: 1, end: (q) => fx("dust", q.x, q.y, { d: 0.3 }) });
+        }
+      }
+      if (this.q === 2 && this.s > 1.7) this.end(0.4);
+    }
+  });
+  var coins = (X6, Y6, w3, h3, q) => {
+    const D_ = hex("#4a2608"), M = hex("#b87420"), H4 = hex("#f4bc48"), T6 = hex("#fff0a0"), n3 = Math.floor(h3 / 7);
+    for (let i = 0; i < n3; i++) {
+      const s = Math.round(Math.sin(i * 2.3 + X6 * 0.1) * 2.4), y2 = Y6 - i * 7 - 7, z5 = w3 - 1 - (i * 7 + 3) % 4;
+      rect(X6 - z5 + s, y2, z5 * 2, 7, D_, AL(q));
+      rect(X6 - z5 + 1 + s, y2 + 1, z5 * 2 - 2, 5, M, AL(q));
+      rect(X6 - z5 + 1 + s, y2 + 1, z5 * 1.2, 3, H4, AL(q));
+      rect(X6 - z5 + 3 + s, y2 + 1, 4, 1, T6, EMA(q));
+      for (let e = 0; e < 3; e++) rect(X6 - z5 * 0.5 + e * z5 * 0.5 + s, y2 + 3, 1, 3, D_, AL(q * 0.6));
+    }
+    const y = Y6 - n3 * 7 - 4;
+    rect(X6 - w3 + 3, y, w3 * 2 - 6, 4, M, AL(q));
+    rect(X6 - w3 + 5, y, w3 * 2 - 10, 2, T6, EMA(q));
+  };
+  add4(B2, [["row", 3, 0.99], ["tower", 3, 0.99], ["inkw", 2.8, 0.99], ["auct", 3, 0.99]], {
+    /** 다리 행진: 한쪽 끝에서 다른 끝까지 줄지어 솟는다. 네 칸마다 틈이 있다 */
+    p_row(dt, p) {
+      const n3 = 15, w3 = (this.R - this.L) / n3;
+      if (!this.q) {
+        this.d0 = p.x > (this.L + this.R) / 2 ? -1 : 1;
+        this.anim("sig3", 0.6);
+        sfx("bell", 0.6, 0.8);
+        this.of = Math.floor(rnd(5));
+      }
+      if (beat2(this, n3, 0.4, 0.13, (k) => {
+        if ((k + this.of) % 5 > 2 && (k + this.of) % 5 < 5 && (k + this.of) % 5 !== 2) {
+          if ((k + this.of) % 5 === 4) return;
+        }
+        const i = this.d0 > 0 ? k : n3 - 1 - k;
+        if ((k + this.of) % 5 < 3) tent(this.L + w3 * (i + 0.5), this.fY, 0.62, 15);
+      }, 1)) {
+        if (this.ph > 1 && !this.rr_) {
+          this.rr_ = 1;
+          this.q = 0;
+          this.s = 0;
+          this.k = 0;
+        } else this.end(0.4);
+      }
+    },
+    /** 동전 탑: 홀수 자리, 짝수 자리 */
+    p_tower(dt) {
+      const n3 = 10, w3 = (this.R - this.L) / n3, R2 = this.ph > 1 ? 4 : 3;
+      if (!this.q) {
+        this.of = Math.random() < 0.5 ? 1 : 0;
+      }
+      if (beat2(this, R2, 0.35, 0.95, (k) => {
+        this.anim("sig" + (k % 4 + 1), 0.5);
+        sfx("coin", 0.8, 0.7 + k * 0.1);
+        for (let i = 0; i < n3; i++) if ((i + k + this.of) % 2 === 0) col2(this, this.L + w3 * (i + 0.5), 0.72, { w: w3 / 2 - 6, h: 112, dmg: 15, sfx: "coin", vol: 0.12, sh: 0.06, life: 0.46, pic: coins });
+      }, 0.8)) this.end(0.4);
+    },
+    /** 먹물 파도 */
+    p_inkw(dt, p) {
+      const n3 = this.ph > 1 ? 5 : 3;
+      if (!this.q) {
+        this.anim("spit", 0.9);
+        sfx("inflate", 0.6, 0.8);
+        this.face = sgn(p.x - this.x) || 1;
+      }
+      if (beat2(this, n3, 0.4, 0.66, (k) => {
+        const hi2 = [22, 60, 22, 100, 40][k];
+        lane2(this, this.fY - hi2, 34, k % 2 ? -this.face : this.face, 0.64, 520, { w: 56, dmg: 14, sfx: "splash", l: [0.7, 0.5, 1], pic(X6, Y6, d, u) {
+          const A3 = hex("#120820"), B = hex("#3a1c58"), C5 = hex("#7c4aa0");
+          for (const [c2, k2, o2] of [[A3, 1, 0], [B, 0.78, -1.5], [C5, 0.32, -5]]) for (let i = 9; i >= 0; i--) {
+            const r5 = (17 - i * 1.5) * k2 * (1 + 0.1 * Math.sin(u * 20 + i * 1.7)), x2 = X6 - d * i * 9, y = Y6 + Math.sin(u * 14 - i * 0.8) * (1 + i * 0.6) + o2;
+            disc2(x2, y, r5, c2, AL(i > 6 ? 0.7 : 1));
+          }
+          for (let i = 0; i < 5; i++) {
+            const w3 = (u * 3 + i * 0.21) % 1;
+            disc2(X6 - d * (20 + w3 * 70), Y6 + 8 + w3 * 14 - i * 4, 3 * (1 - w3) + 1, B);
+          }
+          disc2(X6 + d * 7, Y6 - 3, 3.4, hex("#ffd868"), EM);
+          rect(X6 + d * 7, Y6 - 5, 2, 5, A3);
+        } });
+      }, 0.9)) this.end(0.4);
+    },
+    p_auct(dt) {
+      const S3 = () => {
+        sfx("gavel", 1);
+        shake(0.5, 0, 1);
+      };
+      this.chain(dt, [{ T: 0.5, tell: "sig1", an: "gavel", box: [0, -86, 94, 0], dmg: 13, rec: 0.18, sfx: "swingh", on: () => {
+        S3();
+        W.cb.pop(this.x + this.face * 60, this.y - 50, "\uD558\uB098!");
+      } }, { T: 0.32, tell: "sig2", an: "gavel", box: [0, -86, 94, 0], dmg: 13, rec: 0.18, sfx: "swingh", on: () => {
+        S3();
+        W.cb.pop(this.x + this.face * 60, this.y - 50, "\uB458!");
+      } }, { T: 0.74, tell: "sig3", an: "gavel", box: [-20, -92, 116, 0], dmg: 20, red: 1, rec: 0.8, sfx: "swingh", on: () => {
+        S3();
+        sfx("slam", 0.9);
+        W.cb.pop(this.x + this.face * 60, this.y - 50, "\uB099\uCC30!");
+        wave(this.x + this.face * 70, this.fY, this.face, { v: 280 });
+        wave(this.x - this.face * 30, this.fY, -this.face, { v: 280 });
+      } }], 0.5);
+    }
+  });
+  add4(B3, [], {});
+  add4(B4, [["pass", 3.2, 0.99], ["bub", 2.8, 0.99], ["cres", 2.8, 0.99], ["rise", 3, 0.99]], {
+    /** 물길: 바닥을 스치며 끝에서 끝까지 베고 지나간다 */
+    p_pass(dt, p) {
+      const T6 = 0.5 / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.pn ?? (this.pn = this.ph > 1 ? 4 : 3);
+        this.vx = 0;
+        this.face = sgn(p.x - this.x) || 1;
+        this.anim("tell2", 0.45);
+        this.tw = { T: T6, t: T6, red: 1, q: [0, -44, 1300, -2] };
+        this.b = 0;
+        sfx("breath", 0.5, 1.4);
+      }
+      if (this.q === 1) {
+        this.tw.t = T6 - this.s;
+        if (this.s > T6) {
+          this.tw = null;
+          this.q = 2;
+          this.s = 0;
+          this.anim("thr", 0.5);
+          sfx("dash", 1, 1.1);
+          sfx("stab", 0.6);
+        }
+      } else if (this.q === 2) {
+        this.vx = this.face * 1150;
+        this.gh();
+        if (Math.random() < 0.8) fx("splash", this.x, this.fY - 4, { d: 0.3 });
+        if (!this.b && this.atk({ x: this.x - 34, y: this.y - 46, w: 68, h: 44 }, 16, { parry: 0 })) this.b = 1;
+        if (this.x <= this.L + 16 && this.face < 0 || this.x >= this.R - 16 && this.face > 0) {
+          this.vx = 0;
+          this.q = 3;
+          this.s = 0;
+        }
+      } else if (this.q === 4) {
+        if (this.s > 0.9) this.end(0.2);
+      } else if (this.s > 0.16) {
+        if (--this.pn > 0) {
+          this.q = 0;
+          this.s = 0;
+        } else {
+          this.q = 4;
+          this.s = 0;
+          this.anim("kneel", 1.2, 1);
+        }
+      }
+    },
+    /** 숨방울: 바닥에서 숨이 솟는다. 한 칸 건너 한 칸씩 */
+    p_bub(dt) {
+      const n3 = 9, w3 = (this.R - this.L) / n3, R2 = this.ph > 1 ? 4 : 3;
+      if (!this.q) {
+        this.anim("kneel", 1.4, 1);
+        sfx("breath", 0.8, 0.8);
+        this.of = Math.random() < 0.5 ? 1 : 0;
+      }
+      if (beat2(this, R2, 0.4, 0.86, (k) => {
+        sfx("breath", 0.4, 1.3);
+        for (let i = 0; i < n3; i++) if ((i + k + this.of) % 2) col2(this, this.L + w3 * (i + 0.5), 0.7, { w: w3 / 2 - 8, h: 150, dmg: 14, sfx: "splash", vol: 0.14, sh: 0.05, life: 0.55, l: [0.5, 1, 0.95], pic(X6, Y6, a, h3, q, u) {
+          for (let j = 0; j < 9; j++) {
+            const y = (j * 0.37 + u * 2.2) % 1 * h3, r5 = 4 + j % 4 * 2.4, x2 = X6 + Math.sin(j * 2.1 + u * 9) * (a - r5);
+            for (let e = 0; e < 12; e++) {
+              const z5 = e / 12 * TAU;
+              rect(x2 + Math.cos(z5) * r5 - 1, Y6 - y + Math.sin(z5) * r5 - 1, 2, 2, hex(e < 4 ? "#ffffff" : "#98ecd8"), EMA(q));
+            }
+          }
+          for (let y = 0; y < h3; y += 5) rect(X6 - a * 0.5 + Math.sin(y * 0.1 - u * 20) * 3, Y6 - y - 5, a, 5, hex("#38c0b8"), AL(0.32 * q));
+        } });
+      }, 0.9)) this.end(0.4);
+    },
+    /** 물결 칼날: 높고 낮은 초승달 물결을 번갈아 날린다 */
+    p_cres(dt, p) {
+      const n3 = this.ph > 1 ? 6 : 4;
+      if (!this.q) this.face = sgn(p.x - this.x) || 1;
+      if (beat2(this, n3, 0.42, 0.42, (k) => {
+        this.face = sgn(p.x - this.x) || 1;
+        this.anim(k % 2 ? "sl2" : "sl1", 0.4);
+        sfx("swing2", 0.8, 1 + k * 0.04);
+        const hi2 = k % 2 ? 62 : 20;
+        shot({ x: this.x + this.face * 26, y: this.fY - hi2, vx: this.face * 430, vy: 0, r: 15, dmg: this.dm(13), src: this, parry: 1, ghost: 1, life: 2.2, s: 1.5 });
+      }, 0.7)) this.end(0.4);
+    },
+    /** 솟구쳐 베고 그대로 내리찍는다 */
+    p_rise(dt) {
+      if (this.strike(dt, { T: 0.42, tell: "tellU", an: "sl2", ad: 0.5, box: [-12, -116, 76, -2], dmg: 16, dash: 260, sfx: "swing2", pit: 0.9, arc: "u", as: 1.4, ay: -54, rec: 0.16 })) this.go("leap");
+    }
+  });
+  add4(B5, [["flick", 3, 0.99], ["grid", 3, 0.99], ["press", 3, 0.99], ["moonr", 2.8, 0.99]], {
+    /** 손가락 튕기기 */
+    p_flick(dt, p) {
+      const n3 = this.ph > 1 ? 8 : 6;
+      this.home(this.h1, dt);
+      this.home(this.h2, dt);
+      this.h1.n = this.h2.n = "point";
+      if (!this.q) sfx("charge", 0.5);
+      if (beat2(this, n3, 0.5, 0.36, (k) => {
+        const h3 = k % 2 ? this.h2 : this.h1, a = Math.atan2(p.y - 22 - h3.y, p.x + p.vx * 0.12 - h3.x);
+        sfx("shoot", 0.6, 0.7 + k * 0.05);
+        h3.y -= 8;
+        shot({ x: h3.x, y: h3.y, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360, r: 10, s: 1.4, dmg: this.dm(14), src: this, parry: 1, life: 3 });
+      }, 0.9)) this.end(0.4);
+    },
+    /** 엉킨 줄: 가로줄과 세로줄이 격자로 조여 온다 */
+    p_grid(dt, p) {
+      const R2 = this.ph > 1 ? 4 : 3, n3 = 8, w3 = (this.R - this.L) / n3;
+      this.home(this.h1, dt);
+      this.home(this.h2, dt);
+      if (beat2(this, R2, 0.35, 1.05, (k) => {
+        const T6 = 0.8, of = k % 2, ys = k % 2 ? [30] : [74];
+        sfx("reel", 0.6, 0.7 + k * 0.1);
+        for (let i = 0; i < n3; i++) if ((i + of) % 2 === 0) col2(this, this.L + w3 * (i + 0.5), T6, { w: 9, h: 210, dmg: 14, sfx: "snap", vol: 0.15, sh: 0.06, life: 0.36, l: [1, 0.4, 0.4], pic(X6, Y6, a, h3, q, u) {
+          for (let j = 0; j < 2; j++) for (let y = 0; y < h3; y += 5) rect(X6 + Math.sin(y * 0.12 + j * 3 + u * 40) * (5 * (1 - u)) - 1, Y6 - y - 5, 2 + j, 5, hex(j ? "#c02c3c" : "#e8dcc8"), EMA(q));
+        } });
+        for (const y of ys) {
+          const Y6 = this.fY - y, b = this;
+          box(this, this.L - 14, Y6 - 10, this.R - this.L + 28, 20, T6, { dmg: 14, vol: 0, life: 0.36, sh: 0.1, l: [1, 0.4, 0.4], draw(u) {
+            if (u < 0) return;
+            for (let x2 = b.L - 14; x2 < b.R + 14; x2 += 6) rect(x2 - W.cx, Y6 + Math.sin(x2 * 0.05 + u * 50) * 7 * (1 - u) - W.cy - 1, 6, 3, hex(x2 % 12 ? "#c02c3c" : "#e8dcc8"), EMA(1 - u));
+          } });
+        }
+      }, 0.8)) this.end(0.4);
+    },
+    /** 두 손 누르기: 바깥에서 안으로 */
+    p_press(dt) {
+      const h3 = [this.h1, this.h2], R2 = this.ph > 1 ? 4 : 3, W_2 = (this.R - this.L) / 2;
+      if (!this.q) {
+        this.q = 1;
+        this.k = 0;
+        this.s = 0;
+      }
+      const T6 = 0.62 / this.spd, k = this.k, off3 = lerp(W_2 - 34, this.ph > 1 ? 20 : 34, k / (R2 - 1));
+      if (k < R2) {
+        for (const a of h3) {
+          a.n = "flat";
+          a.x = damp(a.x, this.cx + a.s * off3, 12, dt);
+        }
+        if (this.q === 1) {
+          for (const a of h3) a.y = damp(a.y, this.fY - 160, 10, dt);
+          if (!this.m_) {
+            this.m_ = 1;
+            for (const s of [-1, 1]) box(this, this.cx + s * off3 - 46, this.fY - 150, 92, 150, T6, { up: 1, dmg: 17, vol: 0, life: 0.3, sh: 0, draw() {
+            } });
+          }
+          if (this.s > T6 - 0.09) {
+            this.q = 2;
+            this.s = 0;
+          }
+        } else {
+          for (const a of h3) {
+            a.y = Math.min(this.fY - 20, a.y + 1700 * dt);
+            a.hot = 1;
+          }
+          if (this.s > 0.09 && !this.o_) {
+            this.o_ = 1;
+            sfx("slam", 0.9, 1 + k * 0.06);
+            shake(0.8, 0, 1);
+            for (const a of h3) {
+              fx("dust", a.x, this.fY - 4, { d: 0.45, s: 1.6 });
+            }
+            if (k === R2 - 1) for (const s of [-1, 1]) wave(this.cx + s * (off3 + 50), this.fY, s, { v: 260 });
+          }
+          if (this.s > 0.3) {
+            this.o_ = 0;
+            this.m_ = 0;
+            this.k++;
+            this.q = 1;
+            this.s = 0;
+          }
+        }
+      } else {
+        for (const a of h3) a.hot = 1;
+        if (this.s > 1.1) this.end(0.3);
+      }
+    },
+    /** 달 조각 비: 빗살처럼 엇갈려 쏟아진다 */
+    p_moonr(dt) {
+      const n3 = 12, w3 = (this.R - this.L) / n3, R2 = this.ph > 1 ? 5 : 4;
+      this.home(this.h1, dt);
+      this.home(this.h2, dt);
+      if (!this.q) {
+        this.of = Math.floor(rnd(3));
+        this.anim("wide", 0.5, 1);
+      }
+      if (beat2(this, R2, 0.4, 0.7, (k) => {
+        sfx("glint", 0.5, 0.7);
+        for (let i = 0; i < n3; i++) if ((i + k + this.of) % 3) col2(this, this.L + w3 * (i + 0.5), 0.68, { w: w3 / 2 - 4, h: 170, dmg: 14, sfx: "land", vol: 0.14, sh: 0.06, life: 0.34, l: [1, 0.98, 0.85], pic(X6, Y6, a, h3, q, u) {
+          const y = Y6 - h3 + Math.min(1, u * 4.5) * (h3 - 10);
+          for (let j = 0; j < 5; j++) rect(X6 - 1 - j % 2, y - 12 - j * 13, 3, 11, hex("#e8dcc8"), EMA(q * (0.7 - j * 0.13)));
+          for (let r5 = -9; r5 <= 9; r5 += 2) {
+            const z5 = Math.sqrt(81 - r5 * r5);
+            rect(X6 - z5, y + r5, z5 * 2, 2, hex("#fffcf0"), AL(q));
+            rect(X6 - z5 + 5, y + r5 - 1, Math.max(0, z5 * 2 - 7), 2, hex("#221a30"), AL(q * 0.9));
+          }
+        } });
+      }, 0.8)) {
+        this.anim("idle", 2, 1);
+        this.end(0.4);
+      }
+    }
+  });
+  add4(Bro6, [["roll", 3, 0.99], ["mudr", 2.6, 0.99], ["belly", 2.6, 0.99]], {
+    p_roll(dt, p) {
+      const T6 = 0.55 / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.face = sgn(p.x - this.x) || 1;
+        this.anim("tell", T6);
+        this.tw = { T: T6, t: T6, red: 1, q: [-10, -44, 1200, 0] };
+        this.b = 0;
+        this.nb = 1;
+      }
+      if (this.q === 1) {
+        this.tw.t = T6 - this.s;
+        if (this.s > T6) {
+          this.tw = null;
+          this.q = 2;
+          this.s = 0;
+          sfx("dash", 0.8, 0.7);
+        }
+      } else if (this.q === 2) {
+        this.an = "leap";
+        this.al = 1;
+        this.ad = 0.5;
+        this.vx = this.face * 440 * this.spd;
+        if (Math.random() < 0.7) fx("dust", this.x - this.face * 20, this.fY - 3, { d: 0.3 });
+        if (!this.b && this.atk({ x: this.x - 26, y: this.y - 44, w: 52, h: 44 }, 14, { parry: 0 })) this.b = 1;
+        if (this.x <= this.L + 20 && this.face < 0 || this.x >= this.R - 20 && this.face > 0) {
+          sfx("slam", 0.7);
+          shake(0.5, this.face, 0);
+          if (this.nb-- > 0 && this.ph > 1) {
+            this.face *= -1;
+            this.b = 0;
+          } else {
+            this.q = 3;
+            this.s = 0;
+            this.vx = 0;
+            this.anim("land", 0.5);
+          }
+        }
+      } else if (this.s > 0.8) this.end(0.5);
+    },
+    p_mudr(dt, p) {
+      const n3 = this.ph > 1 ? 9 : 6;
+      if (!this.q) {
+        this.anim("roar", 0.7);
+        sfx("growl", 0.7);
+      }
+      if (beat2(this, n3, 0.5, 0.2, (k) => drop(clamp(p.x + (k % 3 - 1) * 62 + rnd(-16, 16) + p.vx * 0.2, this.L + 10, this.R - 10), 0.66, { n: "crum", s: 1.4, dmg: this.dm(11), w: 18 }), 1)) this.end(0.5);
+    },
+    p_belly(dt, p) {
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.face = sgn(p.x - this.x) || 1;
+        this.anim("tell", 0.4);
+      }
+      if (this.q === 1 && this.s > 0.4 / this.spd) {
+        this.q = 2;
+        this.s = 0;
+        this.b = 0;
+        this.vy = -640;
+        this.gr = 0;
+        const T6 = 0.96;
+        this.vx = clamp((p.x + p.vx * 0.3 - this.x) / T6, -420, 420);
+        this.anim("leap", 0.95);
+        sfx("croak", 0.9, 0.6);
+        const b = this;
+        ent4({ tz() {
+          W.mk(b.x + b.vx * Math.max(0, T6 - b.s) - 48, b.fY - 90, 96, 90, clamp(b.s / T6, 0, 1), 1, { up: 1, lit: 0 });
+        }, step() {
+          if (b.q !== 2 || b.st !== "belly" || b.dying) this.gone = 1;
+        }, draw() {
+        } });
+      } else if (this.q === 2 && this.gr && this.s > 0.3) {
+        this.q = 3;
+        this.s = 0;
+        this.vx = 0;
+        this.anim("land", 0.5);
+        sfx("slam", 1);
+        shake(0.8, 0, 1);
+        fx("dust", this.x, this.fY - 4, { d: 0.45, s: 1.6 });
+        this.atk({ x: this.x - 48, y: this.fY - 90, w: 96, h: 90 }, 16, { parry: 0 });
+        for (const d of [-1, 1]) wave(this.x + d * 40, this.fY, d, { v: 220 });
+      } else if (this.q === 3 && this.s > 0.7) this.end(0.5);
+    }
+  });
+  var turned = (X6, Y6, a, L) => {
+    const c2 = Math.cos(a), s = Math.sin(a);
+    for (const [x0, y0, x1, y1, k, e] of L) quad4("white", X6 + x0 * c2 - y0 * s, Y6 + x0 * s + y0 * c2, X6 + x1 * c2 - y0 * s, Y6 + x1 * s + y0 * c2, X6 + x1 * c2 - y1 * s, Y6 + x1 * s + y1 * c2, X6 + x0 * c2 - y1 * s, Y6 + x0 * s + y1 * c2, 0, 0, 1, 1, k, e ? EM : M0);
+  };
+  var H_ = hex;
+  var CLV = [[-30, -6, -6, 5, H_("#1c1420")], [-29, -4, -7, 3, H_("#7a3c24")], [-29, -4, -7, -2, H_("#b86c40")], [-9, -11, 27, 13, H_("#141c30")], [-7, -9, 25, 8, H_("#7c94ac")], [-7, -9, 25, -3, H_("#b4c8d8")], [-7, 7, 25, 11, H_("#f4fcff"), 1], [16, -7, 21, -2, H_("#141c30")]];
+  add4(M26, [["trip", 3, 0.99], ["cold", 2.8, 0.99], ["boom", 2.8, 0.99], ["jump", 2.6, 0.99]], {
+    p_trip(dt) {
+      const S3 = () => {
+        shake(0.6, 0, 1);
+        sfx("slam", 0.8);
+        const x2 = this.x + this.face * 58;
+        burst(x2, this.fY - 4, 10, 220, null, { life: 0.5 });
+      };
+      this.chain(dt, [{ T: 0.6, tell: "tell", an: "chop", ad: 0.6, box: [-6, -90, 90, 0], dmg: 15, dash: 170, rec: 0.26, sfx: "swingh", on: S3 }, { T: 0.4, tell: "tellw", an: "sweep", ad: 0.55, box: [-70, -50, 90, -4], dmg: 15, dash: 260, red: 1, rec: 0.26, sfx: "swingh", arc: "o", as: 1.4, ay: -30 }, { T: 0.66, tell: "tell", an: "chop", ad: 0.6, box: [-6, -92, 96, 0], dmg: 20, red: 1, dash: 120, rec: 0.85, sfx: "swingh", on: () => {
+        S3();
+        wave(this.x + this.face * 62, this.fY, this.face, { v: 280, h: 26 });
+      } }], 0.5);
+    },
+    /** 냉기: 문을 열어 앞을 얼린다 */
+    p_cold(dt, p) {
+      const T6 = 0.72 / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.face = sgn(p.x - this.x) || 1;
+        this.anim("roar", 0.8);
+        this.tw = { T: T6, t: T6, red: 1, q: [10, -70, 220, 0] };
+        sfx("breath", 0.9, 0.6);
+      }
+      if (this.q === 1) {
+        this.tw.t = T6 - this.s;
+        if (this.s > T6) {
+          this.tw = null;
+          this.q = 2;
+          this.s = 0;
+          this.b = 0;
+          sfx("snap", 0.7, 0.7);
+        }
+      } else {
+        const on5 = this.s < (this.ph > 1 ? 1 : 0.7);
+        if (on5) {
+          for (let i = 0; i < 4; i++) {
+            const a = rnd(-0.28, 0.22);
+            part(this.x + this.face * 22, this.y - 44, this.face * Math.cos(a) * rnd(240, 460), Math.sin(a) * 300 + 60, rnd(0.3, 0.55), hex(pick(["#ffffff", "#b4e4f4", "#74bcdc"])), 3, 0, rnd(2, 5));
+          }
+          if (Math.floor(this.s * 12) !== this.f_) {
+            this.f_ = Math.floor(this.s * 12);
+            fx("hit", this.x + this.face * rnd(40, 210), this.y - rnd(4, 60), { d: 0.3, s: 1.2 });
+          }
+          light2(this.x + this.face * 110, this.y - 34, 170, [0.6, 0.9, 1], 1);
+          if (!this.b && this.atk(this.abs([10, -70, 220, 0]), 16, { parry: 0 })) this.b = 1;
+        }
+        if (this.s > 1.5) this.end(0.5);
+      }
+    },
+    /** 칼 던지기: 돌아온다 */
+    p_boom(dt, p) {
+      const T6 = 0.56 / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.face = sgn(p.x - this.x) || 1;
+        this.anim("tellw", T6);
+        this.tH = T6 + 0.05;
+      }
+      if (this.q === 1 && this.s > T6) {
+        this.q = 2;
+        this.s = 0;
+        this.anim("sweep", 0.6);
+        sfx("swingh", 1, 0.8);
+        const b = this, f2 = this.face;
+        for (let i = 0; i < (this.ph > 1 ? 2 : 1); i++) W.cb.later(i * 0.3, () => !b.dying && shot({ x: b.x + f2 * 30, y: b.y - (i ? 66 : 24), vx: f2 * 520, vy: 0, r: 15, s: 1.5, dmg: b.dm(15), src: b, ghost: 1, pierce: 1, parry: 1, life: 2.2, l: [0.6, 0.85, 1], dr(X6, Y6, q) {
+          turned(X6, Y6, -f2 * q.t * 17, CLV);
+          if (!(q.nz = (q.nz || 0) % 4)) part(q.x + rnd(-12, 12), q.y + rnd(-12, 12), 0, 0, 0.3, hex("#dff4ff"), 3, 0, 2);
+          q.nz++;
+        }, up(q, dt2) {
+          q.vx -= f2 * 600 * dt2;
+          if (q.t > 1.75) q.dead = 1;
+        } }));
+      }
+      if (this.q === 2 && this.s > 1.6) this.end(0.4);
+    },
+    p_jump(dt, p) {
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.anim("stomp", 0.6);
+        this.face = sgn(p.x - this.x) || 1;
+      }
+      if (this.q === 1 && this.s > 0.42) {
+        this.q = 2;
+        this.s = 0;
+        this.vy = -600;
+        this.gr = 0;
+        const T6 = 0.92;
+        this.vx = clamp((p.x - this.x) / T6, -360, 360);
+        this.anim("roar", 1);
+        sfx("jump", 0.7, 0.5);
+        const b = this;
+        ent4({ tz() {
+          W.mk(b.x + b.vx * Math.max(0, T6 - b.s) - 52, b.fY - 90, 104, 90, clamp(b.s / T6, 0, 1), 1, { up: 1, lit: 0 });
+        }, step() {
+          if (b.q !== 2 || b.st !== "jump" || b.dying) this.gone = 1;
+        }, draw() {
+        } });
+      } else if (this.q === 2 && this.gr && this.s > 0.3) {
+        this.q = 3;
+        this.s = 0;
+        this.vx = 0;
+        this.anim("chop", 0.6);
+        sfx("slam", 1);
+        sfx("snap", 0.8);
+        shake(1, 0, 1);
+        this.atk({ x: this.x - 52, y: this.fY - 90, w: 104, h: 90 }, 18, { parry: 0 });
+        for (const d of [-1, 1]) for (let i = 0; i < (this.ph > 1 ? 5 : 3); i++) {
+          const x2 = this.x + d * (76 + i * 44);
+          if (x2 > this.L && x2 < this.R) col2(this, x2, 0.22 + i * 0.12, { w: 14, h: 74, dmg: 13, sfx: "snap", vol: 0.3, sh: 0.1 });
+        }
+      } else if (this.q === 3 && this.s > 1.2) this.end(0.5);
+    }
+  });
+  add4(M37, [["swoop", 3, 0.99], ["tails", 2.8, 0.99], ["circ", 2.8, 0.99]], {
+    /** 낮게 훑기: 사람 키 높이로 끝에서 끝까지 */
+    p_swoop(dt, p) {
+      const T6 = 0.6 / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.pn ?? (this.pn = this.ph > 1 ? 3 : 2);
+        this.d_ = this.x < (this.L + this.R) / 2 ? 1 : -1;
+        this.anim("tell", 0.5);
+        this.b = 0;
+        this.ty = this.fY - (this.pn % 2 ? 18 : 58);
+        const y = this.ty, b = this;
+        ent4({ tz() {
+          if (this.s < T6 + 0.25) W.mk(W.cx - 20, y - 22, VW + 40, 34, clamp(this.s / (T6 + 0.25), 0, 1), 1, { f: b.d_, lit: 0 });
+        }, step(dt2) {
+          this.s += dt2;
+          if (this.s > T6 + 0.25 || b.st !== "swoop") this.gone = 1;
+        }, draw() {
+        } });
+      }
+      if (this.q === 1) {
+        this.x = damp(this.x, this.d_ > 0 ? this.L - 30 : this.R + 30, 6, dt);
+        this.y = damp(this.y, this.ty + 10, 7, dt);
+        this.face = this.d_;
+        if (this.s > T6 + 0.25) {
+          this.q = 2;
+          this.s = 0;
+          this.anim("dive", 0.3);
+          sfx("dash", 1, 0.8);
+        }
+      } else {
+        this.x += this.d_ * 700 * this.spd * dt;
+        if (!this.b && this.atk({ x: this.x - 40, y: this.y - 32, w: 80, h: 32 }, 15, { parry: 0 })) this.b = 1;
+        if (Math.random() < 0.7) part(this.x - this.d_ * 30, this.y - rnd(4, 26), -this.d_ * 60, 0, 0.4, WH12, 3);
+        if (this.d_ > 0 ? this.x > this.R + 30 : this.x < this.L - 30) {
+          if (--this.pn > 0) {
+            this.q = 0;
+            this.s = 0;
+          } else {
+            this.pn = void 0;
+            this.sd = -this.d_;
+            this.end(0.5);
+          }
+        }
+      }
+    },
+    /** 연 꼬리: 꼬리가 하늘에서 내려와 바닥을 때린다 */
+    p_tails(dt, p) {
+      const n3 = this.ph > 1 ? 9 : 6;
+      this.hov(dt, 0.35);
+      if (!this.q) this.anim("tell", 0.6);
+      if (beat2(this, n3, 0.4, 0.3, (k) => {
+        this.anim("shoot", 0.3);
+        col2(this, clamp(p.x + p.vx * 0.2 + [0, 70, -70][k % 3], this.L + 14, this.R - 14), 0.64, { w: 15, h: 170, dmg: 13, sfx: "swing3", vol: 0.4, sh: 0.12, life: 0.4 });
+      }, 0.9)) this.end(0.5);
+    },
+    /** 맴돌기: 주위를 빙 돌며 안쪽으로 바람을 쏜다 */
+    p_circ(dt, p) {
+      const D_ = this.ph > 1 ? 3.4 : 2.6;
+      if (!this.q) {
+        this.q = 1;
+        this.a0 = Math.atan2(this.y - (p.y - 60), this.x - p.x);
+        this.k = 0;
+        this.cx_ = p.x;
+        sfx("breath", 0.8, 1.2);
+      }
+      this.cx_ = damp(this.cx_, p.x, 1.4, dt);
+      const a = this.a0 + this.s * 2.5 * this.sd;
+      const tx = clamp(this.cx_ + Math.cos(a) * 160, this.L + 10, this.R - 10), ty = Math.min(this.fY - 26, this.fY - 92 + Math.sin(a) * 76);
+      this.face = sgn(p.x - this.x) || 1;
+      this.x = damp(this.x, tx, 7, dt);
+      this.y = damp(this.y, ty, 7, dt);
+      this.anim("idle", 0.6, 1);
+      if (this.s > 0.5 && this.k < Math.floor((this.s - 0.5) / 0.34) + 1 && this.s < D_) {
+        this.k++;
+        const w3 = Math.atan2(p.y - 22 - this.y, p.x - this.x);
+        this.anim("shoot", 0.3);
+        sfx("zap", 0.35, 1.3);
+        shot({ x: this.x, y: this.y - 12, vx: Math.cos(w3) * 250, vy: Math.sin(w3) * 250, r: 8, dmg: this.dm(11), src: this, parry: 1, life: 2.4 });
+      }
+      if (this.s > D_ + 0.5) this.end(0.5);
+    }
+  });
+  add4(M56, [["thru", 3, 0.99], ["pins", 2.8, 0.99], ["wide", 2.8, 0.99], ["snatch", 2.6, 0.99]], {
+    /** 실 긋기: 실을 먼저 걸고 그 실을 따라 베고 지나간다 */
+    p_thru(dt, p) {
+      const T6 = 0.46 / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.pn ?? (this.pn = this.ph > 1 ? 4 : 3);
+        this.vx = 0;
+        this.face = sgn(p.x - this.x) || 1;
+        this.b = 0;
+        this.anim("tell", T6);
+        this.dist_ = Math.min(320, this.face > 0 ? this.R - 20 - this.x : this.x - this.L - 20);
+        this.tw = { T: T6, t: T6, red: 1, q: [0, -60, Math.max(60, this.dist_), -4] };
+        this.x0 = this.x;
+      }
+      if (this.q === 1) {
+        this.tw.t = T6 - this.s;
+        if (this.s > T6) {
+          this.tw = null;
+          this.q = 2;
+          this.s = 0;
+          this.anim("slash", 0.5);
+          sfx("dash", 0.9, 1.2);
+        }
+      } else if (this.q === 2) {
+        this.vx = this.face * 1250;
+        if (!this.b && this.atk({ x: this.x - 30, y: this.y - 60, w: 60, h: 56 }, 14, { parry: 0 })) this.b = 1;
+        if (Math.abs(this.x - this.x0) >= this.dist_ - 6 || this.s > 0.4) {
+          this.vx = 0;
+          this.q = 3;
+          this.s = 0;
+          fx("sl_or", this.x - this.face * 60, this.y - 32, { d: 0.26, s: 1.4, f: this.face < 0 ? 1 : 0, m: EM });
+        }
+      } else if (this.s > 0.14) {
+        if (--this.pn > 0) {
+          this.q = 0;
+          this.s = 0;
+        } else {
+          this.pn = void 0;
+          this.end(0.6);
+        }
+      }
+    },
+    /** 바늘밭: 발밑에서 바늘이 차례로 선다 */
+    p_pins(dt, p) {
+      const n3 = this.ph > 1 ? 10 : 7;
+      if (!this.q) {
+        this.anim("roar", 0.6);
+        sfx("growl", 0.6, 0.9);
+      }
+      if (beat2(this, n3, 0.4, 0.22, (k) => {
+        col2(this, clamp(p.x + p.vx * 0.24, this.L + 12, this.R - 12), 0.56, { w: 15, h: 86, dmg: 13, sfx: "stab", vol: 0.4, sh: 0.14, life: 0.42, l: [1, 0.4, 0.4], pic(X6, Y6, w3, h3, q) {
+          for (let i = -2; i < 3; i++) {
+            const H4 = h3 * (1 - Math.abs(i) * 0.17);
+            line(X6 + i * 6, Y6, X6 + i * 4, Y6 - H4, hex("#38060f"), AL(q), 3);
+            line(X6 + i * 6, Y6, X6 + i * 4, Y6 - H4, hex(i % 2 ? "#c8d0dc" : "#ffffff"), EMA(q), 1);
+          }
+          for (let y = 4; y < h3 * 0.6; y += 7) rect(X6 - 14 + Math.sin(y) * 3, Y6 - y, 28, 1, hex("#c8283a"), AL(q));
+        } });
+      }, 0.9)) this.end(0.5);
+    },
+    /** 팔 벌려 휘두르기: 앞뒤를 함께 벤다 */
+    p_wide(dt) {
+      this.chain(dt, [{ T: 0.55, tell: "roar", an: "spin", ad: 0.3, box: [-104, -72, 104, -20], dmg: 16, red: 1, rec: 0.3, sfx: "swingh", arc: "o", as: 1.7, ay: -44 }, { T: 0.36, tell: "roar", an: "spin", ad: 0.3, box: [-104, -40, 104, 0], dmg: 16, red: 1, rec: 0.6, sfx: "swingh", pit: 1.1, arc: "o", as: 1.7, ay: -16 }], 0.5);
+    },
+    /** 하나만: 실 달린 바늘로 낚아챈다 */
+    p_snatch(dt, p) {
+      const T6 = 0.5 / this.spd;
+      if (!this.q) {
+        this.q = 1;
+        this.vx = 0;
+        this.face = sgn(p.x - this.x) || 1;
+        this.anim("tell", T6);
+        this.tH = T6 + 0.08;
+        this.a_ = Math.atan2(p.y - 24 - (this.y - 50), p.x - this.x);
+        const b = this;
+        ent4({ step() {
+          if (b.st !== "snatch" || b.dying) this.gone = 1;
+        }, draw() {
+          if (b.q === 1) for (let i = 20; i < 380 * b.s / T6; i += 11) rect(b.x + Math.cos(b.a_) * i - W.cx - 1, b.y - 50 + Math.sin(b.a_) * i - W.cy - 1, 4, 2, GOLD6, EMA(0.8));
+          if (b.tp) {
+            let px2 = b.x + b.face * 10 - W.cx, py2 = b.y - 50 - W.cy;
+            for (let i = 1; i <= 14; i++) {
+              const t = i / 14, X6 = lerp(b.x + b.face * 10, b.tp[0], t) - W.cx, Y6 = lerp(b.y - 50, b.tp[1], t) + Math.sin(t * 9 + W.t * 30) * (b.q === 3 ? 1 : 4) - W.cy;
+              line(px2, py2, X6, Y6, hex("#ff6458"), EM, 2);
+              px2 = X6;
+              py2 = Y6;
+            }
+          }
+        } });
+      }
+      if (this.q === 1) {
+        if (this.s < T6 - 0.15) this.a_ = Math.atan2(p.y - 24 - (this.y - 50), p.x - this.x);
+        if (this.s > T6) {
+          this.q = 2;
+          this.s = 0;
+          this.ln = 0;
+          this.anim("slash", 0.5);
+          sfx("cast", 1, 0.8);
+        }
+      } else if (this.q === 2) {
+        this.ln += 1700 * dt;
+        const x2 = this.x + Math.cos(this.a_) * this.ln, y = this.y - 50 + Math.sin(this.a_) * this.ln;
+        this.tp = [x2, y];
+        if (!this.b && this.atk({ x: x2 - 13, y: y - 13, w: 26, h: 26 }, 6, { kb: 0 })) {
+          this.b = 1;
+          this.q = 3;
+          this.s = 0;
+          sfx("latch", 1);
+          return;
+        }
+        if (this.ln > 420) {
+          this.tp = null;
+          this.q = 4;
+          this.s = 0;
+        }
+      } else if (this.q === 3) {
+        this.tp = [p.x, p.y - 24];
+        p.vx = sgn(this.x - p.x) * 450;
+        if (Math.abs(p.x - this.x) < 70 || this.s > 0.45) {
+          p.vx *= 0.2;
+          this.tp = null;
+          W.cb.pop(this.x, this.y - 96, "\uD558\uB098\uB9CC");
+          this.go("cut");
+        }
+      } else if (this.s > 0.45) this.end(0.4);
+    }
+  });
+
+  // web/src/sig.js
+  var [Bro7, M27, M38, M48, M57, M62, M72, M82] = MIDS;
+  var WH13 = hex("#ffffff");
+  var GOLD7 = hex("#ffd84c");
+  var INK6 = hex("#140c1c");
+  var sig = (C5, name, w3, f2, old, more) => {
+    const P2 = C5.prototype;
+    P2.SIG = name;
+    if (f2) {
+      P2.X = [...(P2.X || []).filter((q) => !old.includes(q[0]) && q[0] !== name), [name, w3, 0.999]];
+      P2["p_" + name] = f2;
+    }
+    Object.assign(P2, more || {});
+  };
+  var over = (b, st) => b.dying || b.st === "stun" || b.st === "roar" || st && b.st !== st;
+  sig(B1, "search", 3.4, function(dt, p) {
+    const b = this, D_ = this.ph > 1 ? 7 : 5.6;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.anim("roar", 0.9);
+      sfx("charge", 0.7, 0.8);
+      W.cb.toast("\uBE5B\uC5D0 \uC624\uB798 \uBA38\uBB3C\uC9C0 \uB9C8\uB77C", 1.6);
+      W.dim = 0.75;
+      for (let i = 0; i < (this.ph > 1 ? 2 : 1); i++) ent4({
+        x: clamp(p.x + (p.x > (b.L + b.R) / 2 ? -190 : 190), b.L + 30, b.R - 30),
+        e: 0,
+        d: i ? 1 : 0,
+        hot: 0,
+        step(dt2) {
+          this.s += dt2;
+          if (over(b, "search") || b.s > D_) {
+            this.gone = 1;
+            return;
+          }
+          if (this.hot > 0) {
+            this.hot -= dt2;
+            if (this.hot <= 0) {
+              sfx("beam", 0.8);
+              sfx("slam", 0.7);
+              shake(0.5, 0, 1);
+              this.fl = 0.3;
+              fx("dust", this.x, b.fY - 4, { d: 0.45, s: 1.4 });
+              W.flash = 0.06;
+              b.atk({ x: this.x - 34, y: b.fY - 230, w: 68, h: 230 }, 16, { parry: 0 });
+              this.e = 0;
+            }
+            return;
+          }
+          this.fl = (this.fl || 0) - dt2;
+          if (this.s < 0.7 || this.fl > -0.25) return;
+          const v = (b.ph > 1 ? 118 : 104) * b.spd;
+          if (this.d) {
+            this.x += this.d * v * 0.9 * dt2;
+            if (this.x > b.R - 30) this.d = -1;
+            if (this.x < b.L + 30) this.d = 1;
+          } else this.x += clamp((p.x - this.x) * 3, -v, v) * dt2;
+          const inn = Math.abs(p.x - this.x) < 34 && p.st !== "dash";
+          this.e = clamp(this.e + (inn ? dt2 / 0.8 : -dt2 / 0.7), 0, 1);
+          if (inn && Math.floor(this.e * 6) !== this.n_) {
+            this.n_ = Math.floor(this.e * 6);
+            sfx("ui", 0.5, 0.8 + this.e);
+          }
+          if (this.e >= 1) {
+            this.hot = 0.42;
+            sfx("warn", 0.9);
+          }
+        },
+        tz() {
+          if (this.hot > 0) W.mk(this.x - 34, b.fY - 230, 68, 230, 1 - this.hot / 0.42, 1, { up: 1, lit: 0 });
+        },
+        draw() {
+          const [lx, ly] = b.lamp(), X6 = this.x - W.cx, Y6 = b.fY - W.cy, A3 = lx - W.cx, B_ = ly - W.cy, k = Math.min(1, this.s * 1.6), h3 = this.hot > 0 || this.fl > 0, c2 = hex(h3 ? "#ffffff" : this.e > 0.55 ? "#ff9a5c" : "#ffeeb0");
+          quad4("white", A3 - 3, B_, A3 + 3, B_, X6 + 34 * k, Y6, X6 - 34 * k, Y6, 0, 0, 1, 1, c2, EMA((this.fl > 0 ? 0.85 : 0.2 + this.e * 0.22) * k));
+          rect(X6 - 34 * k, Y6 - 3, 68 * k, 3, c2, EMA(0.9));
+          light2(this.x, b.fY - 20, 130, this.e > 0.55 ? [1, 0.55, 0.3] : [1, 0.92, 0.65], 1.5 * k);
+          if (this.e > 0.02) {
+            const w3 = 44;
+            rect(X6 - w3 / 2 - 1, Y6 + 6, w3 + 2, 5, INK6, AL(0.9));
+            rect(X6 - w3 / 2, Y6 + 7, w3 * this.e, 3, hex(this.e > 0.55 ? "#ff5c3c" : "#ffd070"), EM);
+          }
+        }
+      });
+    }
+    this.anim(this.s < 0.9 ? "roar" : "idle", 1.3, 1);
+    this.face = sgn(p.x - this.x);
+    W.dim = this.s < D_ ? 0.75 : 0;
+    if (this.s > D_ + 0.3) {
+      W.dim = 0;
+      this.end(0.5);
+    }
+  }, ["search"]);
+  sig(B2, "paddle", 3.4, function(dt, p) {
+    const b = this, T6 = this.ph > 1 ? 3.2 : 4;
+    if (!this.q) {
+      this.q = 1;
+      this.ok = 0;
+      this.anim("sig3", 0.6, 1);
+      sfx("bell", 0.9);
+      W.cb.toast("\uC81C\uC77C \uBE44\uC2FC \uAC12\uC744 \uCCD0\uB77C", 1.8);
+      const N11 = this.ph > 1 ? 4 : 3, big2 = Math.floor(rnd(N11)), top2 = ri(60, 99), vs = [...Array(N11)].map((_, i) => i === big2 ? top2 : ri(11, top2 - (this.ph > 1 ? 4 : 14)));
+      this.pd = vs.map((v, i) => ent4({
+        x: lerp(b.L + 60, b.R - 60, i / (N11 - 1)),
+        y: b.fY - [34, 92, 34, 92][i] - (i === big2 ? 0 : 0),
+        v,
+        ok: i === big2,
+        k: 0,
+        box() {
+          return { x: this.x - 22, y: this.y - 22, w: 44, h: 44 };
+        },
+        hit() {
+          if (b.st === "paddle" && b.q === 1 && this.k >= 1) b.bidOn(this);
+        },
+        step(dt2) {
+          this.s += dt2;
+          this.k = Math.min(1, this.k + dt2 * 2.4);
+          if (over(b, "paddle") || b.q > 1) this.gone = 1;
+        },
+        draw() {
+          const X6 = this.x - W.cx, Y6 = lerp(-40, this.y - W.cy, 1 - Math.pow(1 - this.k, 3)) + Math.sin(W.t * 3 + i) * 2;
+          line(X6, -4, X6, Y6 - 18, hex("#3a1c2c"), M0, 2);
+          rect(X6 - 23, Y6 - 19, 46, 36, INK6);
+          rect(X6 - 21, Y6 - 17, 42, 32, hex("#c89858"));
+          rect(X6 - 21, Y6 - 17, 42, 3, hex("#f0cc88"));
+          rect(X6 - 18, Y6 - 12, 36, 22, hex("#fff4d8"), EM);
+          text(this.v + "\uB9CC", X6, Y6 - 7, hex("#8c1428"), "m", 1);
+          light2(this.x, this.y, 70, [1, 0.85, 0.5], 0.9);
+        }
+      }));
+    }
+    if (this.q === 1) {
+      if (this.s > 1 && Math.floor(this.s * 2) !== this.n_) {
+        this.n_ = Math.floor(this.s * 2);
+        sfx("ui", 0.6, this.s > T6 - 1 ? 1.5 : 1);
+      }
+      if (this.s > T6 + 0.4) this.bidOn(null);
+    } else if (this.s > (this.ok ? 1.2 : 2)) this.end(0.4);
+  }, ["tower"], {
+    bidOn(q) {
+      this.q = 2;
+      this.s = 0;
+      this.b = 0;
+      const p = this.P;
+      if (q && q.ok) {
+        this.ok = 1;
+        sfx("win", 0.9);
+        sfx("coin", 1);
+        W.flash = 0.14;
+        stop2(0.08);
+        W.cb.pop(q.x, q.y - 40, "\uB099\uCC30!");
+        burst(q.x, q.y, 34, 330, [GOLD7, WH13], { k: 3, life: 0.8 });
+        this.anim("stun", 0.9, 1);
+        this.addPs(this.psM * 0.4, 1);
+      } else {
+        this.ok = 0;
+        this.anim("gavel", 0.5);
+        sfx("gavel", 1);
+        W.cb.pop(this.x, this.y - 140, q ? "\uADF8 \uAC12\uC5D4 \uC548 \uD314\uC544!" : "\uC720\uCC30!");
+        for (let i = 0; i < 5; i++) tent(clamp(p.x + (i - 2) * 52, this.L + 14, this.R - 14), this.fY, 0.5 + Math.abs(i - 2) * 0.12, 15);
+      }
+    }
+  });
+  sig(B4, "volley", 3.6, function(dt, p) {
+    const b = this, T6 = 0.6 / this.spd;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.face = sgn(p.x - this.x) || 1;
+      this.anim("throw", 0.6);
+      this.tH = T6;
+      sfx("breath", 0.6, 1.3);
+      W.cb.toast("\uD14C\uC641\uC744 \uBC1B\uC544\uCCD0\uB77C", 1.4);
+      {
+        const gx2 = Math.abs(p.x - this.x);
+        if (gx2 < 190) {
+          const f2 = this.face, bk = f2 > 0 ? this.x - this.L : this.R - this.x, d = bk > 210 - gx2 ? -f2 * (200 - gx2) : f2 * (200 + gx2);
+          this.vx = clamp(d / 0.5, -820, 820);
+          this.vy = -330;
+          this.gr = 0;
+          this.hop_ = 1;
+        } else this.hop_ = 0;
+      }
+      this.nv = this.ph > 1 ? 5 : 3;
+    }
+    this.face = sgn(p.x - this.x) || 1;
+    if (!this.hop_ || this.gr && this.s > 0.2) {
+      this.hop_ = 0;
+      this.vx = damp(this.vx, 0, 14, dt);
+    }
+    if (this.q === 1 && this.s > T6 && this.gr) {
+      this.q = 2;
+      sfx("swingh", 0.9);
+      const e = ent4({
+        x: b.x + b.face * 26,
+        y: b.y - 34,
+        v: 215,
+        d: 1,
+        r: 0,
+        c: 0,
+        box() {
+          return { x: this.x - 26, y: this.y - 26, w: 52, h: 52 };
+        },
+        hit() {
+          if (this.d < 0) return;
+          this.d = -1;
+          this.r++;
+          this.v *= 1.12;
+          sfx("perfect", 0.8, 0.9 + this.r * 0.08);
+          sfx("hitb", 0.8);
+          stop2(0.05);
+          shake(0.4, p.face, 0);
+          fx("hit", this.x, this.y, { d: 0.3, s: 1.4 });
+          vib(14);
+        },
+        tz() {
+          if (this.d > 0) {
+            const l = dist(this.x, this.y, p.x, p.y - 24);
+            if (l < this.v * 0.55) W.mk(p.x - 16, p.y - 46, 32, 44, clamp(1 - l / (this.v * 0.55), 0, 1), 0, { lit: 0 });
+          }
+        },
+        step(dt2) {
+          this.s += dt2;
+          if (over(b, "volley")) {
+            this.gone = 1;
+            return;
+          }
+          if (this.hd > 0) {
+            this.hd -= dt2;
+            this.x = b.x + b.face * 24;
+            this.y = b.y - 34;
+            if (this.hd <= 0) {
+              b.anim(this.r % 2 ? "sl2" : "sl1", 0.4);
+              sfx("swing2", 0.9);
+              sfx("parry", 0.7);
+              fx("sl_dr", b.x + b.face * 18, b.y - 34, { d: 0.2, s: 1.1, f: b.face < 0 ? 1 : 0, m: EM });
+            }
+            return;
+          }
+          const tx = this.d > 0 ? p.x : b.x, ty = this.d > 0 ? p.y - 24 : b.y - 34, l = dist(tx, ty, this.x, this.y) || 1;
+          this.x += (tx - this.x) / l * this.v * dt2;
+          this.y += (ty - this.y) / l * this.v * dt2;
+          this.c += dt2 * this.v * 0.04 * this.d;
+          if (Math.random() < 0.7) part(this.x, this.y, rnd(-20, 20), rnd(-20, 20), 0.35, hex("#a8ecd8"), 3);
+          if (this.d < 0 && l < 44) {
+            if (this.r >= b.nv) {
+              this.gone = 1;
+              b.q = 3;
+              b.s = 0;
+              b.anim("stun", 0.9, 1);
+              b.shut = 0;
+              sfx("break", 0.8);
+              shake(0.9);
+              W.flash = 0.12;
+              burst(this.x, this.y, 30, 320, [GOLD7, WH13], { k: 3, life: 0.7 });
+              W.cb.pop(b.x, b.y - 90, "\uB193\uCCE4\uB2E4!");
+              b.addPs(b.psM * 0.45, 1);
+              return;
+            }
+            this.d = 1;
+            this.v *= 1.05;
+            this.hd = 0.32;
+            b.anim("tell1", 0.3);
+            return;
+          } else if (this.d > 0 && l < 20 && p.inv <= 0) {
+            if (b.atk({ x: p.x - 10, y: p.y - 44, w: 20, h: 44 }, 17, { parry: 0 })) {
+              this.gone = 1;
+              b.q = 4;
+              b.s = 0;
+            }
+          } else if (this.d > 0 && this.s > 14) {
+            this.gone = 1;
+            b.q = 4;
+            b.s = 0;
+          }
+        },
+        draw() {
+          const X6 = this.x - W.cx, Y6 = this.y - W.cy;
+          spr("misc", "taewak", 0, X6, Y6);
+          const k = clamp(this.v / 700, 0.2, 1);
+          for (let i = 0; i < 10; i++) {
+            const a = this.c + i * 0.628;
+            rect(X6 + Math.cos(a) * 17 - 1, Y6 + Math.sin(a) * 17 - 1, 3, 3, hex(k > 0.6 ? "#ffcf6a" : "#a8ecd8"), EMA(0.9));
+          }
+          light2(this.x, this.y, 90, k > 0.6 ? [1, 0.8, 0.4] : [0.5, 1, 0.9], 1);
+        }
+      });
+      this.vb = e;
+    } else if (this.q === 2) {
+      if (this.vb.gone) {
+        this.q = 4;
+        this.s = 0;
+      } else if (!["sl1", "sl2"].includes(this.an) || this.al !== void 0 && this.at > this.ad) this.anim("guard", 1, 1);
+    } else if (this.q === 3) {
+      if (this.s > 1.3) this.end(0.3);
+    } else if (this.q === 4 && this.s > 0.5) this.end(0.3);
+  }, ["bub"]);
+  sig(B5, "reel", 3.6, function(dt, p) {
+    const b = this, N11 = this.ph > 1 ? 4 : 3;
+    this.home(this.h1, dt);
+    this.home(this.h2, dt);
+    if (!this.q) {
+      this.q = 1;
+      this.anim("wide", 0.5, 1);
+      sfx("reel", 0.8, 0.6);
+      W.cb.toast("\uBBF8\uB07C\uC5D0 \uAC78\uB9AC\uBA74 \uBCA0\uC5B4\uC11C \uB04A\uC5B4\uB77C", 1.8);
+      this.hk = ent4({
+        x: clamp(p.x + 90, b.L, b.R),
+        y: b.fY - 250,
+        n: N11,
+        m: 0,
+        t: 0,
+        cut: 0,
+        tz() {
+          if (this.m === 0 && this.t > 0.15) W.mk(this.x - 20, b.fY - 240, 40, 240, clamp((this.t - 0.15) / 0.85, 0, 1), 1, { lit: 0 });
+        },
+        free() {
+          if (this.m === 2 && p.st === "bound") {
+            p.st = "free";
+            p.an = "";
+            p.anim("fall", 0.42, 1);
+            p.inv = 0.7;
+            p.vy = -60;
+          }
+        },
+        step(dt2) {
+          this.t += dt2;
+          if (over(b, "reel") || p.dead) {
+            this.free();
+            this.gone = 1;
+            return;
+          }
+          if (this.m === 0) {
+            const T6 = 1 / b.spd;
+            if (this.t < T6 - 0.24) this.x = damp(this.x, p.x + p.vx * 0.1, 7, dt2);
+            this.y = damp(this.y, b.fY - 230, 8, dt2);
+            if (this.t > T6) {
+              this.m = 1;
+              this.t = 0;
+              sfx("cast", 0.9, 0.6);
+            }
+          } else if (this.m === 1) {
+            this.y += 1150 * dt2;
+            if (p.inv <= 0 && p.st !== "dash" && p.st !== "tug" && Math.abs(p.x - this.x) < 20 && Math.abs(p.y - 24 - this.y) < 34) {
+              this.m = 2;
+              this.t = 0;
+              this.cut = 0;
+              p.unhook();
+              p.atk = null;
+              p.st = "bound";
+              p.an = "";
+              p.anim("hurt", 0.5, 0);
+              p.vx = p.vy = 0;
+              p.gr = false;
+              sfx("latch", 1);
+              shake(0.5, 0, -1);
+              stop2(0.08);
+              vib(40);
+              W.cb.pop(p.x, p.y - 60, "\uB09A\uC600\uB2E4!");
+              return;
+            }
+            if (this.y > b.fY - 14) {
+              this.y = b.fY - 14;
+              this.m = 3;
+              this.t = 0;
+              sfx("land", 0.7);
+              fx("dust", this.x, b.fY - 3, { d: 0.35, s: 1.2 });
+            }
+          } else if (this.m === 2) {
+            if (p.st !== "bound") {
+              this.m = 3;
+              this.t = 0;
+              return;
+            }
+            const top2 = b.fY - 236;
+            this.y = Math.max(top2, this.y - (this.t < 0.25 ? 0 : 78 * b.spd) * dt2);
+            p.x = damp(p.x, this.x + Math.sin(this.t * 9) * 5, 14, dt2);
+            p.y = this.y + 34;
+            p.vy = 0;
+            if (I.p.atk || I.p.hook || I.p.dash || I.p.jump) {
+              I.p.jump = I.p.dash = I.p.hook = 0;
+              this.cut++;
+              sfx("swing1", 0.7, 1 + this.cut * 0.08);
+              sfx("snap", 0.35, 1.4);
+              shake(0.2);
+              fx("hit", this.x, this.y - 10, { d: 0.2, s: 1 });
+              if (this.cut >= 6) {
+                this.free();
+                this.m = 4;
+                this.t = 0;
+                sfx("snap", 1);
+                sfx("perfect", 0.8);
+                W.flash = 0.1;
+                burst(this.x, this.y - 10, 20, 280, [WH13, GOLD7], { k: 3, life: 0.5 });
+                b.addPs(b.psM * 0.16, 1);
+                return;
+              }
+            }
+            if (this.y <= top2) {
+              p.st = "free";
+              p.inv = 0;
+              b.atk({ x: p.x - 20, y: p.y - 50, w: 40, h: 60 }, 15, { parry: 0 });
+              sfx("slam", 0.9);
+              shake(1, 0, 1);
+              this.m = 3;
+              this.t = 0;
+            }
+          } else {
+            if (this.t > 0.3) this.y -= 520 * dt2;
+            if (this.t > 0.75) {
+              if (--this.n > 0) {
+                this.m = 0;
+                this.t = 0;
+                this.x = clamp(p.x + pick([-70, 70]), b.L, b.R);
+              } else {
+                this.gone = 1;
+                b.q = 2;
+                b.s = 0;
+              }
+            }
+          }
+        },
+        draw() {
+          const X6 = this.x - W.cx, Y6 = this.y - W.cy, c2 = this.m === 4 ? Y6 - 60 : Y6 - 12;
+          line(X6, -6, X6, c2, hex("#e8dcc8"), EM, this.m === 2 ? 2 : 1);
+          if (this.m !== 4) {
+            spr("misc", "hookd", 0, X6, Y6);
+            rect(X6 - 5, Y6 - 14, 10, 5, hex("#c02c3c"), EM);
+            light2(this.x, this.y, 80, [1, 0.6, 0.5], 1);
+          }
+          if (this.m === 2) {
+            for (let i = 0; i < 6; i++) rect(X6 - 20 + i * 7, Y6 + 44, 5, 5, i < this.cut ? GOLD7 : hex("#3a2c48"), EM);
+            text("\uBCA0\uAE30 \uC5F0\uD0C0", X6, Y6 + 54, hex("#fff0c0"), "x", 1, INK6);
+          }
+        }
+      });
+    }
+    if (this.q === 2 && this.s > 0.4) {
+      this.anim("idle", 2, 1);
+      this.end(0.4);
+    }
+  }, ["moonr"]);
+  sig(Bro7, "food", 3.4, function(dt, p) {
+    const A3 = this.m || this, B_ = A3.mate || this, b = this;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.anim("roar", 0.6);
+      sfx("growl", 0.6, 1.2);
+      W.cb.toast("\uC0DD\uC120\uC744 \uBA3C\uC800 \uCCD0 \uB0B4\uB77C", 1.5);
+      this.fn = this.ph > 1 ? 3 : 2;
+      this.fsh = null;
+    }
+    if (this.q === 1 && this.s > 0.4) {
+      this.q = 2;
+      this.s = 0;
+      const x2 = clamp((A3.x + B_.x) / 2 > (this.L + this.R) / 2 ? rnd(this.L + 50, this.L + 190) : rnd(this.R - 190, this.R - 50), this.L + 40, this.R - 40);
+      sfx("fall", 0.5, 1.4);
+      this.fsh = ent4({
+        x: x2,
+        y: b.fY - 260,
+        vy: 0,
+        vx: 0,
+        g: 0,
+        out: 0,
+        box() {
+          return { x: this.x - 18, y: this.y - 30, w: 36, h: 36 };
+        },
+        hit() {
+          if (this.out || over(b, "food")) return;
+          this.out = 1;
+          this.vx = p.face * 420;
+          this.vy = -330;
+          sfx("hitb", 0.9);
+          sfx("bite", 0.5, 1.5);
+          stop2(0.05);
+          W.cb.pop(this.x, this.y - 40, "\uBE8F\uC5C8\uB2E4!");
+        },
+        step(dt2) {
+          this.s += dt2;
+          if (over(b, "food")) {
+            this.gone = 1;
+            return;
+          }
+          this.vy += 900 * dt2;
+          this.x += this.vx * dt2;
+          this.y += this.vy * dt2;
+          if (!this.out && this.y > b.fY - 8) {
+            this.y = b.fY - 8;
+            if (!this.g) {
+              this.g = 1;
+              sfx("splash", 0.6);
+              fx("dust", this.x, b.fY - 3, { d: 0.3 });
+            }
+            this.vy = 0;
+          }
+          if (this.out && this.s > 9) this.gone = 1;
+          if (this.out && !this.w && (this.x < b.L + 10 || this.x > b.R - 10 || this.vy > 0)) {
+            this.w = 1;
+            b.clash(this);
+          }
+        },
+        draw() {
+          const X6 = this.x - W.cx, Y6 = this.y - W.cy, a = this.out ? W.t * 14 : Math.sin(W.t * 16) * 0.18, c2 = Math.cos(a), s = Math.sin(a), R2 = (x0, y0, x1, y1, k, m3) => quad4("white", X6 + x0 * c2 - y0 * s, Y6 + x0 * s + y0 * c2, X6 + x1 * c2 - y0 * s, Y6 + x1 * s + y0 * c2, X6 + x1 * c2 - y1 * s, Y6 + x1 * s + y1 * c2, X6 + x0 * c2 - y1 * s, Y6 + x0 * s + y1 * c2, 0, 0, 1, 1, hex(k), m3 || M0);
+          R2(-17, -8, 15, 6, "#142030");
+          R2(-15, -6, 12, 4, "#5c88a8");
+          R2(-15, -6, 12, -3, "#a4d0e0");
+          R2(-13, 1, 10, 4, "#e8f4f0");
+          R2(12, -10, 20, -2, "#3c6484");
+          R2(12, 0, 20, 8, "#3c6484");
+          R2(-12, -4, -9, -1, "#ffffff", EM);
+          if (!this.out) {
+            light2(this.x, this.y - 10, 80, [1, 0.9, 0.6], 1);
+            rect(X6 - 1, Y6 - 34 + Math.sin(W.t * 8) * 2, 3, 8, GOLD7, EM);
+            rect(X6 - 3, Y6 - 28 + Math.sin(W.t * 8) * 2, 7, 2, GOLD7, EM);
+          }
+        }
+      });
+    }
+    if (this.q === 2 && this.fsh && !this.fsh.out) {
+      const f2 = this.fsh;
+      for (const o2 of [A3, B_]) {
+        if (o2 !== this && !["idle", "hold"].includes(o2.st)) continue;
+        if (o2 !== this && o2.st !== "hold") o2.go("hold");
+        o2.face = sgn(f2.x - o2.x) || 1;
+        const l = Math.abs(f2.x - o2.x);
+        if (f2.g && this.s > 0.75) {
+          o2.vx = o2.face * (this.ph > 1 ? 205 : 165);
+          o2.x = clamp(o2.x + (o2 === this ? 0 : 0), o2.L, o2.R);
+          o2.anim("walk", 0.42, 1);
+          if (l < 26) {
+            f2.gone = 1;
+            o2.vx = 0;
+            o2.anim("bite", 0.6);
+            sfx("bite", 1, 0.8);
+            sfx("sip", 0.6, 0.7);
+            A3.hp = Math.min(A3.hpM, A3.hp + A3.hpM * 0.025);
+            W.cb.pop(o2.x, o2.y - 70, "\uAFC0\uAEBD!");
+            burst(o2.x, o2.y - 30, 14, 160, [GOLD7, WH13], { k: 3, life: 0.5 });
+            this.q = 3;
+            this.s = 0;
+            this.eat = o2;
+            break;
+          }
+        } else {
+          o2.vx = 0;
+          o2.anim("idle", 0.7, 1);
+        }
+      }
+    }
+    if (this.q === 3) {
+      for (const o2 of [A3, B_]) o2.vx = damp(o2.vx, 0, 8, dt);
+      if (this.s > 0.8) {
+        if (--this.fn > 0) {
+          this.q = 1;
+          this.s = 0.1;
+        } else {
+          const o2 = this === A3 ? B_ : A3;
+          if (o2.st === "hold") o2.end(0.8);
+          this.end(0.3);
+        }
+      }
+    }
+    if (this.q === 4) {
+      for (const o2 of [A3, B_]) o2.vx = 0;
+      if (this.s > 1.5) {
+        const o2 = this === A3 ? B_ : A3;
+        if (o2.st === "hold") o2.end(0.8);
+        this.end(0.4);
+      }
+    }
+  }, ["mudr"], {
+    /** 밥을 놓친 형제가 서로를 들이받는다 */
+    clash(f2) {
+      f2.gone = 1;
+      const A3 = this.m || this, B_ = A3.mate || this;
+      this.q = 4;
+      this.s = 0;
+      for (const o2 of [A3, B_]) {
+        o2.face = sgn((o2 === A3 ? B_ : A3).x - o2.x) || 1;
+        o2.vx = 0;
+        o2.anim("stun", 0.8, 1);
+        fx("hit", o2.x + o2.face * 16, o2.y - 34, { d: 0.3, s: 1.2 });
+      }
+      W.cb.pop((A3.x + B_.x) / 2, A3.fY - 90, "\uB124\uAC00 \uBA39\uC5C8\uC9C0!");
+      sfx("croak", 0.9, 0.8);
+      sfx("slam", 0.7);
+      shake(0.6);
+      A3.addPs(A3.psM * 0.42, 1);
+    }
+  });
+  sig(M27, "wall", 3.4, function(dt, p) {
+    const n3 = this.ph > 1 ? 5 : 4, b = this;
+    if (!this.q) {
+      this.q = 1;
+      this.k = 0;
+      this.vx = 0;
+      this.d0 = p.x < this.x ? -1 : 1;
+      this.anim("stomp", 0.6);
+      sfx("boom", 0.5, 0.7);
+      W.cb.toast("\uB6AB\uB9B0 \uCE78\uC73C\uB85C \uC9C0\uB098\uAC00\uB77C", 1.5);
+      this.of = ri(0, 2);
+    }
+    if (this.k < n3 && this.s > 0.5 + this.k * 1.25 / this.spd) {
+      const g2 = [[0, 52], [58, 112], [0, 52], [104, 166], [58, 112]][(this.k + this.of) % 5], d = this.k % 2 && this.ph > 1 ? -this.d0 : this.d0;
+      this.k++;
+      this.anim("sweep", 0.6);
+      sfx("fling", 0.7, 0.6);
+      const T6 = 0.55, x0 = d > 0 ? b.L - 10 : b.R + 10;
+      ent4({
+        x: x0,
+        ps: 0,
+        step(dt2) {
+          this.s += dt2;
+          if (over(b, "wall")) {
+            this.gone = 1;
+            for (let i = 0; i < 8; i++) fx("hit", this.x + rnd(-10, 10), b.fY - rnd(200), { d: 0.3 });
+            return;
+          }
+          if (this.s < T6) return;
+          this.x += d * 215 * b.spd * dt2;
+          if (Math.random() < 0.5) part(this.x - d * 14, b.fY - rnd(4), -d * 40, -rnd(20, 70), 0.4, hex("#e4f8ff"), 3);
+          const y = b.fY - p.y;
+          if (!this.b && Math.abs(p.x - this.x) < 13 + p.w * 0.6 && (y < g2[0] - 4 || y + 34 > g2[1] + 6) && b.atk({ x: this.x - 15, y: b.fY - 240, w: 30, h: 240 }, 15, { parry: 0 })) this.b = 1;
+          if (!this.b && !this.o && (this.x - p.x) * d > 22) {
+            this.o = 1;
+            b.addPs(b.psM * 0.05);
+            sfx("glint", 0.5, 1.3);
+          }
+          if (d > 0 ? this.x > b.R + 14 : this.x < b.L - 14) this.gone = 1;
+        },
+        tz() {
+          if (this.s < T6) {
+            for (const [a, c2] of [[0, g2[0]], [g2[1], 230]]) if (c2 > a) W.mk(x0 - 15, b.fY - c2, 30, c2 - a, this.s / T6, 1, { lit: 0 });
+          }
+        },
+        draw() {
+          const k = Math.min(1, this.s / T6), X6 = Math.round(this.x - W.cx), Y6 = b.fY - W.cy;
+          for (const [a, c2] of [[0, g2[0]], [g2[1], 230]]) {
+            const h3 = (c2 - a) * k;
+            if (h3 < 2) continue;
+            const y = a === 0 ? Y6 - h3 : Y6 - c2;
+            rect(X6 - 15, y, 30, h3, hex("#16385c"));
+            rect(X6 - 13, y + 1, 26, h3 - 2, hex("#4c94bc"));
+            rect(X6 - 13, y + 1, 8, h3 - 2, hex("#a8e0f0"));
+            rect(X6 - 11, y + 3, 2, h3 - 6, WH13, EM);
+            for (let i = 8; i < h3 - 4; i += 17) {
+              rect(X6 - 13, y + i, 26, 2, hex("#2c6890"));
+              rect(X6 - 3 + i % 3 * 4, y + i - 8, 3, 6, hex("#d8f4ff"));
+            }
+          }
+          rect(X6 - 17, Y6 - g2[1] - 2, 34, 3, GOLD7, EM);
+          if (g2[0]) rect(X6 - 17, Y6 - g2[0], 34, 3, GOLD7, EM);
+          light2(this.x, b.fY - (g2[0] + g2[1]) / 2, 80, [1, 0.9, 0.5], 0.9);
+        }
+      });
+    }
+    this.face = sgn(p.x - this.x) || 1;
+    if (this.s > 0.5 + n3 * 1.25 / this.spd + 2.6) this.end(0.3);
+  }, ["boom"]);
+  M27.prototype.X.push(["boom", 2.4, 0.95]);
+  sig(M38, "lift", 3.4, function(dt, p) {
+    const b = this, D_ = this.ph > 1 ? 7 : 5.4;
+    if (!this.q) {
+      this.q = 1;
+      this.k = 0;
+      this.nx = 1.3;
+      sfx("breath", 1, 0.8);
+      W.cb.toast("\uBC14\uB78C\uC744 \uD0D4\uB2E4. \uC704\uC544\uB798\uB85C \uC6C0\uC9C1\uC5EC \uD53C\uD558\uB77C", 2);
+      if (p.gr) {
+        p.vy = -420;
+        p.gr = false;
+      }
+      this.d_ = this.x < p.x ? 1 : -1;
+      this.q2 = 0;
+    }
+    if (this.s < D_) {
+      W.zone = { fx: 0, fy: 0, up: p.y < this.fY - 214 ? 60 : I.y < 0 || I.h.jump ? -185 : p.y > this.fY - 70 ? -150 : -4 };
+      for (let i = 0; i < 2; i++) part(W.cx + rnd(VW), this.fY - rnd(10), rnd(-20, 20), -rnd(260, 460), 0.8, WH13, 3);
+    } else W.zone = null;
+    if (!this.q2) {
+      this.x = damp(this.x, this.d_ > 0 ? this.L - 20 : this.R + 20, 4, dt);
+      this.y = damp(this.y, p.y - 6, 4, dt);
+      this.face = this.d_;
+      this.anim("idle", 0.6, 1);
+      if ((this.nx -= dt) < 0.8 && !this.ln && this.s < D_) {
+        const y = this.ln = clamp(p.y - 22, this.fY - 215, this.fY - 24);
+        sfx("warn", 0.5);
+        ent4({ tz() {
+          W.mk(W.cx - 20, y - 17, VW + 40, 34, clamp(this.s / 0.8, 0, 1), 1, { f: b.d_, lit: 0 });
+        }, step(dt2) {
+          this.s += dt2;
+          if (this.s > 0.82 || over(b, "lift")) this.gone = 1;
+        }, draw() {
+        } });
+      }
+      if (this.ln) this.y = damp(this.y, this.ln + 16, 14, dt);
+      if (this.nx < 0 && this.ln) {
+        this.q2 = 1;
+        this.b = 0;
+        this.anim("dive", 0.3);
+        sfx("dash", 1, 0.8);
+      } else if (this.s >= D_ && !this.ln) {
+        this.sd = -this.d_;
+        this.end(0.5);
+      }
+    } else {
+      this.x += this.d_ * 640 * this.spd * dt;
+      if (!this.b && this.atk({ x: this.x - 38, y: this.y - 30, w: 76, h: 30 }, 14, { parry: 0 })) this.b = 1;
+      if (Math.random() < 0.7) part(this.x - this.d_ * 30, this.y - rnd(4, 26), -this.d_ * 60, 0, 0.4, WH13, 3);
+      if (this.ph > 1 && !this.sh && Math.abs(this.x - p.x) > 90 && (this.x - p.x) * this.d_ > 0) {
+        this.sh = 1;
+        for (const v of [-90, 90]) shot({ x: this.x, y: this.y - 14, vx: -this.d_ * 170, vy: v, r: 8, dmg: this.dm(10), src: this, parry: 1, life: 2 });
+      }
+      if (this.d_ > 0 ? this.x > this.R + 30 : this.x < this.L - 30) {
+        this.q2 = 0;
+        this.sh = 0;
+        this.ln = 0;
+        this.nx = 1;
+        this.d_ *= -1;
+      }
+    }
+  }, ["tails"]);
+  sig(M57, "tie", 3.2, function(dt, p) {
+    const b = this, T6 = 0.62 / this.spd;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.face = sgn(p.x - this.x) || 1;
+      this.anim("tell", T6);
+      sfx("charge", 0.5, 1.3);
+      const x2 = clamp(p.x, this.L + 40, this.R - 40);
+      this.tx = x2;
+      ent4({ tz() {
+        W.mk(x2 - 74, b.fY - 96, 148, 96, clamp(this.s / T6, 0, 1), 1, { up: 1, lit: 0 });
+      }, step(dt2) {
+        this.s += dt2;
+        if (over(b, "tie") || this.s > T6) this.gone = 1;
+      }, draw() {
+      } });
+    }
+    if (this.q === 1 && this.s > T6) {
+      this.q = 2;
+      this.s = 0;
+      this.anim("slash", 0.5);
+      sfx("stab", 1);
+      shake(0.5, 0, 1);
+      const x2 = this.tx, R2 = 96, got = Math.abs(p.x - x2) < 74 && p.y > b.fY - 96 && p.inv <= 0 && p.st !== "dash";
+      if (W.tied) W.tied.gone = 1;
+      W.tied = ent4({
+        x: x2,
+        y: b.fY,
+        on: got,
+        hpn: 2,
+        box() {
+          return { x: x2 - 16, y: b.fY - 74, w: 32, h: 76 };
+        },
+        hit() {
+          if (!this.on || this.gone) return;
+          this.hpn--;
+          this.sk = 0.2;
+          sfx("parry", 0.8, 1.2);
+          fx("hit", x2, b.fY - 40, { d: 0.25, s: 1.2 });
+          if (this.hpn <= 0) {
+            this.gone = 1;
+            sfx("snap", 1);
+            sfx("perfect", 0.6);
+            W.cb.pop(x2, b.fY - 90, "\uB04A\uC5C8\uB2E4!");
+            burst(x2, b.fY - 40, 20, 260, [hex("#ff6458"), WH13], { k: 3, life: 0.5 });
+            b.addPs(b.psM * 0.2, 1);
+          }
+        },
+        step(dt2) {
+          this.s += dt2;
+          this.sk = (this.sk || 0) - dt2;
+          if (b.dying || b.st === "stun" || p.dead || this.s > (this.on ? 8 : 0.7)) {
+            this.gone = 1;
+            return;
+          }
+          if (this.on && !["cut", "tug"].includes(p.st)) {
+            const dx = p.x - x2, dy = p.y - 24 - (b.fY - 30), l = Math.hypot(dx, dy);
+            if (l > R2) {
+              const nx = x2 + dx / l * R2, ny = b.fY - 30 + dy / l * R2 + 24;
+              if (!solid(nx, p.y - 10)) p.x = nx;
+              if (p.y < ny - 2 && dy < 0) {
+                p.y = ny;
+                p.vy = Math.max(0, p.vy);
+              }
+              if (p.vx * dx > 0) p.vx = 0;
+              if (!(this.t_ > W.t)) {
+                this.t_ = W.t + 0.4;
+                sfx("reel", 0.4, 1.5);
+              }
+            }
+          }
+        },
+        draw() {
+          const X6 = x2 - W.cx + (this.sk > 0 ? rnd(-2, 2) : 0), Y6 = b.fY - W.cy;
+          line(X6 + 3, Y6 + 4, X6 - 5, Y6 - 72, INK6, M0, 6);
+          line(X6 + 3, Y6 + 4, X6 - 5, Y6 - 72, hex("#c8d0dc"), M0, 3);
+          line(X6 + 2, Y6, X6 - 5, Y6 - 70, WH13, EM, 1);
+          if (this.on) {
+            const a = p.x - W.cx, c2 = p.y - 24 - W.cy, l = dist(X6, Y6, a, c2), sg = Math.max(0, R2 - l) * 0.5;
+            let px2 = X6 - 5, py2 = Y6 - 66;
+            for (let i = 1; i <= 12; i++) {
+              const t = i / 12, q = lerp(X6 - 5, a, t), w3 = lerp(Y6 - 66, c2, t) + Math.sin(t * Math.PI) * sg;
+              line(px2, py2, q, w3, hex("#ff4c44"), EM, 2);
+              px2 = q;
+              py2 = w3;
+            }
+            for (let i = 0; i < 2; i++) rect(X6 - 9 + i * 9, Y6 - 88, 7, 7, i < this.hpn ? hex("#ff6458") : hex("#38202c"), EM);
+            light2(x2, b.fY - 40, 70, [1, 0.4, 0.35], 1);
+          }
+        }
+      });
+      if (got) {
+        W.cb.pop(p.x, p.y - 60, "\uBB36\uC600\uB2E4!");
+        vib(30);
+      }
+    }
+    if (this.q === 2 && this.s > 0.5) this.end(0.15);
+  }, ["pins"]);
+  var BEAT = [[0, 0.75, 1.5, 1.85], [0, 0.35, 1.1, 1.45], [0, 0.7, 1.05, 1.75], [0, 0.35, 0.7, 1.6]];
+  sig(M82, "beat", 3.6, function(dt, p) {
+    const b = this, L = 1.25;
+    if (!this.q) {
+      this.q = 1;
+      this.vx = 0;
+      this.k = 0;
+      this.face = sgn(p.x - this.x) || 1;
+      this.anim("chant", 1, 1);
+      sfx("bell", 0.6, 0.8);
+      W.cb.toast("\uCFF5 \uC18C\uB9AC\uC5D0 \uB9DE\uCDB0 \uB6F0\uC5B4\uB77C", 1.6);
+      const u = this.ph > 1 ? [pick(BEAT), pick(BEAT)] : [pick(BEAT)];
+      this.bt = u.flatMap((q, i) => q.map((t2) => L + t2 / this.spd + i * 2.5 / this.spd));
+      this.bk = 0;
+      ent4({
+        step(dt2) {
+          this.s += dt2;
+          if (over(b, "beat") || b.bk >= b.bt.length && b.s > b.bt.at(-1) + 0.3) this.gone = 1;
+        },
+        tz() {
+          const t2 = b.bt[b.bk];
+          if (t2 !== void 0 && t2 - b.s < 0.5) W.mk(b.L - 14, b.fY - 18, b.R - b.L + 28, 18, 1 - (t2 - b.s) / 0.5, 1, { up: 1, lit: 0 });
+        },
+        draw() {
+          const X6 = p.x - W.cx, Y6 = p.y - W.cy - 74;
+          rect(X6 - 26, Y6 + 17, 52, 3, INK6, AL(0.8));
+          rect(X6 - 24, Y6 + 17, 48, 1, hex("#dce8ff"), EMA(0.9));
+          for (let i = b.bk; i < b.bt.length; i++) {
+            const u2 = b.bt[i] - b.s;
+            if (u2 > 1.25 || u2 < 0) continue;
+            const y = Y6 + 14 - u2 * 62, r5 = u2 < 0.12 ? 7 : 5;
+            for (let j = -r5; j <= r5; j++) {
+              const z5 = Math.sqrt(r5 * r5 - j * j);
+              rect(X6 - z5, y + j, z5 * 2, 1, hex(u2 < 0.12 ? "#ffffff" : "#f4e8b0"), EMA(clamp((1.25 - u2) * 4, 0, 1)));
+            }
+          }
+        }
+      });
+    }
+    const t = this.bt[this.bk];
+    if (t !== void 0) {
+      if (this.s > t - 0.26 && !this.pr) {
+        this.pr = 1;
+        this.anim("pound", 0.5);
+      }
+      if (this.s >= t) {
+        this.bk++;
+        this.pr = 0;
+        sfx("slam", 1, this.bk % 2 ? 0.9 : 1.15);
+        sfx("thud", 0.8);
+        shake(0.7, 0, 1);
+        for (let x2 = b.L + 20; x2 < b.R; x2 += 70) fx("dust", x2, b.fY - 3, { d: 0.3, s: 0.9 });
+        shock(this.x + this.face * 50 - W.cx, this.fY - W.cy, 0.5);
+        const got = this.atk({ x: this.L - 14, y: this.fY - 18, w: this.R - this.L + 28, h: 18 }, 14, { parry: 0 });
+        if (!got && p.y < b.fY - 6) {
+          sfx("glint", 0.6, 1 + this.bk * 0.08);
+          this.addPs(this.psM * 0.05);
+        }
+      }
+    } else if (this.s > this.bt.at(-1) + 0.7) this.end(0.35);
+  }, ["rain"]);
+  B3.prototype.SIG = "swit";
+  M48.prototype.SIG = "swing";
+  M62.prototype.SIG = "weave";
+  M72.prototype.SIG = "signal";
+
+  // web/src/pc.js
+  var ACT = [["atk", "\uBCA0\uAE30 \xB7 \uB9D0 \uAC78\uAE30"], ["jump", "\uC810\uD504"], ["dash", "\uB300\uC2DC"], ["hook", "\uB09A\uC2EF\uC904"], ["s1", "\uAE30\uC220 1"], ["s2", "\uAE30\uC220 2"], ["heal", "\uAD6D\uBB3C"], ["use", "\uC0B4\uD3B4\uBCF4\uAE30"], ["pause", "\uC26C\uAE30"]];
+  var al = 0;
+  function hints(p, dt) {
+    const o2 = S.o, first = /^(0a|1a|1e)$/.test(W.lv.id), on5 = o2.hint === void 0 ? first : o2.hint;
+    al = damp(al, on5 && !p.role ? 1 : 0, 5, dt);
+    if (al < 0.03) return;
+    const L = [["atk", "\uBCA0\uAE30"], ["jump", "\uC810\uD504"], ["dash", "\uB300\uC2DC"], ["hook", "\uB09A\uC2EF\uC904"], ["heal", "\uAD6D\uBB3C"]];
+    if (S.v.sk[0] || S.v.sk[1]) L.push(["s1", "\uAE30\uC220"]);
+    let x2 = 14;
+    const y = VH - 20;
+    for (const [a, s] of L) {
+      const k = keyName(a), w3 = Math.max(15, tw(k, "s") + 8), h3 = I.h[a] ? 1 : 0;
+      rect(x2, y + h3, w3, 14 - h3, K2.ink, AL(0.82 * al));
+      rect(x2 + 1, y + h3, w3 - 2, 12 - h3, h3 ? K2.verd : K2.ink2, AL(0.95 * al));
+      rect(x2 + 1, y + 12, w3 - 2, 1, K2.line, AL(al));
+      if (al > 0.6) {
+        text(k, x2 + w3 / 2, y + 1 + h3, h3 ? K2.gold : K2.pap, "s", 1);
+        text(s, x2 + w3 + 4, y + 1, K2.pap, "s", 0, K2.ink);
+      }
+      x2 += w3 + tw(s, "s") + 14;
+    }
+  }
+  var bar = (v) => "\u25A0".repeat(Math.round(v * 5)) + "\u25A1".repeat(5 - Math.round(v * 5));
+  function pcOpts(g2, X6, w3, bk) {
+    const o2 = S.o, V3 = [0, 0.2, 0.4, 0.6, 0.8, 1];
+    if (g2.keys) {
+      text("\uD0A4 \uBC14\uAFB8\uAE30", VW / 2, 24, K2.pap, "x", 1);
+      ACT.forEach(([a, n3], i) => item(X6, 48 + i * 18, w3, n3, () => {
+        I.p.ok = I.p.atk = I.p.jump = 0;
+        g2.ask = a;
+        PC.ask = (c2) => {
+          g2.ask = null;
+          if (c2 !== "Escape" || a === "pause") {
+            const q = o2.keys = { ...o2.keys || {} };
+            for (const k in q) if (q[k] === c2) delete q[k];
+            q[a] = c2;
+            saveOpt();
+            sfx("ok");
+          }
+        };
+      }, { r: g2.ask === a ? "\uC0C8 \uD0A4\uB97C \uB204\uB974\uC138\uC694" : keyName(a) }));
+      item(X6, 48 + 9 * 18 + 4, w3, "\uCC98\uC74C\uB300\uB85C", () => {
+        o2.keys = null;
+        saveOpt();
+        sfx("ok");
+      }, { f: "b" });
+      item(X6, 48 + 10 * 18 + 4, w3, "\uB3CC\uC544\uAC00\uAE30", () => {
+        g2.keys = 0;
+        g2.ask = null;
+        PC.ask = null;
+        U.sel = 0;
+      }, { f: "b" });
+      text("\uC6C0\uC9C1\uC774\uAE30\uB294 \uBC29\uD5A5\uD0A4\uB098 W A S D. \uB9C8\uC6B0\uC2A4\uC640 \uAC8C\uC784\uD328\uB4DC\uB3C4 \uBC14\uB85C \uC4F8 \uC218 \uC788\uC2B5\uB2C8\uB2E4.", VW / 2, VH - 14, K2.dim, "t", 1);
+      return;
+    }
+    text("\uC124\uC815", VW / 2, 28, K2.pap, "x", 1);
+    const cy = (k, l, d) => () => {
+      const c2 = o2[k] ?? d, i = (l.indexOf(l.find((q) => Math.abs(q - c2) < 0.01)) + 1) % l.length;
+      o2[k] = l[i];
+      A.vol();
+      layout();
+      saveOpt();
+    }, first = o2.hint === void 0;
+    const L = [["\uC74C\uC545", cy("bgm", V3), bar(o2.bgm)], ["\uD6A8\uACFC\uC74C", cy("sfx", V3), bar(o2.sfx)], ["\uC804\uCCB4 \uD654\uBA74", () => PC.full(), "F11 \xB7 Alt+Enter"], ["\uD0A4 \uBC14\uAFB8\uAE30", () => {
+      g2.keys = 1;
+      U.sel = 0;
+    }, "\u203A"], ["\uD0A4 \uC548\uB0B4", () => {
+      o2.hint = first ? 1 : o2.hint ? 0 : void 0;
+      saveOpt();
+    }, first ? "\uCC98\uC74C\uC5D0\uB9CC" : o2.hint ? "\uB298 \uBCF4\uAE30" : "\uB054"], ["\uB9C8\uC6B0\uC2A4\uB85C \uC2F8\uC6B0\uAE30", cy("mouse", [1, 0], 1), o2.mouse ?? 1 ? "\uCF2C" : "\uB054"], ["\uB450 \uBC88 \uB20C\uB7EC \uB300\uC2DC", cy("flick", [1, 0]), o2.flick ? "\uCF2C" : "\uB054"], ["\uD654\uBA74 \uD754\uB4E4\uB9BC", cy("shake", [0, 0.5, 1]), ["\uB054", "\uC57D\uD558\uAC8C", "\uBCF4\uD1B5"][o2.shake * 2]], ["\uD328\uB4DC \uC9C4\uB3D9", cy("vib", [0, 1]), o2.vib ? "\uCF2C" : "\uB054"], ["\uC904 \uC6B0\uC120\uC21C\uC704", cy("hk", [0, 1, 2]), ["\uC54C\uC544\uC11C", "\uACE0\uB9AC \uBA3C\uC800", "\uC801 \uBA3C\uC800"][o2.hk || 0]], ["\uD53C\uD574 \uC22B\uC790", cy("num", [0, 1]), o2.num ? "\uCF2C" : "\uB054"], ["\uD504\uB808\uC784 \uD45C\uC2DC", cy("fps", [0, 1]), o2.fps ? "\uCF2C" : "\uB054"]];
+    L.forEach(([s, f2, r5], i) => item(X6, 50 + i * 15, w3, s, f2, { r: r5, h: 15 }));
+    item(X6, 50 + L.length * 15 + 4, w3, "\uB3CC\uC544\uAC00\uAE30", bk, { f: "b" });
+  }
+
+  // web/src/rope.js
+  var N10 = { "4a": 1, "4e": 1, "4i": 1, "4b": 1, "4k": 1, "4f": 1, "4j": 1, "4d": 1, "4g": 2, "4c": 2, "4l": 3, "4h": 3 };
+  var FL = ["#d8503c", "#f0c048", "#4c9cb8", "#f4ecd8", "#6cb068"].map((c2) => hex(c2));
+  var COL = [null, "#b8a480", "#8ca0a8"];
+  function trace(x0, y0, x1, y1) {
+    const w3 = W.lv.w, h3 = W.lv.h, S3 = (x2, y) => at(x2, y) === 1, n3 = w3 * h3, hg = new Uint8Array(n3);
+    for (let x2 = 0; x2 < w3; x2++) {
+      let k = 14;
+      for (let y = h3 - 1; y >= 0; y--) {
+        const c2 = at(x2, y);
+        k = c2 === 1 || c2 === 2 ? 0 : Math.min(14, k + 1);
+        hg[y * w3 + x2] = k;
+      }
+    }
+    const ok = (x2, y) => x2 > 0 && y > 2 && x2 < w3 - 1 && y < h3 - 1 && !S3(x2, y) && !S3(x2, y - 1) && !S3(x2 - 1, y) && !S3(x2 + 1, y), pen = (i) => {
+      const k = hg[i];
+      return k < 2 ? 5 : k === 2 ? 1.6 : k < 6 ? 0 : k < 10 ? 0.5 : 1.3;
+    };
+    const near3 = (x2, y) => {
+      for (let r5 = 0; r5 < 9; r5++) for (let a = -r5; a <= r5; a++) for (const [p, q] of [[x2 + a, y - r5], [x2 + r5, y + a], [x2 - r5, y + a], [x2 + a, y + r5]]) if (ok(p, q)) return q * w3 + p;
+      return -1;
+    };
+    const s = near3(x0, y0), e = near3(x1, y1);
+    if (s < 0 || e < 0) return null;
+    const g2 = new Float32Array(n3).fill(1e9), fr = new Int32Array(n3).fill(-1), H4 = [], K4 = [];
+    const push = (i, k) => {
+      let c2 = H4.length;
+      H4.push(i);
+      K4.push(k);
+      while (c2) {
+        const p = c2 - 1 >> 1;
+        if (K4[p] <= k) break;
+        H4[c2] = H4[p];
+        K4[c2] = K4[p];
+        c2 = p;
+      }
+      H4[c2] = i;
+      K4[c2] = k;
+    }, pop2 = () => {
+      const r5 = H4[0], i = H4.pop(), k = K4.pop(), m3 = H4.length;
+      if (m3) {
+        let c2 = 0;
+        for (; ; ) {
+          let q = 2 * c2 + 1;
+          if (q >= m3) break;
+          if (q + 1 < m3 && K4[q + 1] < K4[q]) q++;
+          if (K4[q] >= k) break;
+          H4[c2] = H4[q];
+          K4[c2] = K4[q];
+          c2 = q;
+        }
+        H4[c2] = i;
+        K4[c2] = k;
+      }
+      return r5;
+    };
+    const ex = e % w3, ey = e / w3 | 0;
+    g2[s] = 0;
+    push(s, 0);
+    const dn = new Uint8Array(n3);
+    while (H4.length) {
+      const i = pop2();
+      if (dn[i]) continue;
+      dn[i] = 1;
+      if (i === e) break;
+      const x2 = i % w3, y = i / w3 | 0;
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
+        if (!a && !b) continue;
+        const X6 = x2 + a, Y6 = y + b;
+        if (!ok(X6, Y6) || a && b && (!ok(X6, y) || !ok(x2, Y6))) continue;
+        const j = Y6 * w3 + X6, v = g2[i] + Math.hypot(a, b) * (1 + pen(j));
+        if (v < g2[j]) {
+          g2[j] = v;
+          fr[j] = i;
+          push(j, v + Math.hypot(ex - X6, ey - Y6));
+        }
+      }
+    }
+    if (!dn[e]) return null;
+    const o2 = [];
+    for (let i = e; i >= 0; i = fr[i]) o2.push([(i % w3 + 0.5) * TS, ((i / w3 | 0) + 0.5) * TS]);
+    return o2.reverse();
+  }
+  var clear = (a, b) => {
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n3 = Math.ceil(d / 7);
+    for (let i = 0; i <= n3; i++) {
+      const t = i / n3, x2 = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t), s = Math.sin(t * Math.PI) * d * 0.09;
+      for (const q of [-6, s + 7]) if (at(Math.floor(x2 / TS), Math.floor((y + q) / TS)) === 1) return false;
+    }
+    return true;
+  };
+  function rope(id) {
+    const n3 = N10[id];
+    if (!n3) return null;
+    const E = W.lv.E, s = (id === "4a" ? E.find((e) => e.t === "house") : null) || E.find((e) => e.t === "start"), x2 = E.filter((e) => e.t === "exit").sort((a, b) => Math.abs(b.x - s.x) - Math.abs(a.x - s.x))[0];
+    if (!s || !x2) return null;
+    const P2 = trace(s.x / TS | 0, (s.y / TS | 0) - 3, x2.x / TS | 0, (x2.y / TS | 0) - 3);
+    if (!P2) return null;
+    const K4 = [id === "4a" ? [s.x + 34, s.y - 30] : P2[0]];
+    let i = 0;
+    while (i < P2.length - 1) {
+      let j = i + 1;
+      for (let k = i + 2; k < P2.length && k - i <= 15; k++) if (clear(K4[K4.length - 1], P2[k])) j = k;
+      i = j;
+      K4.push([...P2[i]]);
+    }
+    if (id !== "4a") K4.unshift([K4[0][0] - 260, K4[0][1] - 10]);
+    const l = K4[K4.length - 1];
+    K4.push([l[0] + (l[0] > s.x ? 260 : -260), l[1] - 6]);
+    const L = [0];
+    for (let i2 = 1; i2 < K4.length; i2++) L.push(L[i2 - 1] + Math.hypot(K4[i2][0] - K4[i2 - 1][0], K4[i2][1] - K4[i2 - 1][1]));
+    const flag = id === "4e" || id === "4d";
+    const Y6 = (i2, o2) => K4[i2][1] + Math.sin(W.t * 1.25 + i2 * 1.7) * 2.6 + o2;
+    const pt = (i2, t, o2) => {
+      const d = L[i2 + 1] - L[i2];
+      return [lerp(K4[i2][0], K4[i2 + 1][0], t), lerp(Y6(i2, o2), Y6(i2 + 1, o2), t) + Math.sin(t * Math.PI) * d * (0.055 + 0.02 * Math.sin(W.t * 0.9 + i2)) + Math.sin(t * 9 - W.t * 2.1 + i2) * 1.1];
+    };
+    return { t: "rope", x: K4[0][0], y: K4[0][1], K: K4, step() {
+    }, draw() {
+      const a = W.cx - 40, b = W.cx + VW + 40, ink = hex("#2c1c18");
+      for (let c2 = n3 - 1; c2 >= 0; c2--) {
+        const o2 = c2 * 9 * (c2 & 1 ? 1 : -1) * 0.8, lt = c2 ? hex(COL[c2]) : hex("#f4e2b4"), dk = c2 ? hex("#5c5448") : hex("#b8804c");
+        for (let i2 = 0; i2 < K4.length - 1; i2++) {
+          const x0 = Math.min(K4[i2][0], K4[i2 + 1][0]), x1 = Math.max(K4[i2][0], K4[i2 + 1][0]);
+          if (x1 < a || x0 > b || Math.max(K4[i2][1], K4[i2 + 1][1]) < W.cy - 60 || Math.min(K4[i2][1], K4[i2 + 1][1]) > W.cy + VH + 60) continue;
+          const d = L[i2 + 1] - L[i2], m3 = Math.max(3, Math.ceil(d / 4));
+          let [px2, py2] = pt(i2, 0, o2);
+          px2 -= W.cx;
+          py2 -= W.cy;
+          for (let q = 1; q <= m3; q++) {
+            let [X6, Z] = pt(i2, q / m3, o2);
+            X6 -= W.cx;
+            Z -= W.cy;
+            if (X6 > -8 && X6 < VW + 8) {
+              line(px2, py2 + 1, X6, Z + 1, ink, M0, c2 ? 2 : 4);
+              line(px2, py2, X6, Z, ((L[i2] + d * q / m3) / 4 | 0) & 1 ? lt : dk, rgb(0, 0.3, 0, 1), c2 ? 1 : 2);
+            }
+            if (!c2 && flag && q % 6 === 3) {
+              const f2 = FL[(i2 * 7 + q / 6 | 0) % 5], sw = Math.sin(W.t * 2.4 + q * 0.5 + i2) * 2;
+              for (let r5 = 0; r5 < 9; r5++) rect(Math.round(X6 - (4.5 - r5 * 0.5) + sw * r5 / 9), Math.round(Z + 2 + r5), Math.max(1, Math.round(9 - r5)), 1, f2);
+            }
+            px2 = X6;
+            py2 = Z;
+          }
+        }
+      }
+      for (let i2 = id === "4a" ? 0 : 1; i2 < K4.length - 1; i2++) {
+        const X6 = K4[i2][0] - W.cx, Z = Y6(i2, 0) - W.cy;
+        if (X6 < -30 || X6 > VW + 30 || Z < -40 || Z > VH + 40) continue;
+        if (i2 || id !== "4a") {
+          line(X6, Z - 13, X6, Z, hex("#c09058"), M0, 2);
+          spr("misc", "taewak", 0, Math.round(X6), Math.round(Z - 20 + Math.sin(W.t * 1.25 + i2 * 1.7 + 0.4)));
+        }
+        for (const [u, v, w_, h3] of [[-4, -3, 8, 6], [-6, -1, 3, 3], [3, -1, 3, 3]]) {
+          rect(X6 + u - 1, Z + v - 1, w_ + 2, h3 + 2, ink);
+          rect(X6 + u, Z + v, w_, h3, hex("#f4e2b4"));
+        }
+        rect(X6 - 2, Z - 3, 1, 6, hex("#b8804c"));
+        rect(X6 + 1, Z - 3, 1, 6, hex("#b8804c"));
+        light2(K4[i2][0], Y6(i2, 0) - 14, 46, [1, 0.8, 0.5], 0.35);
+      }
+      const T6 = L[L.length - 1];
+      for (let u = W.t * 120 % 260; u < T6; u += 260) {
+        let i2 = 0;
+        while (i2 < L.length - 2 && L[i2 + 1] < u) i2++;
+        if (Math.abs(K4[i2][0] - W.cx - VW / 2) > VW) continue;
+        for (let q = 0; q < 7; q++) {
+          const v = u - q * 5;
+          if (v < L[i2]) break;
+          const [X6, Z] = pt(i2, (v - L[i2]) / (L[i2 + 1] - L[i2]), 0);
+          rect(Math.round(X6 - W.cx) - 1, Math.round(Z - W.cy) - 1, 3, 2, hex("#fff8d8"), EMA(1 - q / 7));
+          if (!q) light2(X6, Z, 52, [1, 0.9, 0.6], 0.9);
+        }
+      }
+    } };
+  }
+
   // web/src/bossfx.js
   var okey = (b) => b.a === "hero" ? "m4" : b.a.slice(0, 2);
   var T5 = {
@@ -23614,12 +25976,12 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
     return T5[k][0];
   };
-  var SH2 = /* @__PURE__ */ new Set(["orb", "redorb", "ink", "bolt", "crum"]);
+  var SH3 = /* @__PURE__ */ new Set(["orb", "redorb", "ink", "bolt", "crum"]);
   FXH.shot = (q) => {
     const k = W.fxo;
     if (!k) return;
     q.fo = k;
-    if ((q.a || "misc") === "misc" && (SH2.has(q.n || "redorb") || k === "m5" && q.n === "hookd")) {
+    if ((q.a || "misc") === "misc" && (SH3.has(q.n || "redorb") || k === "m5" && q.n === "hookd")) {
       q.s = clamp((q.r || 5) / 6.4 * (q.n === "hookd" ? 1.2 : 1), 0.8, 1.9);
       q.a = BX(k);
       q.n = k + "_shot";
@@ -25373,6 +27735,13 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
           for (const m3 of W.mobs) if (m3.ar === this && !m3.dead) {
             m3.x = clamp(m3.x, e.x + 60, e.x + e.w - 60);
             m3.y = (ground(m3.x, e.y - 76) ?? e.y) - (m3.fly ? 70 : 0);
+            {
+              const b = m3.spot(m3.x, m3.y);
+              if (b) {
+                m3.x = b[0];
+                m3.y = b[1];
+              }
+            }
             m3.vx = m3.vy = 0;
             m3.untk();
             m3.go("idle");
@@ -25708,7 +28077,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     b.s = 0;
     const hx = b.hx ? b.hx() : b.x, hy = b.hy();
     if (q.win !== void 0) {
-      const u = q.win += dt, L = 0.36, D_ = 0.95, air = b.a !== "b3" && b.a !== "b5";
+      const u = q.win += dt, L = 0.36, D_ = 0.95, air = b.a !== "b5";
       if (u > L && !q.lift) {
         q.lift = 1;
         tugPose(b, "w");
@@ -25720,7 +28089,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         W.ca = 3;
         vib(60);
         {
-          const gy = ground(hx, hy - 10, 260) ?? b.y;
+          const gy = b.fY ?? ground(hx, hy - 10, 260) ?? b.y;
           W.fx.push({ a: "wfx", n: "wc_pull", x: hx, y: gy + 3, t: 0, d: 0.75, f: 0, r: 0, s: 1.15 }, { a: "wfx", n: "wc_ring", x: hx, y: gy - 2, t: 0, d: 0.8, f: 0, r: 0, s: 0.75, back: 1 });
         }
         for (let i = 0; i < 14; i++) part(hx + rnd(-30, 30), hy + rnd(-10, 40), rnd(-160, 160), -rnd(80, 320), rnd(0.5, 1), hex(i % 2 ? "#d8fff6" : "#7cd0c0"), 0, 460, rnd(2, 4));
@@ -25730,7 +28099,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
         if (air) {
           b.y = q.y0 - Math.sin(k * Math.PI) * 92;
           b.x = clamp(q.x0 - p.face * k * 46, b.L + 20, b.R - 20);
-        } else b.y = q.y0 - (b.a === "b3" ? Math.sin(k * Math.PI) * 70 : 0);
+        }
       }
       p.line2 = q.lift && u > D_ - 0.12 ? null : [hx, hy, 0];
       W.cam.z = 1 + 0.05 * (1 - Math.min(1, Math.max(0, u - L) / 0.3));
@@ -25777,7 +28146,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
     const dir = sgn(hx - p.x) || 1, gap = Math.abs(hx - p.x);
     if (M === "d") {
-      if (gap > 92 && b.a !== "b5" && b.a !== "b3") b.x = clamp(b.x - dir * 30 * dt, b.L + 20, b.R - 20);
+      if (gap > (b.a === "b3" ? 150 : 92) && b.a !== "b5") b.x = clamp(b.x - dir * 30 * dt, b.L + 20, b.R - 20);
       moveX(p, -dir * 13 * dt);
     } else if (M === "h") {
       if (gap > 84) moveX(p, dir * 34 * dt);
@@ -26285,7 +28654,7 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
       if (D.at.misc) spr("misc", "zzi", 0, x2 + w3 * g.ld, y - 1 + Math.sin(g.rt * 5) * 1.5);
     }
     if (S.o.fps) text(`${g.fps || 0} fps`, VW / 2, 3, K2.dim, "t", 1);
-    present({ ...pr, fade: g.fade > 0 && !cg ? [0.012, 0.016, 0.04, g.fade] : null });
+    present({ ...pr, flip: cg || g.mode !== "play" && g.mode !== "pause" ? W.fl_ = 0 : (W.fl_ = clamp((W.fl_ || 0) + (Math.abs(W.t - (W.flipS ?? -9)) < 0.12 ? dt * 2.2 : -dt * 2.2), 0, 1), W.fl_ * W.fl_ * (3 - 2 * W.fl_)), tm: g.rt, roll: cg || g.mode !== "play" && g.mode !== "pause" ? W.ro_ = 0 : W.ro_ = damp(W.ro_ || 0, Math.abs(W.t - (W.roS ?? -9)) < 0.12 ? W.roT : 0, 5, dt), wa: cg ? 0 : W.wa_ = damp(W.wa_ || 0, Math.abs(W.t - (W.wtS ?? -9)) < 0.12 ? 1 : 0, 6, dt), wy: (W.wtY || 0) - W.cy, fade: g.fade > 0 && !cg ? [0.012, 0.016, 0.04, g.fade] : null });
   };
   function tugUI() {
     const q = g.tug, cx = VW / 2, y = VH - 30;
@@ -26738,6 +29107,6 @@ void main(){vec2 v=(u-.5)/zoom+.5+fr/r;vec3 c;if(ca>.01){vec2 e=(u-.5)*ca/r.x*2.
     }
   }
   window.__endI = endInput;
-  window.GAME = { C: C4, plan, ORDER, ground, solid, press: botPress, g, W, G: gl_exports, S, I, SC, U, D, A, frame, newSave, Mob, mob, CUT: C, NPC, PK, SK };
+  window.GAME = { C: C4, plan, ORDER, boxHit, ground, solid, press: botPress, g, W, G: gl_exports, S, I, SC, U, D, A, frame, newSave, Mob, mob, CUT: C, NPC, PK, SK };
   boot();
 })();
